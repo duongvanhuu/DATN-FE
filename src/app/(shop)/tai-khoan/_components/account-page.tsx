@@ -1,11 +1,8 @@
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { type ReactNode, Suspense } from "react";
 
 import { SectionSkeleton } from "@/features/account/components/section";
-import { withReturnTo } from "@/lib/return-to";
+import { SignedInOnly } from "@/features/account/components/signed-in-only";
 
-/** Chưa đăng nhập thì chuyển sang trang đăng nhập ngay ở server, không dựng nội dung. */
 export function AccountPage({ title, path, children }: { title: string; path: string; children: ReactNode }) {
   return (
     <>
@@ -15,9 +12,4 @@ export function AccountPage({ title, path, children }: { title: string; path: st
       </Suspense>
     </>
   );
-}
-
-async function SignedInOnly({ path, children }: { path: string; children: ReactNode }) {
-  if (!(await cookies()).has("access_token")) redirect(withReturnTo("/dang-nhap", path));
-  return children;
 }

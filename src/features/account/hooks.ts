@@ -20,6 +20,9 @@ export const meQuery = queryOptions<Me, ApiError>({
 
 export const useMe = (enabled = true) => useQuery({ ...meQuery, enabled });
 
+/** Quyền của nhân viên, để ẩn nút họ không dùng được. Backend vẫn kiểm tra lại. */
+export const useCan = (permission: string) => useMe().data?.permissions.includes(permission) ?? false;
+
 /** Cho trang bắt buộc đăng nhập. Server đã chặn khách không có cookie; chỗ này lo phiên bị thu hồi từ máy khác. */
 export function useRequiredMe() {
   const router = useRouter();
