@@ -25,10 +25,14 @@ export async function saveFile(call: Promise<{ data?: Blob; error?: unknown; res
     await unwrap(Promise.resolve({ error, response }));
     return;
   }
-  const url = URL.createObjectURL(data);
+  saveBlob(data, fileNameOf(response.headers.get("Content-Disposition")) ?? fallbackName);
+}
+
+export function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = fileNameOf(response.headers.get("Content-Disposition")) ?? fallbackName;
+  link.download = name;
   link.click();
   URL.revokeObjectURL(url);
 }

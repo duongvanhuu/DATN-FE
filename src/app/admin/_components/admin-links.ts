@@ -3,6 +3,13 @@ type AdminLink = { href: string; label: string; permission: string };
 /** Mỗi mục cần một quyền. Ẩn mục chỉ để đỡ rối, backend vẫn kiểm tra quyền ở từng API. */
 const GROUPS: { title: string; links: AdminLink[] }[] = [
   {
+    title: "Kinh doanh",
+    links: [
+      { href: "/admin", label: "Tổng quan", permission: "dashboard.view" },
+      { href: "/admin/bao-cao", label: "Báo cáo doanh thu", permission: "dashboard.view" },
+    ],
+  },
+  {
     title: "Hàng hoá",
     links: [
       { href: "/admin/san-pham", label: "Sản phẩm", permission: "product.read" },

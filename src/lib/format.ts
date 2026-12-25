@@ -35,3 +35,6 @@ export const formatDate = (iso: string) => date.format(new Date(iso));
 /** Phần trăm giảm so với giá gạch, làm tròn xuống để không quảng cáo quá mức giảm thật. */
 export const discountPercent = (price: number, compareAtPrice: number | null) =>
   compareAtPrice && compareAtPrice > price ? Math.floor(((compareAtPrice - price) / compareAtPrice) * 100) : 0;
+
+/** 58.3 → 58,3% */
+export const formatPercent = (value: number) => `${number.format(value)}%`;

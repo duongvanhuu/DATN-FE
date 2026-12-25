@@ -65,7 +65,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <div key={title} className="flex md:mb-2 md:flex-col">
                 <span className="px-5 pt-2 pb-1 text-xs font-medium text-muted-foreground max-md:hidden">{title}</span>
                 {links.map(({ href, label }) => {
-                  const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
+                  // Mọi trang đều nằm dưới /admin, nên Tổng quan phải trùng hẳn
+                  const isCurrent = pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
                   return (
                     <Link
                       key={href}

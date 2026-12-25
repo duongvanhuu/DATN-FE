@@ -2,7 +2,7 @@
 
 Giao diện web bán linh kiện điện tử Bốn Vạch (đồ án tốt nghiệp): Next.js 16, TypeScript, Tailwind. Backend và **toàn bộ tài liệu** ở repo `datn-backend`, đặt cạnh thư mục này.
 
-**Trạng thái (25/12/2026):** xong cửa hàng, tài khoản, trang quản trị sản phẩm, nhập và xuất Excel, kho, nhân viên, cấu hình, chính sách, nhật ký. Trang giỏ hàng và đặt hàng đã viết nhưng **backend chưa có API** (giai đoạn 3), nối với backend thật thì trang này báo "Chưa tải được giỏ hàng". Chưa có trang tổng quan và báo cáo doanh thu. Chi tiết ở `datn-backend/docs/24-ke-hoach-7.md`.
+**Trạng thái (25/12/2026):** xong cửa hàng, tài khoản, trang quản trị tổng quan, báo cáo doanh thu, sản phẩm, nhập và xuất Excel, kho, nhân viên, cấu hình, chính sách, nhật ký. Trang giỏ hàng và đặt hàng đã viết nhưng **backend chưa có API** (giai đoạn 3), nối với backend thật thì trang này báo "Chưa tải được giỏ hàng". Chưa có trang quản trị đơn hàng, khách hàng, khuyến mãi vì cũng chờ API. Chi tiết ở `datn-backend/docs/24-ke-hoach-7.md`.
 
 ## Chạy
 
@@ -27,12 +27,12 @@ BACKEND_URL=http://localhost:4010 npm run dev     # cửa sổ 2
 ```
 src/
 ├── app/          đường dẫn: (shop) cửa hàng, (auth) đăng nhập, admin quản trị
-├── features/     account  catalog  content  order, trùng tên khối của backend
+├── features/     account  catalog  content  inventory  order  report, trùng tên khối của backend
 ├── components/   nút, ô nhập, bảng dùng chung
 └── lib/          gọi API, kiểu dữ liệu, định dạng tiền và ngày
 ```
 
-Trong mỗi khối: `server.ts` đọc dữ liệu ở server, `hooks.ts` đọc và ghi ở trình duyệt, `schemas.ts` là luật kiểm tra form, `components/` là giao diện, `admin/` là phần quản trị. Lý do chọn thư viện và quy tắc viết code ở `datn-backend/docs/21-trien-khai-frontend.md`; giải thích từng luồng ở `datn-backend/docs/luong/09` và `10`.
+Trong mỗi khối: `server.ts` đọc dữ liệu ở server, `hooks.ts` đọc và ghi ở trình duyệt, `schemas.ts` là luật kiểm tra form, `components/` là giao diện, `admin/` là phần quản trị. Lý do chọn thư viện và quy tắc viết code ở `datn-backend/docs/21-trien-khai-frontend.md`; giải thích từng luồng ở `datn-backend/docs/luong`, các file 09, 10, 12, 13, 14.
 
 ## Gọi API
 
