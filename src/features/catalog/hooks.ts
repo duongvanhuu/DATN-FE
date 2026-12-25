@@ -1,0 +1,26 @@
+"use client";
+
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+
+import { api, type ApiError, unwrap } from "@/lib/api-client";
+import type { ProductCard, Suggestion } from "@/lib/api-types";
+
+/** Gợi ý khi gõ. Giữ kết quả cũ trong lúc tải kết quả mới để bảng gợi ý không chớp. */
+export function useSuggestions(keyword: string) {
+  return useQuery<Suggestion, ApiError>({
+    queryKey: ["suggestions", keyword],
+    queryFn: async ({ signal }) => (await unwrap(api.GET("/search/suggestions", { params: { query: { q: keyword } }, signal }))).data,
+    enabled: keyword.length >= 2,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+}
+
+/** Ba món bán chạy của một nhóm, chỉ tải khi khách mở nhóm đó trong menu. */
+export function useBestSellers(category: string) {
+  return useQuery<ProductCard[], ApiError>({
+    queryKey: ["best-sellers", category],
+    queryFn: async () => (await unwrap(api.GET("/products", { params: { query: { category, sort: "bestselling", size: 3 } } }))).data,
+    staleTime: 5 * 60_000,
+  });
+}

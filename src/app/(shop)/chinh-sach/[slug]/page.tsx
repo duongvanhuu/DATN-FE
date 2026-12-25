@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { POLICIES } from "@/features/content/policies";
+import { getPolicy } from "@/features/content/server";
+import { formatDate } from "@/lib/format";
+
+type Props = PageProps<"/chinh-sach/[slug]">;
+
+const typeOf = (slug: string) => POLICIES.find((p) => p.slug === slug)?.type;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const type = typeOf(slug);
+  const policy = type && (await getPolicy(type));
+  return policy ? { title: policy.title, alternates: { canonical: `/chinh-sach/${slug}` } } : { title: "Không tìm thấy trang", robots: { index: false } };
+}
+
+export default function PolicyPage({ params }: Props) {
+  return (
+    <Suspense>
+      <PolicyContent params={params} />
+    </Suspense>
+  );
+}
+
+async function PolicyContent({ params }: Pick<Props, "params">) {
+  const { slug } = await params;
+  const type = typeOf(slug) ?? notFound();
+  const policy = (await getPolicy(type)) ?? notFound();
+  return (
+    <>
+      <Breadcrumbs steps={[{ name: policy.title }]} />
+      <div className="wrap flex flex-col gap-2.5 md:flex-row md:items-start">
+        <nav aria-label="Các chính sách" className="shrink-0 rounded-lg bg-card py-1.5 md:w-[222px]">
+          {POLICIES.map((p) => (
+            <Link key={p.slug} href={`/chinh-sach/${p.slug}`} aria-current={p.slug === slug ? "page" : undefined} className="block px-3.5 py-2 text-[13px] hover:text-primary aria-[current=page]:bg-primary-soft aria-[current=page]:font-medium aria-[current=page]:text-primary-dark">
+              {p.label}
+            </Link>
+          ))}
+        </nav>
+        <article className="min-w-0 flex-1 rounded-lg bg-card px-5 pt-4 pb-6">
+          <h1 className="text-xl font-bold">{policy.title}</h1>
+          <p className="mt-0.5 text-[13px] text-muted-foreground">Áp dụng từ {formatDate(policy.effectiveFrom)}</p>
+          {/* Backend đã lọc thẻ lạ trước khi lưu (HtmlCleaner) */}
+          <div className="rich-text mt-3 max-w-[70ch]" dangerouslySetInnerHTML={{ __html: policy.contentHtml }} />
+        </article>
+      </div>
+    </>
+  );
+}

@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: "#0B6B4A" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${roboto.variable} ${kanit.variable}`}>
+    <html lang="vi" data-scroll-behavior="smooth" className={`${roboto.variable} ${kanit.variable}`}>
       <body>
         <Providers>{children}</Providers>
       </body>

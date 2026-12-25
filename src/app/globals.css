@@ -116,3 +116,64 @@
     display: none;
   }
 }
+
+/* Nội dung soạn trong trang quản trị: mô tả sản phẩm, chính sách */
+@utility rich-text {
+  line-height: 1.65;
+  & h2 {
+    margin-block: 18px 4px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  & h3 {
+    margin-block: 14px 4px;
+    font-weight: 700;
+  }
+  & p,
+  & ul,
+  & ol {
+    margin-block: 6px;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & ul,
+  & ol {
+    padding-left: 20px;
+  }
+  & li {
+    margin-block: 3px;
+  }
+  & a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+  & img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 3px;
+  }
+  & pre {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--muted);
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  & table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: left;
+  }
+}

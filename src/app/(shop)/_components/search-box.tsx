@@ -1,0 +1,110 @@
+"use client";
+
+import { Autocomplete } from "@base-ui/react/autocomplete";
+import { Search } from "lucide-react";
+import Form from "next/form";
+import Image from "next/image";
+import Link from "next/link";
+import { useDeferredValue, useState } from "react";
+
+import { buttonVariants } from "@/components/ui/button";
+import { useSuggestions } from "@/features/catalog/hooks";
+import type { ProductCard } from "@/lib/api-types";
+import { formatMoney } from "@/lib/format";
+
+import { QUICK_KEYWORDS } from "./quick-keywords";
+
+type Entry = { label: string; href: string; product?: ProductCard };
+type Group = { value: string; items: Entry[] };
+
+const searchHref = (keyword: string) => `/tim-kiem?q=${encodeURIComponent(keyword)}`;
+const QUICK: Group = { value: "Tìm nhanh", items: QUICK_KEYWORDS.slice(0, 8).map((label) => ({ label, href: searchHref(label) })) };
+
+export function SearchBox() {
+  const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
+  const keyword = useDeferredValue(text.trim());
+  const { data, isFetching } = useSuggestions(keyword);
+
+  const groups: Group[] =
+    keyword.length < 2 || !data
+      ? [QUICK]
+      : [
+          { value: "Nhóm hàng", items: data.categories.map((c) => ({ label: c.name, href: `/danh-muc/${c.slug}` })) },
+          { value: "Sản phẩm", items: data.products.map((p) => ({ label: p.name, href: `/san-pham/${p.slug}`, product: p })) },
+        ].filter((group) => group.items.length > 0);
+
+  return (
+    // Bấm Enter hay nút tìm khi chưa chọn gợi ý nào thì sang trang kết quả, tắt JavaScript vẫn chạy
+    <Form action="/tim-kiem" role="search" className="relative" onSubmit={() => setOpen(false)}>
+      <Autocomplete.Root
+        items={groups}
+        value={text}
+        onValueChange={setText}
+        open={open}
+        onOpenChange={setOpen}
+        itemToStringValue={(entry: Entry) => entry.label}
+        filter={null}
+        openOnInputClick
+      >
+        <Autocomplete.InputGroup className="flex h-[42px] rounded-lg bg-card text-foreground">
+          <Autocomplete.Input
+            name="q"
+            aria-label="Tìm linh kiện"
+            placeholder="Tìm mã, trị số hoặc tên hàng, ví dụ: atmega328p, cảm biến nhiệt độ"
+            enterKeyHint="search"
+            className="min-w-0 flex-1 rounded-l-lg bg-transparent px-3.5 text-base outline-offset-[-3px] placeholder:text-muted-foreground md:text-sm"
+          />
+          <button type="submit" aria-label="Tìm" className={buttonVariants({ variant: "highlight", className: "m-[3px] h-auto w-12 px-0 lg:w-16" })}>
+            <Search size={20} strokeWidth={2.4} />
+          </button>
+        </Autocomplete.InputGroup>
+        <Autocomplete.Portal>
+          <Autocomplete.Positioner sideOffset={4} align="start" className="z-50 outline-none">
+            <Autocomplete.Popup
+              aria-busy={isFetching || undefined}
+              className="max-h-[min(var(--available-height),32rem)] w-[var(--anchor-width)] overflow-y-auto rounded-lg bg-card py-1.5 text-sm shadow-pop"
+            >
+              <Autocomplete.Empty>
+                <div className="px-3.5 py-3 empty:hidden">
+                  <p className="font-medium">Chưa thấy món nào khớp “{keyword}”</p>
+                  <p className="mt-1 text-[13px] text-muted-foreground">Thử gõ mã in trên thân linh kiện, hoặc bớt vài chữ.</p>
+                </div>
+              </Autocomplete.Empty>
+              <Autocomplete.List>
+                {(group: Group) => (
+                  <Autocomplete.Group key={group.value} items={group.items}>
+                    <Autocomplete.GroupLabel className="px-3.5 pt-2 pb-1 text-[13px] text-muted-foreground">{group.value}</Autocomplete.GroupLabel>
+                    <Autocomplete.Collection>
+                      {(entry: Entry) => (
+                        <Autocomplete.Item
+                          key={entry.href}
+                          value={entry}
+                          render={<Link href={entry.href} />}
+                          className="flex min-h-10 items-center gap-3 px-3.5 py-1 leading-snug outline-none data-highlighted:bg-primary-soft"
+                        >
+                          {entry.product?.imageUrl ? (
+                            <Image src={entry.product.imageUrl} alt="" width={46} height={46} className="size-[46px] rounded-md object-cover" />
+                          ) : (
+                            <Search size={15} className="text-muted-foreground" aria-hidden="true" />
+                          )}
+                          <span className="min-w-0 flex-1">{entry.label}</span>
+                          {entry.product && <b className="text-buy tabular-nums">{formatMoney(entry.product.priceFrom)}</b>}
+                        </Autocomplete.Item>
+                      )}
+                    </Autocomplete.Collection>
+                  </Autocomplete.Group>
+                )}
+              </Autocomplete.List>
+              {keyword.length >= 2 && groups.length > 0 && (
+                <Link href={searchHref(keyword)} onClick={() => setOpen(false)} className="mt-1.5 block border-t py-2.5 text-center text-link hover:bg-primary-soft">
+                  Xem tất cả kết quả cho “{keyword}”
+                </Link>
+              )}
+            </Autocomplete.Popup>
+          </Autocomplete.Positioner>
+        </Autocomplete.Portal>
+      </Autocomplete.Root>
+    </Form>
+  );
+}

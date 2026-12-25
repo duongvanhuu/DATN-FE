@@ -1,0 +1,52 @@
+import "server-only";
+
+import { cacheLife, cacheTag } from "next/cache";
+
+import { api, unwrap } from "@/lib/api-client";
+import type { CategoryDetail, CategoryNode, Facet, operations, PageMeta, ProductCard, ProductDetail, SitemapEntry } from "@/lib/api-types";
+import { nullIfNotFound } from "@/lib/not-found";
+
+export type ProductQuery = NonNullable<operations["listProducts"]["parameters"]["query"]>;
+
+export async function getCategories(): Promise<CategoryNode[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("categories");
+  return (await unwrap(api.GET("/categories"))).data;
+}
+
+/** null khi không có danh mục này, hoặc danh mục đang ẩn. */
+export async function getCategory(slug: string): Promise<CategoryDetail | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("categories");
+  return nullIfNotFound(async () => (await unwrap(api.GET("/categories/{slug}", { params: { path: { slug } } }))).data);
+}
+
+export async function listProducts(query: ProductQuery): Promise<{ data: ProductCard[]; meta: PageMeta }> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+  return unwrap(api.GET("/products", { params: { query } }));
+}
+
+export async function getFacets(query: ProductQuery): Promise<Facet[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+  return (await unwrap(api.GET("/products/facets", { params: { query } }))).data;
+}
+
+export async function getProduct(slug: string): Promise<ProductDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+  return nullIfNotFound(async () => (await unwrap(api.GET("/products/{slug}", { params: { path: { slug } } }))).data);
+}
+
+export async function getSitemapProducts(): Promise<SitemapEntry[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+  return (await unwrap(api.GET("/sitemap/products"))).data;
+}
