@@ -12,6 +12,8 @@ const PAYMENT_LABELS: Record<StoreInfo["paymentMethods"][number], string> = {
   CASH: "Trả tại cửa hàng",
 };
 
+const POLICY_LINKS = POLICIES.map(({ slug, label }) => ({ href: `/chinh-sach/${slug}`, label }));
+
 export async function SiteFooter() {
   const store = await getStore();
   return (
@@ -33,8 +35,8 @@ export async function SiteFooter() {
             Email: <a href={`mailto:${store.email}`} className="text-link hover:underline">{store.email}</a>
           </p>
         </div>
-        <FooterLinks title="Mua hàng" links={POLICIES.slice(0, 4)} />
-        <FooterLinks title="Chính sách" links={POLICIES.slice(4)} />
+        <FooterLinks title="Mua hàng" links={[{ href: "/tra-cuu-don", label: "Tra cứu đơn hàng" }, ...POLICY_LINKS.slice(0, 4)]} />
+        <FooterLinks title="Chính sách" links={POLICY_LINKS.slice(4)} />
         <div className="flex-[1_1_240px]">
           <h2 className="mb-1.5 text-sm font-bold">Thanh toán</h2>
           <ul className="flex flex-wrap gap-1.5">
@@ -59,14 +61,14 @@ export async function SiteFooter() {
   );
 }
 
-function FooterLinks({ title, links }: { title: string; links: typeof POLICIES }) {
+function FooterLinks({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div className="flex-[1_1_150px] md:flex-[0_0_170px]">
       <h2 className="mb-1.5 text-sm font-bold">{title}</h2>
       <ul>
-        {links.map(({ slug, label }) => (
-          <li key={slug}>
-            <Link href={`/chinh-sach/${slug}`} className="inline-block py-1 hover:text-primary">
+        {links.map(({ href, label }) => (
+          <li key={href}>
+            <Link href={href} className="inline-block py-1 hover:text-primary">
               {label}
             </Link>
           </li>

@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [categories, products] = await Promise.all([getCategories(), getSitemapProducts()]);
   return [
     { url: SITE_URL },
+    { url: `${SITE_URL}/tra-cuu-don` },
     ...categories.flatMap((parent) => [parent, ...parent.children]).map(({ slug }) => ({ url: `${SITE_URL}/danh-muc/${slug}` })),
     ...products.map(({ slug, updatedAt }) => ({ url: `${SITE_URL}/san-pham/${slug}`, lastModified: updatedAt })),
     ...POLICIES.map(({ slug }) => ({ url: `${SITE_URL}/chinh-sach/${slug}` })),
