@@ -14555,6 +14555,14 @@ export interface Order {
      */
     paymentDueAt: string | null;
     /**
+     * @description `DELIVERY` giao tận nơi, `PICKUP` nhận tại cửa hàng
+     * @example DELIVERY
+     * @enum {string}
+     */
+    fulfillmentType: "DELIVERY" | "PICKUP";
+    /** @description Cửa hàng khách tới lấy, `null` nếu giao tận nơi hoặc cửa hàng chưa ghi địa chỉ */
+    pickupLocation: PickupLocation | null;
+    /**
      * @description Tên khách
      * @example Nguyễn Văn A
      */

@@ -1,10 +1,10 @@
 "use client";
 
+import { PAYMENT_LABELS } from "@/features/order/labels";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
 
 import { usePaymentShares } from "../hooks";
 import type { Range } from "../period";
-import { PAYMENT_LABELS } from "../report-table";
 import { Panel } from "./panel";
 import { ShareBar } from "./share-bar";
 

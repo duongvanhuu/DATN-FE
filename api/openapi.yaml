@@ -14179,6 +14179,8 @@ components:
       - paymentMethod
       - placedAt
       - paymentDueAt
+      - fulfillmentType
+      - pickupLocation
       - customerName
       - customerPhone
       - customerEmail
@@ -14244,6 +14246,18 @@ components:
           format: date-time
           description: Hạn thanh toán, `null` nếu đã trả hoặc không cần trả trước
           example: null
+        fulfillmentType:
+          type: string
+          enum:
+          - DELIVERY
+          - PICKUP
+          description: '`DELIVERY` giao tận nơi, `PICKUP` nhận tại cửa hàng'
+          example: DELIVERY
+        pickupLocation:
+          oneOf:
+          - $ref: '#/components/schemas/PickupLocation'
+          - type: 'null'
+          description: Cửa hàng khách tới lấy, `null` nếu giao tận nơi hoặc cửa hàng chưa ghi địa chỉ
         customerName:
           type: string
           description: Tên khách
@@ -18464,16 +18478,22 @@ components:
         lengthCm:
           type: integer
           format: int32
+          minimum: 1
+          maximum: 300
           description: Dài, cm
           example: 10
         widthCm:
           type: integer
           format: int32
+          minimum: 1
+          maximum: 300
           description: Rộng, cm
           example: 8
         heightCm:
           type: integer
           format: int32
+          minimum: 1
+          maximum: 300
           description: Cao, cm
           example: 2
         insuranceValue:

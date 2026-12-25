@@ -10,6 +10,14 @@ const GROUPS: { title: string; links: AdminLink[] }[] = [
     ],
   },
   {
+    title: "Bán hàng",
+    links: [
+      { href: "/admin/don-hang", label: "Đơn hàng", permission: "order.read" },
+      { href: "/admin/phi-giao-hang", label: "Phí giao hàng", permission: "order.read" },
+      { href: "/admin/nhom-khach", label: "Nhóm khách", permission: "customer.write" },
+    ],
+  },
+  {
     title: "Hàng hoá",
     links: [
       { href: "/admin/san-pham", label: "Sản phẩm", permission: "product.read" },
@@ -27,13 +35,6 @@ const GROUPS: { title: string; links: AdminLink[] }[] = [
       { href: "/admin/phieu-kho", label: "Phiếu kho", permission: "inventory.read" },
       { href: "/admin/nha-cung-cap", label: "Nhà cung cấp", permission: "inventory.read" },
       { href: "/admin/kho", label: "Các kho", permission: "inventory.read" },
-    ],
-  },
-  {
-    title: "Bán hàng",
-    links: [
-      { href: "/admin/phi-giao-hang", label: "Phí giao hàng", permission: "order.read" },
-      { href: "/admin/nhom-khach", label: "Nhóm khách", permission: "customer.write" },
     ],
   },
   {

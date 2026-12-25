@@ -1,0 +1,123 @@
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm-button";
+import type { AdminOrder, TransitionRequest } from "@/lib/api-types";
+import { formatDateTime, formatMoney } from "@/lib/format";
+
+import { ReasonForm } from "../../components/reason-form";
+import { ORDER_STATUS } from "../../labels";
+import { moveOrder, refuseCancellation, useOrderAction } from "../hooks";
+import { handOverQuestion, mainStep } from "../order-flow";
+import { ShipmentForm } from "./shipment-form";
+
+type OpenForm = "cancel" | "failed" | "shipment" | null;
+
+/** Một nút lớn cho việc tiếp theo, các việc ít gặp nằm cạnh đó. Form mở ra ngay dưới, không che đơn hàng. */
+export function OrderActions({ order }: { order: AdminOrder }) {
+  const { code, version, allowedTransitions } = order;
+  const action = useOrderAction();
+  const [openForm, setOpenForm] = useState<OpenForm>(null);
+  const move = (to: TransitionRequest["to"], reason?: string) =>
+    action.mutate({ run: () => moveOrder(code, { to, version, reason: reason || undefined }), done: `${code}: ${ORDER_STATUS[to].toLowerCase()}` }, { onSettled: () => setOpenForm(null) });
+
+  const step = mainStep(order);
+  const isBusy = action.isPending;
+  const canCancel = allowedTransitions.includes("CANCELLED");
+  const canFail = allowedTransitions.includes("RETURNED");
+  const canComplete = allowedTransitions.includes("COMPLETED");
+  if (!step && !canCancel && !canFail && !canComplete && !order.cancelRequestedAt) return null;
+
+  return (
+    <section aria-label="Xử lý đơn" className="flex flex-col gap-3 rounded-lg bg-card p-4">
+      {order.cancelRequestedAt && (
+        <div className="rounded-lg border border-highlight-dark bg-[#fff8e1] p-3">
+          <p>
+            <b>Khách xin huỷ đơn</b> lúc {formatDateTime(order.cancelRequestedAt)}. Lý do nằm trong lịch sử đơn. Trả lời khách trước thì mới giao hàng đi được.
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {canCancel && (
+              <Button variant="buy" size="sm" disabled={isBusy} onClick={() => move("CANCELLED", "Khách xin huỷ")}>
+                Đồng ý huỷ
+              </Button>
+            )}
+            <ConfirmButton
+              variant="plain"
+              size="sm"
+              disabled={isBusy}
+              title="Không nhận huỷ đơn này?"
+              description="Đơn được làm tiếp, khách nhận email báo đơn vẫn giữ."
+              confirmLabel="Không nhận huỷ"
+              onConfirm={() => action.mutate({ run: () => refuseCancellation(code), done: `Đã báo khách là đơn ${code} vẫn giữ` })}
+            >
+              Không nhận huỷ
+            </ConfirmButton>
+          </div>
+        </div>
+      )}
+      {openForm === null && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 empty:hidden">
+          {step?.to === "DELIVERED" ? (
+            <ConfirmButton size="lg" disabled={isBusy} {...handOverQuestion(order)} onConfirm={() => move("DELIVERED")}>
+              {step.label}
+            </ConfirmButton>
+          ) : (
+            step && (
+              <Button size="lg" disabled={isBusy} onClick={() => (step.to === "SHIPMENT" ? setOpenForm("shipment") : move(step.to))}>
+                {step.label}
+              </Button>
+            )
+          )}
+          {canComplete && (
+            <Button variant="outline" disabled={isBusy} onClick={() => move("COMPLETED")}>
+              Hoàn thành
+            </Button>
+          )}
+          {canFail && (
+            <Button variant="plain" disabled={isBusy} onClick={() => setOpenForm("failed")}>
+              Giao không được
+            </Button>
+          )}
+          {canCancel && !order.cancelRequestedAt && (
+            <Button variant="plain" disabled={isBusy} onClick={() => setOpenForm("cancel")}>
+              Huỷ đơn
+            </Button>
+          )}
+          {step && <p className="basis-full text-[13px] text-muted-foreground">{step.note}</p>}
+          {canComplete && <p className="basis-full text-[13px] text-muted-foreground">Sau 7 ngày thì đơn tự chuyển sang hoàn thành.</p>}
+        </div>
+      )}
+      {openForm === "shipment" && <ShipmentForm order={order} onClose={() => setOpenForm(null)} />}
+      {openForm === "cancel" && (
+        <ReasonForm
+          title={`Huỷ đơn ${code}?`}
+          description={
+            <>
+              Hàng đang giữ được nhả ra, mã giảm giá trả lại cho khách. Khách đọc được lý do này trong email. Huỷ rồi thì không mở lại được.
+              {order.paidAmount > 0 && ` Khách đã trả ${formatMoney(order.paidAmount)}, sau khi huỷ phải hoàn lại.`}
+            </>
+          }
+          suggestions={["Khách đổi ý, gọi xin huỷ", "Hết hàng", "Không liên lạc được với khách", "Khách đặt trùng đơn"]}
+          confirmLabel="Huỷ đơn"
+          isBusy={isBusy}
+          onConfirm={(reason) => move("CANCELLED", reason)}
+          onClose={() => setOpenForm(null)}
+        />
+      )}
+      {openForm === "failed" && (
+        <ReasonForm
+          title="Giao không được, hàng đã về kho?"
+          description="Chỉ bấm khi đã cầm lại hàng: số tồn được cộng lại ngay, đơn dừng ở đây và không tính vào doanh thu."
+          suggestions={["Khách không nhận hàng", "Không liên lạc được với khách", "Sai địa chỉ"]}
+          confirmLabel="Hàng đã về kho"
+          isBusy={isBusy}
+          required={false}
+          onConfirm={(reason) => move("RETURNED", reason)}
+          onClose={() => setOpenForm(null)}
+        />
+      )}
+    </section>
+  );
+}

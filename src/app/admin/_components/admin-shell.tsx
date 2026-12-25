@@ -37,7 +37,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh">
-      <header className="flex min-h-14 flex-wrap items-center gap-x-5 gap-y-1 bg-primary px-3 py-2 text-white md:px-5">
+      <header className="flex min-h-14 flex-wrap items-center gap-x-5 gap-y-1 bg-primary px-3 py-2 text-white md:px-5 print:hidden">
         <Link href="/admin" aria-label="Quản trị Bốn Vạch">
           <Logo tagline={false} />
         </Link>
@@ -59,8 +59,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {blocked || !me ? (
         <main className="wrap py-6">{blocked ?? <div className="h-72 animate-pulse rounded-lg bg-card" />}</main>
       ) : (
-        <div className="md:grid md:grid-cols-[190px_minmax(0,1fr)]">
-          <nav aria-label="Quản trị" className="no-scrollbar flex overflow-x-auto border-b bg-card md:min-h-[calc(100dvh-56px)] md:flex-col md:border-r md:border-b-0 md:py-2">
+        <div className="md:grid md:grid-cols-[190px_minmax(0,1fr)] print:block">
+          <nav aria-label="Quản trị" className="no-scrollbar flex overflow-x-auto border-b bg-card md:min-h-[calc(100dvh-56px)] md:flex-col md:border-r md:border-b-0 md:py-2 print:hidden">
             {allowedGroups(me.permissions).map(({ title, links }) => (
               <div key={title} className="flex md:mb-2 md:flex-col">
                 <span className="px-5 pt-2 pb-1 text-xs font-medium text-muted-foreground max-md:hidden">{title}</span>
@@ -81,7 +81,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               </div>
             ))}
           </nav>
-          <main className="min-w-0 p-3 md:p-5">{children}</main>
+          <main className="min-w-0 p-3 md:p-5 print:p-0">{children}</main>
         </div>
       )}
     </div>

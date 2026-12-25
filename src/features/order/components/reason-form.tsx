@@ -1,0 +1,74 @@
+"use client";
+
+import { type FormEvent, type ReactNode, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { TextAreaField } from "@/components/ui/text-field";
+
+type Props = {
+  title: string;
+  description: ReactNode;
+  /** Lý do hay gặp, bấm là điền vào ô */
+  suggestions: string[];
+  confirmLabel: string;
+  isBusy: boolean;
+  required?: boolean;
+  onConfirm: (reason: string) => void;
+  onClose: () => void;
+};
+
+/** Huỷ đơn, hoặc báo giao không được: việc cần một câu giải thích nên không dùng hộp hỏi lại có/không. */
+export function ReasonForm({ title, description, suggestions, confirmLabel, isBusy, required = true, onConfirm, onClose }: Props) {
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string>();
+  const onSubmit = (event: FormEvent) => {
+    event.preventDefault();
+    if (required && !reason.trim()) return setError("Chọn hoặc ghi một lý do");
+    onConfirm(reason.trim());
+  };
+  return (
+    <form onSubmit={onSubmit} noValidate aria-label={title} className="flex flex-col gap-3 rounded-lg border border-buy p-4">
+      <div>
+        <h3 className="font-bold">{title}</h3>
+        <p className="text-[13px] text-muted-foreground">{description}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {suggestions.map((text) => (
+          <Button
+            key={text}
+            variant="plain"
+            size="sm"
+            aria-pressed={reason === text}
+            className={reason === text ? "border-primary bg-primary-soft text-primary" : undefined}
+            onClick={() => {
+              setReason(text);
+              setError(undefined);
+            }}
+          >
+            {text}
+          </Button>
+        ))}
+      </div>
+      <TextAreaField
+        label="Lý do"
+        required={required}
+        rows={2}
+        maxLength={300}
+        value={reason}
+        error={error}
+        onChange={(event) => {
+          setReason(event.target.value);
+          setError(undefined);
+        }}
+      />
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" variant="buy" disabled={isBusy}>
+          {confirmLabel}
+        </Button>
+        <Button variant="plain" onClick={onClose}>
+          Thôi
+        </Button>
+      </div>
+    </form>
+  );
+}

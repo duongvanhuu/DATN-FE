@@ -3,23 +3,23 @@
 import { cn } from "cn";
 import Link from "next/link";
 
-import { useCan } from "@/features/account/hooks";
+import { useMe } from "@/features/account/hooks";
 import type { DashboardTodo } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 
 import { useTodo } from "../hooks";
 import { LoadError } from "./panel";
 
-/** Có `href` khi màn hình đó đã làm xong. Các mục đơn hàng nối vào cùng lúc với trang đơn hàng. */
-const ITEMS: { key: keyof DashboardTodo; label: string; href?: string }[] = [
-  { key: "toConfirm", label: "Chờ xác nhận" },
-  { key: "toPack", label: "Chờ đóng gói" },
-  { key: "deliveryProblems", label: "Giao có vấn đề" },
-  { key: "toRefund", label: "Cần hoàn tiền" },
-  { key: "paymentReview", label: "Kiểm tra thanh toán" },
+/** Có `href` khi màn hình đó đã làm xong. Backend đếm các mục này y như bộ lọc của danh sách được mở ra. */
+const ITEMS: { key: keyof DashboardTodo; label: string; href?: string; permission?: string }[] = [
+  { key: "toConfirm", label: "Chờ xác nhận", href: "/admin/don-hang?trang-thai=PENDING", permission: "order.read" },
+  { key: "toPack", label: "Chờ đóng gói", href: "/admin/don-hang?trang-thai=CONFIRMED", permission: "order.read" },
+  { key: "deliveryProblems", label: "Giao có vấn đề", href: "/admin/don-hang?viec=DELIVERY_PROBLEM", permission: "order.read" },
+  { key: "toRefund", label: "Cần hoàn tiền", href: "/admin/don-hang?viec=NEEDS_REFUND", permission: "order.read" },
+  { key: "paymentReview", label: "Kiểm tra thanh toán", href: "/admin/don-hang?viec=PAYMENT_REVIEW", permission: "order.read" },
   { key: "returns", label: "Yêu cầu trả hàng" },
   { key: "openTickets", label: "Khách chờ trả lời" },
-  { key: "lowStock", label: "Sắp hết hàng", href: "/admin/ton-kho?sap-het=true" },
+  { key: "lowStock", label: "Sắp hết hàng", href: "/admin/ton-kho?sap-het=true", permission: "inventory.read" },
 ];
 
 const CELL = "flex flex-col items-center justify-center gap-0.5 bg-card px-2 py-3 text-center";
@@ -27,7 +27,7 @@ const CELL = "flex flex-col items-center justify-center gap-0.5 bg-card px-2 py-
 /** Số ở thời điểm này, không theo khoảng ngày đang chọn, nên nằm trên hàng lọc. */
 export function TodoStrip() {
   const { data, error, refetch } = useTodo();
-  const canSeeStock = useCan("inventory.read");
+  const permissions = useMe().data?.permissions ?? [];
   if (error) {
     return (
       <div className="rounded-lg bg-card p-4">
@@ -37,7 +37,7 @@ export function TodoStrip() {
   }
   return (
     <section aria-label="Việc cần xử lý" className="grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-border sm:grid-cols-4 xl:grid-cols-8">
-      {ITEMS.map(({ key, label, href }) => {
+      {ITEMS.map(({ key, label, href, permission = "" }) => {
         const count = data?.[key];
         const content = (
           <>
@@ -45,7 +45,7 @@ export function TodoStrip() {
             <span className="text-[13px] text-muted-foreground">{label}</span>
           </>
         );
-        return href && canSeeStock ? (
+        return href && permissions.includes(permission) ? (
           <Link key={key} href={href} className={cn(CELL, "hover:bg-primary-soft")}>
             {content}
           </Link>

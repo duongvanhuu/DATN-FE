@@ -1,18 +1,10 @@
+import { PAYMENT_LABELS } from "@/features/order/labels";
 import type { PaymentShare, RevenueReport, RevenueRow } from "@/lib/api-types";
 import { formatDate } from "@/lib/format";
 
 import type { GroupBy } from "./hooks";
 
 export const GROUPS: Record<GroupBy, string> = { day: "Ngày", month: "Tháng", product: "Sản phẩm", category: "Danh mục", payment: "Cách thanh toán" };
-
-/** Gọi theo cách tiền về tay cửa hàng, khác lời mời khách ở trang đặt hàng. */
-export const PAYMENT_LABELS: Record<PaymentShare["method"], string> = {
-  COD: "Thu khi giao hàng",
-  CASH: "Tiền mặt tại cửa hàng",
-  BANK_TRANSFER: "Chuyển khoản",
-  VNPAY: "VNPAY",
-  MOMO: "MoMo",
-};
 
 /** Doanh thu bằng tiền hàng trừ giảm giá trừ hàng trả, nên ba cột đó đứng liền trước nó để cộng nhẩm được. */
 const COLUMNS = [

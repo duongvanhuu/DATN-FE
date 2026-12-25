@@ -156,7 +156,7 @@ function PaymentPanel({ view, order, status, placed, orderKey }: PanelProps) {
       </div>
       {view === "BANK_TRANSFER" && <TransferDetails placed={placed} orderKey={orderKey} />}
       {status.canRetry && (view === "FAILED" || view === "UNKNOWN") && <RetryPayment orderKey={orderKey} dueAt={order.paymentDueAt} />}
-      {view !== "CANCELLED" && <OrderSteps status={status.orderStatus} />}
+      {view !== "CANCELLED" && <OrderSteps status={status.orderStatus} isPickup={order.fulfillmentType === "PICKUP"} />}
     </section>
   );
 }

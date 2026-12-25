@@ -1,19 +1,12 @@
+import { cn } from "cn";
 import Image from "next/image";
 
 import { Section } from "@/features/account/components/section";
-import type { Order } from "@/lib/api-types";
+import type { Order, Totals } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 /** Tóm tắt đơn đã đặt: món gì, giao tới đâu, bao nhiêu tiền. Giá là giá lúc đặt, không đổi theo sản phẩm. */
 export function OrderSummary({ order }: { order: Order }) {
-  const { totals } = order;
-  const money: [string, number][] = [
-    ["Tạm tính", totals.subtotal],
-    ["Mã giảm giá", -totals.couponDiscount],
-    ["Điểm tích luỹ", -totals.pointsDiscount],
-    ["Phí giao hàng", totals.shippingFee],
-    ["Giảm phí giao hàng", -totals.shippingDiscount],
-  ];
   return (
     <Section title={`Đơn ${order.code}`}>
       <ul className="divide-y">
@@ -35,25 +28,39 @@ export function OrderSummary({ order }: { order: Order }) {
           </li>
         ))}
       </ul>
-      <dl className="mt-1 flex flex-col gap-2 border-t pt-3 tabular-nums">
-        {money
-          .filter(([label, amount]) => amount !== 0 || label === "Tạm tính")
-          .map(([label, amount]) => (
-            <div key={label} className="flex justify-between gap-3">
-              <dt>{label}</dt>
-              <dd className={amount < 0 ? "text-primary" : undefined}>{amount < 0 ? `−${formatMoney(-amount)}` : formatMoney(amount)}</dd>
-            </div>
-          ))}
-        <div className="flex justify-between gap-3 border-t pt-2.5 text-base font-bold">
-          <dt>Tổng tiền</dt>
-          <dd className="text-buy">{formatMoney(totals.grandTotal)}</dd>
-        </div>
-      </dl>
+      <OrderMoney totals={order.totals} className="mt-1 border-t pt-3" />
       <p className="mt-3 border-t pt-3 text-[13px] text-muted-foreground">
         {order.customerName}, {order.customerPhone}
         <br />
-        {order.shipAddressText ?? "Tới cửa hàng lấy"}
+        {order.shipAddressText ?? (order.pickupLocation ? `Tới lấy tại ${order.pickupLocation.name}, ${order.pickupLocation.address}` : "Tới cửa hàng lấy")}
       </p>
     </Section>
+  );
+}
+
+/** Bảng tính tiền của đơn đã đặt. Khoản nào bằng 0 thì bỏ. */
+export function OrderMoney({ totals, className }: { totals: Totals; className?: string }) {
+  const money: [string, number][] = [
+    ["Tạm tính", totals.subtotal],
+    ["Mã giảm giá", -totals.couponDiscount],
+    ["Điểm tích luỹ", -totals.pointsDiscount],
+    ["Phí giao hàng", totals.shippingFee],
+    ["Giảm phí giao hàng", -totals.shippingDiscount],
+  ];
+  return (
+    <dl className={cn("flex flex-col gap-2 tabular-nums", className)}>
+      {money
+        .filter(([label, amount]) => amount !== 0 || label === "Tạm tính")
+        .map(([label, amount]) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt>{label}</dt>
+            <dd className={amount < 0 ? "text-primary" : undefined}>{amount < 0 ? `−${formatMoney(-amount)}` : formatMoney(amount)}</dd>
+          </div>
+        ))}
+      <div className="flex justify-between gap-3 border-t pt-2.5 text-base font-bold">
+        <dt>Tổng tiền</dt>
+        <dd className="text-buy">{formatMoney(totals.grandTotal)}</dd>
+      </div>
+    </dl>
   );
 }
