@@ -4,9 +4,22 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { Permission, Role, Staff, StaffInput, StaffPatch } from "@/lib/api-types";
+import type { CustomerGroup, CustomerGroupInput, Permission, Role, Staff, StaffInput, StaffPatch } from "@/lib/api-types";
 
 const showError = (error: ApiError) => void toast.error(error.message);
+
+/* Nhóm khách */
+
+export const customerGroupsKey = ["admin", "customer-groups"];
+
+export const useCustomerGroups = () =>
+  useQuery<CustomerGroup[], ApiError>({
+    queryKey: customerGroupsKey,
+    queryFn: async () => (await unwrap(api.GET("/admin/customer-groups"))).data,
+  });
+
+export const saveCustomerGroup = (body: CustomerGroupInput, id?: number) =>
+  unwrap(id ? api.PUT("/admin/customer-groups/{id}", { params: { path: { id } }, body }) : api.POST("/admin/customer-groups", { body }));
 
 /* Nhân viên */
 

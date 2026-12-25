@@ -15,7 +15,6 @@ import type {
   BulkResult,
   CategoryInput,
   CategorySpecInput,
-  CustomerGroup,
   ImageMatch,
   ImportJob,
   ImportRow,
@@ -144,12 +143,6 @@ export const useTaxClasses = () =>
   });
 
 export const addTaxRate = (id: number, body: TaxRate) => unwrap(api.POST("/admin/tax-classes/{id}/rates", { params: { path: { id } }, body }));
-
-export const useCustomerGroups = () =>
-  useQuery<CustomerGroup[], ApiError>({
-    queryKey: ["admin", "customer-groups"],
-    queryFn: async () => (await unwrap(api.GET("/admin/customer-groups"))).data,
-  });
 
 const showError = (error: ApiError) => void toast.error(error.message);
 
