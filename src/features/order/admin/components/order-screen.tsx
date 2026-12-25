@@ -20,7 +20,7 @@ import { OrderStatus } from "../../components/order-status";
 import { OrderMoney } from "../../components/order-summary";
 import { OrderTimeline } from "../../components/order-timeline";
 import { ATTEMPT_STATUS, PAYMENT_LABELS, PAYMENT_STATUS, SHIPMENT_STATUS } from "../../labels";
-import { amountToCollect, amountToRefund } from "../../money";
+import { amountDue, amountToCollect, amountToRefund } from "../../money";
 import { adminOrderQuery, cancelShipment, useOrderAction } from "../hooks";
 import { OrderActions } from "./order-actions";
 import { OrderNote, OrderReceiver } from "./order-edit";
@@ -121,15 +121,16 @@ function Items({ order }: { order: AdminOrder }) {
 function Payments({ order }: { order: AdminOrder }) {
   const [confirming, setConfirming] = useState<number | null>(null);
   const collect = amountToCollect(order);
+  const isShort = order.status === "PENDING_PAYMENT" && order.paidAmount > order.refundedAmount;
   return (
     <Section
       title="Thanh toán"
       description={
         <>
-          {PAYMENT_LABELS[order.paymentMethod]}. {PAYMENT_STATUS[order.paymentStatus]}
-          {order.paidAmount > 0 && ` ${formatMoney(order.paidAmount)}`}
+          {PAYMENT_LABELS[order.paymentMethod]}. {isShort ? `Đã nhận ${formatMoney(order.paidAmount - order.refundedAmount)}, còn thiếu ${formatMoney(amountDue(order))}` : PAYMENT_STATUS[order.paymentStatus]}
+          {!isShort && order.paidAmount > 0 && ` ${formatMoney(order.paidAmount)}`}
           {order.refundedAmount > 0 && `, đã hoàn ${formatMoney(order.refundedAmount)}`}.{order.status !== "CANCELLED" && order.status !== "RETURNED" && collect > 0 && ` Còn phải thu ${formatMoney(collect)}.`}
-          {order.paymentDueAt && ` Khách cần trả trước ${formatDateTime(order.paymentDueAt)}, quá hạn thì đơn tự huỷ.`}
+          {order.paymentDueAt && (isShort ? " Đơn đang giữ tiền của khách nên không tự huỷ." : ` Khách cần trả trước ${formatDateTime(order.paymentDueAt)}, quá hạn thì đơn tự huỷ.`)}
         </>
       }
     >

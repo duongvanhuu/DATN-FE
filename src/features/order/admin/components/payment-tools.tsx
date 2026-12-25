@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -10,12 +10,13 @@ import { Button } from "@/components/ui/button";
 import { FormButtons } from "@/components/ui/form-buttons";
 import { FormError, TextField } from "@/components/ui/text-field";
 import { useCan } from "@/features/account/hooks";
+import { parseCount } from "@/features/inventory/admin/stock-doc";
 import type { AdminPayment } from "@/lib/api-types";
-import { formatMoney, fromVietnamTime, toVietnamTime } from "@/lib/format";
+import { formatMoney, formatNumber, fromVietnamTime, toVietnamTime } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { confirmPayment, useReconcile, useRefreshAdmin } from "../hooks";
-import { canConfirm, canReconcile, confirmHint } from "../payment-work";
+import { amountNote, canConfirm, canReconcile, confirmHint } from "../payment-work";
 
 /** Việc làm được với một lần trả tiền. Không có quyền hoặc không còn gì để làm thì không hiện gì. */
 export function PaymentButtons({ payment, onConfirm }: { payment: AdminPayment; onConfirm: () => void }) {
@@ -40,6 +41,12 @@ export function PaymentButtons({ payment, onConfirm }: { payment: AdminPayment; 
 }
 
 const schema = z.object({
+  amount: z.string().transform((text, ctx) => {
+    const amount = parseCount(text);
+    if (amount) return amount;
+    ctx.addIssue({ code: "custom", message: text.trim() ? "Phải là số tiền lớn hơn 0" : "Nhập số tiền thật nhận" });
+    return z.NEVER;
+  }),
   receivedAt: z.string().min(1, "Chọn lúc tiền về"),
   reference: z.string().trim().max(50, "Mã dài quá 50 ký tự"),
   note: z.string().trim().max(255, "Ghi chú dài quá 255 ký tự"),
@@ -48,14 +55,19 @@ const schema = z.object({
 export function PaymentConfirmForm({ payment, onClose }: { payment: AdminPayment; onClose: () => void }) {
   const refresh = useRefreshAdmin();
   const [now] = useState(() => toVietnamTime(new Date()));
-  const { register, handleSubmit, setError, formState } = useForm({ resolver: zodResolver(schema), defaultValues: { receivedAt: now, reference: "", note: "" } });
+  const { register, handleSubmit, setError, control, formState } = useForm({
+    resolver: zodResolver(schema),
+    // Cổng báo sai số tiền thì để trống, buộc nhân viên đọc số thật chứ không bấm theo số điền sẵn
+    defaultValues: { amount: payment.status === "REVIEW" ? "" : formatNumber(payment.amount), receivedAt: now, reference: "", note: "" },
+  });
   const { errors, isSubmitting } = formState;
   const { formError, submit } = useApiSubmit(setError);
-  const onSubmit = handleSubmit(({ receivedAt, reference, note }) =>
+  const difference = amountNote(payment, parseCount(useWatch({ control, name: "amount" })));
+  const onSubmit = handleSubmit(({ amount, receivedAt, reference, note }) =>
     submit(
       async () => {
-        await confirmPayment(payment.id, { receivedAt: fromVietnamTime(receivedAt), reference: reference || undefined, note: note || undefined });
-        toast.success(`Đã ghi nhận ${formatMoney(payment.amount)} cho đơn ${payment.orderCode}`);
+        await confirmPayment(payment.id, { amount, receivedAt: fromVietnamTime(receivedAt), reference: reference || undefined, note: note || undefined });
+        toast.success(`Đã ghi nhận ${formatMoney(amount)} cho đơn ${payment.orderCode}`);
         onClose();
         await refresh();
       },
@@ -66,14 +78,17 @@ export function PaymentConfirmForm({ payment, onClose }: { payment: AdminPayment
   return (
     <form onSubmit={onSubmit} noValidate aria-label="Ghi nhận tiền" className="grid gap-4 rounded-lg border border-primary p-4 sm:grid-cols-2">
       <p className="sm:col-span-2">
-        <b className="block">Đã nhận đủ {formatMoney(payment.amount)}?</b>
+        <b className="block">
+          Khách phải trả {formatMoney(payment.amount)} cho đơn {payment.orderCode}
+        </b>
         <span className="text-[13px] text-muted-foreground">{confirmHint(payment)} Ghi rồi thì không rút lại được.</span>
       </p>
       <FormError className="sm:col-span-2">{formError}</FormError>
+      <TextField label="Số tiền thật nhận (đồng)" inputMode="numeric" autoComplete="off" required hint={difference ?? undefined} error={errors.amount?.message} {...register("amount")} />
       <TextField label="Tiền về lúc" type="datetime-local" max={now} required error={errors.receivedAt?.message} {...register("receivedAt")} />
       <TextField label="Mã giao dịch" hint="Chép từ sao kê, để một khoản không bị tính cho hai đơn" autoComplete="off" error={errors.reference?.message} {...register("reference")} />
-      <TextField label="Ghi chú" autoComplete="off" className="sm:col-span-2" error={errors.note?.message} {...register("note")} />
-      <FormButtons label="Đã nhận đủ tiền" isSubmitting={isSubmitting} onCancel={onClose} />
+      <TextField label="Ghi chú" autoComplete="off" error={errors.note?.message} {...register("note")} />
+      <FormButtons label="Đã nhận tiền" isSubmitting={isSubmitting} onCancel={onClose} />
     </form>
   );
 }

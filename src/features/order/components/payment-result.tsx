@@ -25,8 +25,11 @@ const SECOND = 1000;
 /** Cổng thanh toán thường báo cho backend trong vài giây. Quá chừng này thì thôi bắt khách ngồi đợi. */
 const PATIENCE = 30 * SECOND;
 
-/** Trang sau khi bấm Đặt hàng, cũng là nơi VNPAY, MoMo trả khách về. */
-/** @param methods các cách cửa hàng đang nhận, để không mời khách đổi sang cách không dùng được */
+/**
+ * Trang sau khi bấm Đặt hàng, cũng là nơi VNPAY, MoMo trả khách về.
+ *
+ * @param methods các cách cửa hàng đang nhận, để không mời khách đổi sang cách không dùng được
+ */
 export function PaymentResult({ methods }: { methods: PaymentMethod[] }) {
   const placed = usePlacedOrder();
   const code = useSearchParams().get("don") ?? placed?.code;
@@ -108,6 +111,9 @@ type PanelProps = { view: PaymentView; order: Order; status: PaymentStatusResult
 function PaymentPanel({ view, order, status, placed, orderKey, methods }: PanelProps) {
   const total = formatMoney(order.totals.grandTotal);
   const provider = METHODS[status.latest?.provider ?? order.paymentMethod].title;
+  // Lấy số của lần trả gần nhất chứ không lấy từ đơn: trang này hỏi lại nó liên tục, nên thấy ngay khi cửa hàng nhận thiếu
+  const due = status.latest?.amount ?? order.totals.grandTotal;
+  const received = order.totals.grandTotal - due;
   const mailed = order.customerEmail && ` Thông tin đơn đã gửi tới ${order.customerEmail}.`;
   const content: Record<PaymentView, { icon: ReactNode; title: string; text: ReactNode }> = {
     DONE: {
@@ -128,7 +134,11 @@ function PaymentPanel({ view, order, status, placed, orderKey, methods }: PanelP
         </>
       ),
     },
-    BANK_TRANSFER: { icon: ICONS.wait, title: "Quét mã để chuyển khoản", text: "Tiền về thì trang này tự báo, bạn không cần gửi ảnh chụp. Nhớ ghi đúng nội dung chuyển khoản." },
+    BANK_TRANSFER: {
+      icon: ICONS.wait,
+      title: received > 0 ? `Còn thiếu ${formatMoney(due)}` : "Quét mã để chuyển khoản",
+      text: `${received > 0 ? `Cửa hàng đã nhận ${formatMoney(received)}. Bạn chuyển nốt phần còn lại theo mã mới, đừng dùng mã cũ. ` : ""}Tiền về thì trang này tự báo, bạn không cần gửi ảnh chụp. Nhớ ghi đúng nội dung chuyển khoản.`,
+    },
     CHECKING: { icon: ICONS.wait, title: `Đang xác nhận với ${provider}`, text: "Thường mất vài giây. Bạn cứ để trang này mở." },
     UNKNOWN: {
       icon: ICONS.wait,
@@ -157,8 +167,8 @@ function PaymentPanel({ view, order, status, placed, orderKey, methods }: PanelP
           <p className="mt-0.5">{text}</p>
         </div>
       </div>
-      {view === "BANK_TRANSFER" && <TransferDetails placed={placed} orderKey={orderKey} />}
-      {status.canRetry && (view === "FAILED" || view === "UNKNOWN" || view === "BANK_TRANSFER") && <RetryPayment orderKey={orderKey} methods={methods} dueAt={order.paymentDueAt} current={view === "BANK_TRANSFER" ? "BANK_TRANSFER" : null} />}
+      {view === "BANK_TRANSFER" && <TransferDetails placed={placed} orderKey={orderKey} due={due} />}
+      {status.canRetry && (view === "FAILED" || view === "UNKNOWN" || view === "BANK_TRANSFER") && <RetryPayment orderKey={orderKey} methods={methods} dueAt={received > 0 ? null : order.paymentDueAt} current={view === "BANK_TRANSFER" ? "BANK_TRANSFER" : null} />}
       {view !== "CANCELLED" && <OrderSteps status={status.orderStatus} isPickup={order.fulfillmentType === "PICKUP"} />}
       <Link href={orderKey.token ? `/don-hang/${order.code}#${orderKey.token}` : `/tai-khoan/don-hang/${order.code}`} className={buttonVariants({ variant: "link", size: "inline", className: "mt-4" })}>
         Xem chi tiết đơn
@@ -179,10 +189,10 @@ function useStartPayment({ code, token }: PanelProps["orderKey"]) {
   };
 }
 
-/** Mã QR chỉ có trong câu trả lời lúc đặt. Mở lại trang ở thẻ khác thì xin mã mới. */
-function TransferDetails({ placed, orderKey }: Pick<PanelProps, "placed" | "orderKey">) {
+/** Mã QR chỉ có trong câu trả lời lúc đặt. Mở lại trang ở thẻ khác, hoặc số phải trả đã đổi, thì xin mã mới. */
+function TransferDetails({ placed, orderKey, due }: Pick<PanelProps, "placed" | "orderKey"> & { due: number }) {
   const { start, isPending } = useStartPayment(orderKey);
-  if (placed?.payment.type === "BANK_TRANSFER") return <BankTransfer {...placed.payment} />;
+  if (placed?.payment.bankAccount?.amount === due) return <BankTransfer {...placed.payment} />;
   return (
     <Button className="mt-4" disabled={isPending} onClick={() => start("BANK_TRANSFER")}>
       Hiện mã QR và số tài khoản

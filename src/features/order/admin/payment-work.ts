@@ -1,4 +1,5 @@
 import type { AdminPayment } from "@/lib/api-types";
+import { formatMoney } from "@/lib/format";
 
 type Attempt = Pick<AdminPayment, "provider" | "status">;
 
@@ -19,6 +20,16 @@ export function confirmHint({ provider, merchantRef }: Pick<AdminPayment, "provi
   if (provider === "BANK_TRANSFER") return `Mở sao kê ngân hàng, tìm khoản có nội dung ${merchantRef}.`;
   if (provider === "VNPAY" || provider === "MOMO") return `Mở trang quản lý của cổng thanh toán, tìm giao dịch ${merchantRef} và xem số tiền thật.`;
   return "Chỉ dùng khi khách đã trả trước. Thu tiền lúc giao thì bấm Đã giao xong, không bấm ở đây.";
+}
+
+/** Số tiền trên sao kê khác số phải trả thì báo trước chuyện gì xảy ra với đơn. Đúng số thì không cần nói. */
+export function amountNote({ provider, status, amount }: Pick<AdminPayment, "provider" | "status" | "amount">, received: number | null) {
+  if (received === null || received === amount) return null;
+  if (received > amount) return `Thừa ${formatMoney(received - amount)}, đơn sẽ có cờ cần hoàn tiền`;
+  const short = `Thiếu ${formatMoney(amount - received)}`;
+  if (provider === "COD" || provider === "CASH") return `${short}. Đơn trả khi nhận phải nhận đủ mới ghi được`;
+  // Lần trả đã hết hiệu lực có thể của đơn đã huỷ hoặc đã trả đủ bằng lần khác, không đoán đơn sẽ đi đâu
+  return status === "EXPIRED" || status === "FAILED" ? short : `${short}, đơn vẫn chờ khách trả nốt`;
 }
 
 /** Câu báo sau khi hỏi cổng. */

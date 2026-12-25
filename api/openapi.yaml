@@ -2973,7 +2973,7 @@ paths:
                           accountNumber: '0011000000001'
                           accountName: CONG TY LINH KIEN A
                           amount: 157000
-                          transferContent: DH261225000001
+                          transferContent: DH261225000001P1
                         expiresAt: '2026-12-26T03:00:00Z'
                     meta: null
                 vi_du_3:
@@ -7320,6 +7320,7 @@ paths:
       x-phase: 3
       x-errors:
       - INVALID_TRANSITION
+      - DUPLICATE
       - GATEWAY_UNAVAILABLE
       x-permission: order.process
       security:
@@ -7706,10 +7707,11 @@ paths:
       tags:
       - 'Admin: Đơn hàng'
       operationId: adminConfirmPayment
-      summary: 'Xác nhận tay: chuyển khoản, tiền mặt, COD'
+      summary: 'Xác nhận tay: chuyển khoản, tiền mặt, COD, khoản VNPAY hoặc MoMo cần kiểm tra'
       x-phase: 3
       x-errors:
       - INVALID_TRANSITION
+      - DUPLICATE
       x-permission: payment.confirm
       security:
       - cookieAuth: []
@@ -12373,7 +12375,7 @@ components:
             - MOMO
             - BANK_TRANSFER
             - CASH
-          description: Các cách thanh toán đang bật
+          description: Các cách thanh toán khách dùng được, tức là đang bật trong cấu hình và đã điền đủ khoá của cổng, tài khoản ngân hàng
           example:
           - COD
           - VNPAY
@@ -13891,8 +13893,8 @@ components:
           example: 157000
         transferContent:
           type: string
-          description: Nội dung chuyển khoản, khách phải ghi đúng
-          example: DH261225000001
+          description: Nội dung chuyển khoản, khách phải ghi đúng. Là mã đơn kèm số thứ tự của lần trả
+          example: DH261225000001P1
     OrderCreated:
       type: object
       description: '`accessToken` chỉ có khi khách vãng lai đặt hàng; gửi lại ở header X-Order-Token để xem đơn. Gọi lại với cùng Idempotency-Key
@@ -14542,7 +14544,7 @@ components:
           description: Lần thanh toán gần nhất, `null` nếu chưa có
         canRetry:
           type: boolean
-          description: Có được thanh toán lại không
+          description: Có được thanh toán lại không. Cổng nói đã trừ tiền nhưng còn nghi vấn (`REVIEW`) thì là `false`, phải chờ shop xem
           example: false
     InvoiceInfo:
       type: object
@@ -18040,8 +18042,8 @@ components:
             - PAYMENT_REVIEW
             - DELIVERY_PROBLEM
             - CANCEL_REQUESTED
-          description: 'Việc cần chú ý, rỗng là bình thường: `NEEDS_REFUND` cần hoàn tiền, `PAYMENT_REVIEW` tiền cần kiểm tra, `DELIVERY_PROBLEM`
-            giao lỗi, `CANCEL_REQUESTED` khách xin huỷ'
+          description: 'Việc cần chú ý, rỗng là bình thường: `NEEDS_REFUND` cần hoàn tiền, `PAYMENT_REVIEW` tiền cần kiểm tra hoặc
+            khách trả thiếu, `DELIVERY_PROBLEM` giao lỗi, `CANCEL_REQUESTED` khách xin huỷ'
           example:
           - CANCEL_REQUESTED
     AdminPayment:
@@ -18666,10 +18668,18 @@ components:
           format: date-time
           description: Thời điểm nhận tiền
           example: '2026-12-25T03:04:10Z'
+        amount:
+          type: integer
+          format: int64
+          minimum: 1
+          maximum: 100000000000
+          description: Số tiền thật nhận, đồng. Bỏ trống là đúng bằng số phải trả. Lần thanh toán đang `REVIEW` thì bắt buộc. Thiếu thì đơn
+            vẫn chờ trả nốt và có cờ `PAYMENT_REVIEW`, thừa thì có cờ `NEEDS_REFUND`. Đơn trả khi nhận phải nhận đủ
+          example: 157000
         reference:
           type: string
           maxLength: 50
-          description: Mã giao dịch ngân hàng, hiện lại ở `providerTxnId`. Một mã không dùng được cho hai đơn
+          description: Mã giao dịch ngân hàng, lưu bằng chữ hoa, hiện lại ở `providerTxnId`. Một mã không dùng được cho hai đơn
           example: FT26359000001
         note:
           type: string

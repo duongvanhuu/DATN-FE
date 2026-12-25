@@ -48,6 +48,16 @@ describe("orderMessage", () => {
   });
 });
 
+it("asks only for the missing part after a short transfer", () => {
+  const short = order({ status: "PENDING_PAYMENT", paymentMethod: "BANK_TRANSFER", paidAmount: 100000, paymentDueAt: "2026-12-26T03:00:00Z" });
+  expect(orderMessage(short)).toBe("Cửa hàng đã nhận 100.000đ, đơn chờ bạn trả nốt 57.000đ.");
+});
+
+it("does not ask for money while the shop is checking a payment", () => {
+  const review = { provider: "VNPAY", status: "REVIEW", amount: 157000, message: null, paidAt: null } as const;
+  expect(orderMessage(order({ status: "PENDING_PAYMENT", paymentMethod: "VNPAY", payments: [review] }))).toBe("Cửa hàng đang kiểm tra khoản tiền bạn đã trả, bạn không cần trả thêm.");
+});
+
 it("knows the shop has not answered the cancel request yet", () => {
   expect(isCancelRequested(order({ status: "CONFIRMED" }))).toBe(true);
   expect(isCancelRequested(order({ status: "CONFIRMED", allowedActions: ["REQUEST_CANCEL"] }))).toBe(false);

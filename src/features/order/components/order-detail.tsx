@@ -12,6 +12,7 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 
 import { type OrderKey, useCancelOrder, useOrder } from "../hooks";
 import { PAYMENT_STATUS, SHIPMENT_STATUS } from "../labels";
+import { amountDue } from "../money";
 import { isCancelRequested, orderMessage } from "../order-message";
 import { savePlacedOrder, usePlacedOrder } from "../placed-order";
 import { OrderStatus } from "./order-status";
@@ -117,7 +118,7 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
         <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
           {allowedActions.includes("PAY") && (
             <Button variant="buy" onClick={pay}>
-              Thanh toán {formatMoney(order.totals.grandTotal)}
+              Thanh toán {formatMoney(amountDue(order))}
             </Button>
           )}
           {canCancel && (

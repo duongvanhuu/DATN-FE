@@ -1,7 +1,7 @@
 import type { Order } from "@/lib/api-types";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 
-import { amountToCollect, amountToRefund } from "./money";
+import { amountDue, amountToCollect, amountToRefund } from "./money";
 
 /** Một, hai câu cho khách biết đơn đang ở đâu và họ có phải làm gì không. */
 export function orderMessage(order: Order): string {
@@ -9,7 +9,12 @@ export function orderMessage(order: Order): string {
   const refund = amountToRefund(order);
   const isPickup = order.fulfillmentType === "PICKUP";
   const sentences: Record<Order["status"], (string | false)[]> = {
-    PENDING_PAYMENT: [`Đơn chờ bạn trả ${formatMoney(order.totals.grandTotal)}`, order.paymentDueAt !== null && `trước ${formatDateTime(order.paymentDueAt)}, quá hạn thì đơn tự huỷ`],
+    PENDING_PAYMENT: isUnderReview(order)
+      ? ["Cửa hàng đang kiểm tra khoản tiền bạn đã trả, bạn không cần trả thêm"]
+      : order.paidAmount > order.refundedAmount
+        ? // Đang giữ tiền của khách nên đơn không tự huỷ khi quá hạn
+          [`Cửa hàng đã nhận ${formatMoney(order.paidAmount - order.refundedAmount)}, đơn chờ bạn trả nốt ${formatMoney(amountDue(order))}`]
+        : [`Đơn chờ bạn trả ${formatMoney(amountDue(order))}`, order.paymentDueAt !== null && `trước ${formatDateTime(order.paymentDueAt)}, quá hạn thì đơn tự huỷ`],
     PENDING: ["Cửa hàng đã giữ hàng cho bạn và đang xem đơn"],
     CONFIRMED: ["Cửa hàng đang chuẩn bị hàng"],
     PACKED: [isPickup ? "Hàng đã sẵn sàng, bạn tới cửa hàng và đọc mã đơn để nhận" : "Hàng đã gói xong, chờ giao đi"],
@@ -30,6 +35,9 @@ export function orderMessage(order: Order): string {
     .map((sentence) => `${sentence}.`)
     .join(" ");
 }
+
+/** Cổng nói đã trừ tiền nhưng số tiền chưa rõ. Mời trả nữa là khách mất tiền hai lần. */
+const isUnderReview = ({ payments }: Order) => payments.some(({ status }) => status === "REVIEW");
 
 /** Đơn đang chuẩn bị mà không còn nút xin huỷ, nghĩa là khách đã xin và cửa hàng chưa trả lời. */
 export const isCancelRequested = ({ status, allowedActions }: Pick<Order, "status" | "allowedActions">) => status === "CONFIRMED" && !allowedActions.includes("REQUEST_CANCEL");

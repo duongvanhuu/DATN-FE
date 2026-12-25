@@ -29,7 +29,7 @@ export function BankTransfer({ qrContent, bankAccount, expiresAt }: Pick<Payment
         <Row label="Nội dung" copy={bankAccount.transferContent}>
           {bankAccount.transferContent}
         </Row>
-        {expiresAt && <Row label="Giữ hàng tới">{formatDateTime(expiresAt)}</Row>}
+        {expiresAt && <Row label="Chuyển trước">{formatDateTime(expiresAt)}</Row>}
       </dl>
     </div>
   );

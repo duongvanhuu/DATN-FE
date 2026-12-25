@@ -2285,7 +2285,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Xác nhận tay: chuyển khoản, tiền mặt, COD */
+        /** Xác nhận tay: chuyển khoản, tiền mặt, COD, khoản VNPAY hoặc MoMo cần kiểm tra */
         post: operations["adminConfirmPayment"];
         delete?: never;
         options?: never;
@@ -13103,7 +13103,7 @@ export interface StoreInfo {
      */
     freeShippingThreshold: number | null;
     /**
-     * @description Các cách thanh toán đang bật
+     * @description Các cách thanh toán khách dùng được, tức là đang bật trong cấu hình và đã điền đủ khoá của cổng, tài khoản ngân hàng
      * @example [
      *       "COD",
      *       "VNPAY",
@@ -14310,8 +14310,8 @@ export interface BankAccount {
      */
     amount: number;
     /**
-     * @description Nội dung chuyển khoản, khách phải ghi đúng
-     * @example DH261225000001
+     * @description Nội dung chuyển khoản, khách phải ghi đúng. Là mã đơn kèm số thứ tự của lần trả
+     * @example DH261225000001P1
      */
     transferContent: string;
 }
@@ -14754,7 +14754,7 @@ export interface PaymentStatusResult {
     /** @description Lần thanh toán gần nhất, `null` nếu chưa có */
     latest: PaymentInfo | null;
     /**
-     * @description Có được thanh toán lại không
+     * @description Có được thanh toán lại không. Cổng nói đã trừ tiền nhưng còn nghi vấn (`REVIEW`) thì là `false`, phải chờ shop xem
      * @example false
      */
     canRetry: boolean;
@@ -17529,7 +17529,7 @@ export interface AdminOrderRow {
      */
     placedAt: string;
     /**
-     * @description Việc cần chú ý, rỗng là bình thường: `NEEDS_REFUND` cần hoàn tiền, `PAYMENT_REVIEW` tiền cần kiểm tra, `DELIVERY_PROBLEM` giao lỗi, `CANCEL_REQUESTED` khách xin huỷ
+     * @description Việc cần chú ý, rỗng là bình thường: `NEEDS_REFUND` cần hoàn tiền, `PAYMENT_REVIEW` tiền cần kiểm tra hoặc khách trả thiếu, `DELIVERY_PROBLEM` giao lỗi, `CANCEL_REQUESTED` khách xin huỷ
      * @example [
      *       "CANCEL_REQUESTED"
      *     ]
@@ -18004,7 +18004,13 @@ export interface ManualPaymentConfirm {
      */
     receivedAt: string;
     /**
-     * @description Mã giao dịch ngân hàng, hiện lại ở `providerTxnId`. Một mã không dùng được cho hai đơn
+     * Format: int64
+     * @description Số tiền thật nhận, đồng. Bỏ trống là đúng bằng số phải trả. Lần thanh toán đang `REVIEW` thì bắt buộc. Thiếu thì đơn vẫn chờ trả nốt và có cờ `PAYMENT_REVIEW`, thừa thì có cờ `NEEDS_REFUND`. Đơn trả khi nhận phải nhận đủ
+     * @example 157000
+     */
+    amount?: number;
+    /**
+     * @description Mã giao dịch ngân hàng, lưu bằng chữ hoa, hiện lại ở `providerTxnId`. Một mã không dùng được cho hai đơn
      * @example FT26359000001
      */
     reference?: string;
