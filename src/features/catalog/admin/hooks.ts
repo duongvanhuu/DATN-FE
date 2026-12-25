@@ -24,6 +24,7 @@ import type {
   SpecDef,
   SpecDefInput,
   TaxClass,
+  TaxRate,
 } from "@/lib/api-types";
 import { toFormData } from "@/lib/files";
 import { useAfterSave } from "@/lib/use-after-save";
@@ -134,11 +135,15 @@ export const categorySpecsQuery = (id: number | undefined) =>
 export const saveCategorySpecs = async (id: number, specs: CategorySpecInput[]): Promise<SpecDef[]> =>
   (await unwrap(api.PUT("/admin/categories/{id}/specs", { params: { path: { id } }, body: { specs } }))).data;
 
+export const taxClassesKey = ["admin", "tax-classes"];
+
 export const useTaxClasses = () =>
   useQuery<TaxClass[], ApiError>({
-    queryKey: ["admin", "tax-classes"],
+    queryKey: taxClassesKey,
     queryFn: async () => (await unwrap(api.GET("/admin/tax-classes"))).data,
   });
+
+export const addTaxRate = (id: number, body: TaxRate) => unwrap(api.POST("/admin/tax-classes/{id}/rates", { params: { path: { id } }, body }));
 
 export const useCustomerGroups = () =>
   useQuery<CustomerGroup[], ApiError>({

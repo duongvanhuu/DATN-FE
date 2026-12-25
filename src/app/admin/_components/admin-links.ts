@@ -34,6 +34,7 @@ const GROUPS: { title: string; links: AdminLink[] }[] = [
     links: [
       { href: "/admin/chinh-sach", label: "Chính sách", permission: "content.write" },
       { href: "/admin/cau-hinh", label: "Cấu hình", permission: "setting.write" },
+      { href: "/admin/thue", label: "Thuế VAT", permission: "setting.write" },
       { href: "/admin/nhan-vien", label: "Nhân viên", permission: "user.manage" },
       { href: "/admin/vai-tro", label: "Vai trò và quyền", permission: "user.manage" },
       { href: "/admin/nhat-ky", label: "Nhật ký", permission: "audit.read" },

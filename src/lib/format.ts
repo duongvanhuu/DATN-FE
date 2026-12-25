@@ -38,3 +38,11 @@ export const discountPercent = (price: number, compareAtPrice: number | null) =>
 
 /** 58.3 → 58,3% */
 export const formatPercent = (value: number) => `${number.format(value)}%`;
+
+// Kiểu ngày của Canada đúng là dạng 2026-12-25
+const isoDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+
+/** Ngày ở Việt Nam vào lúc đó, dạng `2026-12-25` như API nhận. */
+export const vietnamDay = (time: Date) => isoDay.format(time);
+
+export const todayInVietnam = () => vietnamDay(new Date());

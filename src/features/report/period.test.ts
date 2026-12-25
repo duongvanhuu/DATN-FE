@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, describePrevious, presetRange, rangeProblem, todayInVietnam } from "./period";
-
-describe("todayInVietnam", () => {
-  it("is already the next day while London is still on the previous one", () => {
-    expect(todayInVietnam(new Date("2026-12-24T17:30:00Z"))).toBe("2026-12-25");
-    expect(todayInVietnam(new Date("2026-12-24T16:59:00Z"))).toBe("2026-12-24");
-  });
-});
+import { addDays, describePrevious, presetRange, rangeProblem } from "./period";
 
 describe("presetRange", () => {
   it.each([

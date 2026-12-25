@@ -1,4 +1,4 @@
-import { formatDate } from "@/lib/format";
+import { formatDate, vietnamDay } from "@/lib/format";
 
 /** Hai đầu đều tính, dạng `2026-12-25`, giờ Việt Nam. */
 export type Range = { from: string; to: string };
@@ -8,11 +8,6 @@ export type Preset = keyof typeof PRESETS;
 
 const DAY = 86_400_000;
 const MAX_DAYS = 366;
-// Kiểu ngày của Canada đúng là dạng 2026-12-25
-const isoDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
-
-export const todayInVietnam = (now = new Date()) => isoDay.format(now);
-
 export const addDays = (day: string, days: number) => new Date(Date.parse(day) + days * DAY).toISOString().slice(0, 10);
 
 export function presetRange(preset: Preset, today: string): Range {
@@ -51,6 +46,6 @@ const timeOfDay = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZon
 export function describePrevious({ previousFrom, previousTo }: { previousFrom: string; previousTo: string }, isRunning: boolean) {
   // `previousTo` không tính vào kỳ, thường là 0 giờ của ngày kế tiếp
   const lastMoment = new Date(Date.parse(previousTo) - 1);
-  const days = describeRange({ from: isoDay.format(new Date(previousFrom)), to: isoDay.format(lastMoment) });
+  const days = describeRange({ from: vietnamDay(new Date(previousFrom)), to: vietnamDay(lastMoment) });
   return isRunning ? `${days}, tính tới ${timeOfDay.format(lastMoment)} cho bằng hôm nay` : days;
 }

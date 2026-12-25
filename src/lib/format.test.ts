@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { discountPercent, formatCompact, formatDate, formatDateTime, formatMoney } from "./format";
+import { discountPercent, formatCompact, formatDate, formatDateTime, formatMoney, vietnamDay } from "./format";
 
 it("tiền có dấu chấm và chữ đ", () => {
   expect(formatMoney(157000)).toBe("157.000đ");
@@ -23,4 +23,9 @@ it("số lượt bán từ một nghìn thì viết gọn", () => {
 it("phần trăm giảm làm tròn xuống, không có giá gạch thì bằng 0", () => {
   expect(discountPercent(145000, 168000)).toBe(13);
   expect(discountPercent(145000, null)).toBe(0);
+});
+
+it("is already the next day in Vietnam while London is still on the previous one", () => {
+  expect(vietnamDay(new Date("2026-12-24T17:30:00Z"))).toBe("2026-12-25");
+  expect(vietnamDay(new Date("2026-12-24T16:59:00Z"))).toBe("2026-12-24");
 });

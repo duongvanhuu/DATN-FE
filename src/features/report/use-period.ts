@@ -2,7 +2,9 @@
 
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 
-import { type Preset, presetRange, PRESETS, type Range, rangeProblem, todayInVietnam } from "./period";
+import { todayInVietnam } from "@/lib/format";
+
+import { type Preset, presetRange, PRESETS, type Range, rangeProblem } from "./period";
 
 const params = {
   preset: parseAsStringLiteral(Object.keys(PRESETS) as Preset[]).withDefault("30-ngay"),
