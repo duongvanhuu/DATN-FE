@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import { ApiError, createApi, unwrap, withRefresh } from "./api-client";
 
@@ -40,6 +40,14 @@ describe("unwrap", () => {
     expect(meta.totalPages).toBe(1);
   });
 
+  it("API không phân trang vẫn có kiểu của data, còn meta là null", async () => {
+    const api = createApi(BASE, async () => ok({ name: "Shop" }));
+    const { data, meta } = await unwrap(api.GET("/store"));
+    expectTypeOf(data.name).toEqualTypeOf<string>();
+    expectTypeOf(meta).toEqualTypeOf<null>();
+    expect(data.name).toBe("Shop");
+  });
+
   it("lỗi thì ném ApiError có đủ thông tin", async () => {
     const api = createApi(BASE, async () => fail(409, "OUT_OF_STOCK", { details: { available: 40 } }));
     const error = await caught(unwrap(api.GET("/store")));
@@ -77,7 +85,28 @@ describe("tự refresh", () => {
     const { api, calls } = backend(() => fail(401, "UNAUTHENTICATED"));
     const errors = await Promise.all([caught(unwrap(api.GET("/me"))), caught(unwrap(api.GET("/cart")))]);
     expect(errors.map((e) => e?.code)).toEqual(["UNAUTHENTICATED", "UNAUTHENTICATED"]);
-    expect(calls).toHaveLength(3);
+    expect(calls).toHaveLength(2 + 1 + 2);
+  });
+
+  it("phiên hết thật thì API ai cũng gọi được vẫn chạy, như khách vãng lai", async () => {
+    let hasCookie = true;
+    const fetcher = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init);
+      if (request.url.endsWith("/auth/refresh")) {
+        hasCookie = false; // refresh thất bại thì backend xoá cookie
+        return fail(401, "SESSION_REVOKED");
+      }
+      return hasCookie || request.method !== "GET" ? fail(401, "UNAUTHENTICATED") : ok([{ price: 1000 }]);
+    }) as typeof fetch;
+    const api = createApi(BASE, withRefresh(BASE, fetcher));
+    const { data } = await unwrap(api.GET("/variants/offers", { params: { query: { ids: "1" } } }));
+    expect(data[0].price).toBe(1000);
+  });
+
+  it("phiên hết thật thì không tự gửi lại lệnh ghi", async () => {
+    const { api, calls } = backend(() => fail(401, "SESSION_REVOKED"));
+    expect((await caught(unwrap(api.POST("/cart/items", { body: { variantId: 15, quantity: 1 } }))))?.code).toBe("SESSION_REVOKED");
+    expect(calls).toEqual(["POST /cart/items", "POST /auth/refresh"]);
   });
 
   it("refresh gặp 503 thì không báo là bị đăng xuất", async () => {

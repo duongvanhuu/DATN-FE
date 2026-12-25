@@ -40,14 +40,18 @@ export class ApiError extends Error {
   }
 }
 
-type Envelope = { success: true; data: unknown; meta: unknown };
+type Envelope = { success: true; data: unknown };
+type Success<T> = Extract<T, Envelope>;
+
+/** openapi-fetch bỏ trường luôn là null khỏi kiểu trả về, nên API không phân trang thì kiểu không có `meta`. */
+type MetaOf<T> = T extends { meta: infer M } ? M : null;
 
 /** Bỏ lớp khung, trả { data, meta }. Lỗi thì ném ApiError. */
 export async function unwrap<T>(
   call: Promise<{ data?: T; error?: unknown; response: Response }>,
 ): Promise<{
-  data: Extract<T, Envelope>["data"];
-  meta: Extract<T, Envelope>["meta"];
+  data: Success<T>["data"];
+  meta: MetaOf<Success<T>>;
 }> {
   let result;
   try {
@@ -55,12 +59,12 @@ export async function unwrap<T>(
   } catch {
     throw networkError(0); // mất mạng, hoặc nội dung trả về không phải JSON
   }
-  const body = (result.data ?? result.error) as Envelope | components["schemas"]["ErrorResponse"] | undefined;
+  const body = (result.data ?? result.error) as (Envelope & { meta: unknown }) | components["schemas"]["ErrorResponse"] | undefined;
   if (typeof body !== "object" || body === null || !("success" in body)) {
     throw networkError(result.response.status);
   }
   if (body.success) {
-    return body as Extract<T, Envelope>;
+    return body as { data: Success<T>["data"]; meta: MetaOf<Success<T>> };
   }
   const { code, message, fields, details } = body.error;
   throw new ApiError(result.response.status, code, message, fields, details, body.traceId);
@@ -91,6 +95,14 @@ export function withRefresh(baseUrl: string, fetcher: typeof fetch = fetch): typ
     const refreshed = await refreshing;
     if (refreshed.ok) {
       return fetcher(retry);
+    }
+    if (refreshed.status === 401 && request.method === "GET") {
+      // Backend đã xoá cookie, nên API ai cũng gọi được thì giờ chạy như khách vãng lai.
+      // Lệnh ghi thì không tự gửi lại: đơn hàng của khách đã đăng nhập không được thành đơn vãng lai.
+      const asGuest = await fetcher(retry);
+      if (asGuest.ok) {
+        return asGuest;
+      }
     }
     // 401: phiên đã hết thật. Lỗi khác (503, mất mạng): trả lỗi đó, đừng làm khách tưởng bị đăng xuất.
     return refreshed.clone();

@@ -397,11 +397,12 @@ paths:
         in: query
         description: 'Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp
           khi khoảng của nó **chạm** khoảng này: IC 2.7–5.5 V khớp với `3.3..5`. Cùng mã là HOẶC (`spec=dong_goi:DIP&spec=dong_goi:SMD`), khác
-          mã là VÀ'
+          mã là VÀ. Tối đa 10 mã khác nhau, 30 lựa chọn'
         style: form
         explode: true
         schema:
           type: array
+          maxItems: 30
           items:
             type: string
         example:
@@ -498,11 +499,12 @@ paths:
         in: query
         description: 'Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp
           khi khoảng của nó **chạm** khoảng này: IC 2.7–5.5 V khớp với `3.3..5`. Cùng mã là HOẶC (`spec=dong_goi:DIP&spec=dong_goi:SMD`), khác
-          mã là VÀ'
+          mã là VÀ. Tối đa 10 mã khác nhau, 30 lựa chọn'
         style: form
         explode: true
         schema:
           type: array
+          maxItems: 30
           items:
             type: string
         example:
@@ -601,6 +603,8 @@ paths:
       operationId: getVariantOffers
       summary: Giá và tồn kho hiện tại theo khách đang xem
       x-phase: 1
+      x-errors:
+      - UNAUTHENTICATED
       security: []
       parameters:
       - name: ids
@@ -633,8 +637,11 @@ paths:
                     type: 'null'
         '400':
           $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
       description: Mã không tồn tại hoặc không còn bán thì không có trong kết quả. `price` là giá lẻ; `tiers` đã tính theo nhóm khách của người
-        đang đăng nhập.
+        đang đăng nhập. Khách chưa đăng nhập vẫn gọi được. Chỉ trả 401 khi có gửi token nhưng token đã hết hạn, để frontend refresh rồi gọi lại,
+        nếu không đại lý sẽ thấy giá lẻ.
   /search/suggestions:
     get:
       tags:
@@ -8739,7 +8746,7 @@ paths:
       operationId: adminListCustomerGroups
       summary: Nhóm khách
       x-phase: 1
-      x-permission: customer.read
+      x-permission: product.read
       security:
       - cookieAuth: []
       responses:

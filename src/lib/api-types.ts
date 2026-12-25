@@ -226,7 +226,7 @@ export interface paths {
         };
         /**
          * Giá và tồn kho hiện tại theo khách đang xem
-         * @description Mã không tồn tại hoặc không còn bán thì không có trong kết quả. `price` là giá lẻ; `tiers` đã tính theo nhóm khách của người đang đăng nhập.
+         * @description Mã không tồn tại hoặc không còn bán thì không có trong kết quả. `price` là giá lẻ; `tiers` đã tính theo nhóm khách của người đang đăng nhập. Khách chưa đăng nhập vẫn gọi được. Chỉ trả 401 khi có gửi token nhưng token đã hết hạn, để frontend refresh rồi gọi lại, nếu không đại lý sẽ thấy giá lẻ.
          */
         get: operations["getVariantOffers"];
         put?: never;
@@ -10215,7 +10215,7 @@ export interface operations {
                  */
                 inStock?: boolean;
                 /**
-                 * @description Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp khi khoảng của nó **chạm** khoảng này: IC 2.7–5.5 V khớp với `3.3..5`. Cùng mã là HOẶC (`spec=dong_goi:DIP&spec=dong_goi:SMD`), khác mã là VÀ
+                 * @description Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp khi khoảng của nó **chạm** khoảng này: IC 2.7–5.5 V khớp với `3.3..5`. Cùng mã là HOẶC (`spec=dong_goi:DIP&spec=dong_goi:SMD`), khác mã là VÀ. Tối đa 10 mã khác nhau, 30 lựa chọn
                  * @example [
                  *       "dong_toi_da:600"
                  *     ]
@@ -10294,7 +10294,7 @@ export interface operations {
                  */
                 inStock?: boolean;
                 /**
-                 * @description Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp khi khoảng của nó **chạm** khoảng này: IC 2.7–5.5 V khớp với `3.3..5`. Cùng mã là HOẶC (`spec=dong_goi:DIP&spec=dong_goi:SMD`), khác mã là VÀ
+                 * @description Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp khi khoảng của nó **chạm** khoảng này: IC 2.7–5.5 V khớp với `3.3..5`. Cùng mã là HOẶC (`spec=dong_goi:DIP&spec=dong_goi:SMD`), khác mã là VÀ. Tối đa 10 mã khác nhau, 30 lựa chọn
                  * @example [
                  *       "dong_toi_da:600"
                  *     ]
@@ -10423,6 +10423,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
         };
     };
     suggest: {
