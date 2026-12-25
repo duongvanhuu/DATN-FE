@@ -1,1 +1,118 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+/* Base UI đánh dấu trạng thái bằng thuộc tính data-*, mã của shadcn/ui dùng các tên này. */
+@custom-variant data-open (&:where([data-open]));
+@custom-variant data-closed (&:where([data-closed]));
+@custom-variant data-checked (&:where([data-checked]));
+@custom-variant data-active (&:where([data-active]));
+@custom-variant data-disabled (&:where([data-disabled]));
+
+:root {
+  --background: #f0f2f1;
+  --foreground: #212529;
+  --card: #ffffff;
+  --muted: #f0f2f1;
+  --muted-foreground: #5c6569;
+  --border: #e2e6e4;
+  --input: #a9b2ae;
+  --ring: #1457c8;
+  --radius: 4px;
+
+  --primary: #0b6b4a;
+  --primary-dark: #07503a;
+  --primary-soft: #e8f3ee;
+  /* Giá và nút mua. Chỉ dùng cho hai thứ đó và báo lỗi, để mắt tìm ra ngay. */
+  --buy: #d0241b;
+  --buy-dark: #a81b14;
+  --buy-soft: #ffe3e0;
+  --highlight: #ffc629;
+  --highlight-dark: #ffb400;
+  --link: #1457c8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--primary-soft);
+  --color-accent-foreground: var(--primary-dark);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--buy);
+
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: #ffffff;
+  --color-buy: var(--buy);
+  --color-buy-dark: var(--buy-dark);
+  --color-buy-soft: var(--buy-soft);
+  --color-highlight: var(--highlight);
+  --color-highlight-dark: var(--highlight-dark);
+  --color-link: var(--link);
+
+  --font-sans: var(--font-roboto), Arial, sans-serif;
+  --font-display: var(--font-kanit), var(--font-roboto), sans-serif;
+
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: var(--radius);
+  --radius-xl: 6px;
+
+  --shadow-pop: 0 10px 26px rgb(7 50 36 / 0.22);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+  }
+  /* Tailwind 4 để con trỏ mũi tên cho nút, khách quen với hình bàn tay */
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Khung nội dung 1200px, dùng ở mọi trang của shop */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1200px;
+  padding-inline: 10px;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

@@ -18,4 +18,9 @@ jobs:
       - run: npm run api:types && git diff --exit-code src/lib/api-types.ts
       - run: npm run lint
       - run: npm test
+      # Trang chủ và menu dựng sẵn lúc build nên có gọi API, ở đây dùng server giả từ openapi.yaml
+      - run: npm run api:mock &
+      - run: curl -sf --retry 60 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:4010/store
       - run: npm run build
+        env:
+          BACKEND_URL: http://localhost:4010

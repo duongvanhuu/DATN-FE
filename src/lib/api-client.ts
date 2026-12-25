@@ -1,5 +1,6 @@
 import createClient from "openapi-fetch";
 
+import { apiLog } from "./api-log";
 import type { components, paths } from "./api-types";
 import { BACKEND_URL } from "./backend-url";
 
@@ -21,6 +22,10 @@ const inBrowser = typeof window !== "undefined";
 export const api = inBrowser
   ? createApi("/api/v1", withRefresh("/api/v1"))
   : createApi(BACKEND_URL);
+
+if (inBrowser && process.env.NODE_ENV === "development") {
+  api.use(apiLog());
+}
 
 export type ErrorCode = components["schemas"]["ErrorCode"];
 type ApiErrorBody = components["schemas"]["ApiError"];
