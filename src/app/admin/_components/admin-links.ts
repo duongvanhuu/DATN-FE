@@ -9,6 +9,7 @@ const GROUPS: { title: string; links: AdminLink[] }[] = [
       { href: "/admin/danh-muc", label: "Danh mục", permission: "product.read" },
       { href: "/admin/thuong-hieu", label: "Thương hiệu", permission: "product.read" },
       { href: "/admin/nhap-excel", label: "Nhập Excel", permission: "product.import" },
+      { href: "/admin/gan-anh", label: "Gắn ảnh", permission: "product.import" },
     ],
   },
   {

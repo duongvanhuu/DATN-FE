@@ -157,6 +157,11 @@ function Done({ job }: { job: ImportJob }) {
         {job.createdCount > 0 && <p className="mt-3 max-w-3xl">Sản phẩm mới còn là bản nháp nếu file không ghi cột Trạng thái. Đăng bán thì phải có ảnh.</p>}
         <div className="mt-4 flex flex-wrap gap-2">
           {job.errorRows > 0 && <ErrorFileButton importId={job.id}>{`Tải ${formatNumber(job.errorRows)} dòng lỗi để sửa`}</ErrorFileButton>}
+          {job.createdCount > 0 && (
+            <Link href="/admin/gan-anh" className={buttonVariants({ variant: job.errorRows > 0 ? "plain" : "default" })}>
+              Gắn ảnh hàng loạt
+            </Link>
+          )}
           <Link href="/admin/san-pham?thieu=NO_IMAGE" className={buttonVariants({ variant: "plain" })}>
             Xem sản phẩm thiếu ảnh
           </Link>

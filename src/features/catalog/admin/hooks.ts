@@ -16,6 +16,7 @@ import type {
   CategoryInput,
   CategorySpecInput,
   CustomerGroup,
+  ImageMatch,
   ImportJob,
   ImportRow,
   PageMeta,
@@ -183,3 +184,10 @@ export function useImportAction(importId: number) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: importsKey }),
   });
 }
+
+/* Gắn ảnh hàng loạt */
+
+/** Tên file nào khớp SKU nào, theo đúng thứ tự gửi. Chưa tải ảnh nào lên. */
+export const matchImages = async (names: string[]): Promise<ImageMatch[]> => (await unwrap(api.POST("/admin/product-images/bulk/preview", { body: { names } }))).data;
+
+export const attachImages = async (files: File[]): Promise<BulkResult> => (await unwrap(api.POST("/admin/product-images/bulk", { body: { files }, bodySerializer: toFormData }))).data;
