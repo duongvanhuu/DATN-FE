@@ -80,6 +80,7 @@ paths:
       - Cửa hàng
       operationId: listProvinces
       summary: Danh sách tỉnh/thành
+      description: 34 tỉnh, thành phố, mã là mã hành chính nhà nước. Tên không kèm "Tỉnh", "Thành phố".
       x-phase: 1
       security: []
       responses:
@@ -2072,6 +2073,7 @@ paths:
       - Tài khoản
       operationId: createAddress
       summary: Thêm địa chỉ
+      description: Tối đa 20 địa chỉ, quá thì trả 400.
       x-phase: 1
       security:
       - cookieAuth: []
@@ -2158,6 +2160,7 @@ paths:
       - Tài khoản
       operationId: deleteAddress
       summary: Xoá địa chỉ
+      description: Xoá địa chỉ mặc định thì địa chỉ thêm gần nhất thành mặc định.
       x-phase: 1
       security:
       - cookieAuth: []
@@ -10079,6 +10082,7 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminListPolicies
       summary: Các phiên bản chính sách
+      description: Xếp theo loại, bản mới nhất trước, gồm cả bản chưa tới ngày hiệu lực.
       x-phase: 1
       x-permission: content.write
       security:
@@ -10113,6 +10117,8 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminPublishPolicy
       summary: Đăng phiên bản mới, không sửa bản cũ
+      description: >-
+        Số phiên bản tự tăng theo từng loại. Muốn huỷ một bản đã hẹn giờ thì đăng bản khác với đúng thời điểm đó, bản có số lớn hơn được dùng.
       x-phase: 1
       x-permission: content.write
       security:
@@ -10188,6 +10194,7 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminCreateStaff
       summary: Thêm nhân viên, gửi email đặt mật khẩu
+      description: Email có đường dẫn tới trang quên mật khẩu. Nhân viên lấy mã ở đó, đặt mật khẩu rồi bật 2FA.
       x-phase: 1
       x-errors:
       - DUPLICATE
@@ -10225,6 +10232,9 @@ paths:
                   id: 3
                   fullName: Trần Thị B
                   email: b@example.com
+                  phone: '0900000000'
+                  roleIds:
+                  - 2
                   roles:
                   - Nhân viên bán hàng
                   status: ACTIVE
@@ -10245,6 +10255,9 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminUpdateStaff
       summary: Đổi vai trò, khoá tài khoản
+      description: >-
+        Có tác dụng ngay. Khoá thì đăng xuất mọi thiết bị. Khoá hoặc bỏ vai trò của quản trị viên cuối cùng thì trả 409
+        `LAST_ADMIN`; người chưa đặt mật khẩu không được tính là còn quản trị viên.
       x-phase: 1
       x-errors:
       - LAST_ADMIN
@@ -10381,6 +10394,9 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminSetRolePermissions
       summary: Đặt quyền cho vai trò
+      description: >-
+        Có tác dụng ngay với mọi nhân viên đang giữ vai trò. Vai trò `ADMIN` luôn có đủ quyền, không sửa được (403).
+        Quyền `user.manage` chỉ dành cho `ADMIN`, gửi cho vai trò khác thì trả 400.
       x-phase: 1
       x-permission: user.manage
       security:
@@ -10427,6 +10443,42 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+  /admin/permissions:
+    get:
+      tags:
+      - 'Admin: Nội dung và hệ thống'
+      operationId: adminListPermissions
+      summary: Mọi quyền trong hệ thống
+      description: Để vẽ bảng phân quyền. Phần trước dấu chấm là nhóm.
+      x-phase: 1
+      x-permission: user.manage
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Permission'
+                  meta:
+                    type: 'null'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
   /admin/settings:
     get:
       tags:
@@ -10454,8 +10506,11 @@ paths:
                     const: true
                   data:
                     type: object
-                    additionalProperties: true
-                    description: Tên cấu hình và giá trị, tất cả là chuỗi
+                    additionalProperties:
+                      type:
+                      - string
+                      - 'null'
+                    description: Tên cấu hình và giá trị. Số cũng trả ở dạng chuỗi, `null` là để trống
                     example:
                       order.payment_timeout_minutes: '15'
                       shipping.free_threshold: '500000'
@@ -10470,6 +10525,21 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminUpdateSettings
       summary: Sửa cấu hình
+      description: |-
+        Một giá trị sai thì không lưu gì cả, `fields` ghi tên từng cấu hình sai. Tên lạ trả 400.
+
+        | Tên | Giá trị |
+        |---|---|
+        | `store.name`, `store.address` | Bắt buộc, tối đa 120 và 255 ký tự |
+        | `store.hotline`, `store.email` | Bắt buộc, đúng dạng |
+        | `store.tax_code` | 10, 12 hoặc 13 số (`0100000000-001`), bỏ trống được |
+        | `payment.methods` | Ít nhất một trong `COD,VNPAY,MOMO,BANK_TRANSFER,CASH`, cách nhau bằng dấu phẩy |
+        | `payment.momo_max_amount` | 1.000 tới 50.000.000 |
+        | `order.payment_timeout_minutes` | 5 tới 1.440 |
+        | `order.bank_transfer_timeout_hours` | 1 tới 168 |
+        | `order.auto_complete_days` | 1 tới 60 |
+        | `shipping.free_threshold` | Từ 0, bỏ trống là không miễn phí ship |
+        | `import.max_rows`, `import.max_file_mb` | 1 tới 5.000 dòng, 1 tới 5 MB |
       x-phase: 1
       x-permission: setting.write
       security:
@@ -10480,8 +10550,11 @@ paths:
           application/json:
             schema:
               type: object
-              additionalProperties: true
-              description: Chỉ gửi các cấu hình muốn đổi
+              additionalProperties:
+                type:
+                - string
+                - 'null'
+              description: Chỉ gửi các cấu hình muốn đổi, giá trị là chuỗi hoặc `null`
               example:
                 order.payment_timeout_minutes: '15'
                 shipping.free_threshold: '500000'
@@ -10502,8 +10575,11 @@ paths:
                     const: true
                   data:
                     type: object
-                    additionalProperties: true
-                    description: Tên cấu hình và giá trị, tất cả là chuỗi
+                    additionalProperties:
+                      type:
+                      - string
+                      - 'null'
+                    description: Tên cấu hình và giá trị. Số cũng trả ở dạng chuỗi, `null` là để trống
                     example:
                       order.payment_timeout_minutes: '15'
                       shipping.free_threshold: '500000'
@@ -10521,6 +10597,7 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminListAuditLogs
       summary: Nhật ký thao tác
+      description: Mới nhất trước.
       x-phase: 1
       x-permission: audit.read
       security:
@@ -10858,7 +10935,7 @@ components:
           action: Bỏ mã, báo lý do
         POLICY_OUTDATED:
           status: 409
-          action: Chính sách vừa đổi, cho khách đọc và đồng ý lại
+          action: 'Chính sách vừa đổi, cho khách đọc và đồng ý lại. Đọc lại `/policies/{type}` bằng `cache: "reload"`, vì trình duyệt giữ bản cũ tối đa 5 phút'
         ORDER_NOT_PAYABLE:
           status: 409
           action: 'Đơn đã trả, đã huỷ hoặc quá hạn: tải lại đơn'
@@ -11837,11 +11914,11 @@ components:
           type: integer
           format: int32
           description: Mã phường/xã
-          example: 11
+          example: 4
         name:
           type: string
           description: Tên phường/xã
-          example: Phường B
+          example: Phường Ba Đình
         provinceId:
           type: integer
           format: int32
@@ -12561,7 +12638,7 @@ components:
           type: integer
           format: int32
           description: Mã phường/xã, phải thuộc `provinceId`
-          example: 11
+          example: 4
         street:
           type: string
           maxLength: 255
@@ -12569,7 +12646,7 @@ components:
           example: 1 Đường A
         isDefault:
           type: boolean
-          description: Đặt làm địa chỉ mặc định
+          description: Đặt làm địa chỉ mặc định. Địa chỉ đầu tiên luôn là mặc định; gửi `false` cho địa chỉ đang mặc định thì không đổi
           example: true
     Address:
       type: object
@@ -12610,11 +12687,11 @@ components:
           type: integer
           format: int32
           description: Mã phường/xã, phải thuộc `provinceId`
-          example: 11
+          example: 4
         wardName:
           type: string
           description: Tên phường/xã
-          example: Phường B
+          example: Phường Ba Đình
         street:
           type: string
           description: Số nhà, tên đường
@@ -18321,7 +18398,8 @@ components:
         email:
           type: string
           format: email
-          description: Email đăng nhập, nhận thư đặt mật khẩu
+          maxLength: 254
+          description: Email đăng nhập, nhận thư đặt mật khẩu. Không dùng được email đã có tài khoản khách
           example: b@example.com
         phone:
           type: string
@@ -18333,7 +18411,8 @@ components:
           items:
             type: integer
             format: int32
-          description: Mã các vai trò
+          minItems: 1
+          description: Mã các vai trò, ít nhất một
           example:
           - 2
     Staff:
@@ -18342,6 +18421,8 @@ components:
       - id
       - fullName
       - email
+      - phone
+      - roleIds
       - roles
       - status
       - lastLoginAt
@@ -18361,11 +18442,25 @@ components:
           format: email
           description: Email đăng nhập
           example: b@example.com
+        phone:
+          type:
+          - string
+          - 'null'
+          description: Số điện thoại, nhân viên tự sửa ở `PATCH /me`
+          example: '0900000000'
+        roleIds:
+          type: array
+          items:
+            type: integer
+            format: int32
+          description: Mã các vai trò, để điền sẵn form sửa
+          example:
+          - 2
         roles:
           type: array
           items:
             type: string
-          description: Tên các vai trò
+          description: Tên các vai trò, cùng thứ tự với `roleIds`
           example:
           - Nhân viên bán hàng
         status:
@@ -18406,7 +18501,8 @@ components:
           items:
             type: integer
             format: int32
-          description: Mã các vai trò
+          minItems: 1
+          description: Mã các vai trò, ít nhất một
           example:
           - 2
     Role:
@@ -18438,6 +18534,20 @@ components:
           example:
           - order.read
           - order.process
+    Permission:
+      type: object
+      required:
+      - code
+      - name
+      properties:
+        code:
+          type: string
+          description: Mã quyền
+          example: order.read
+        name:
+          type: string
+          description: Tên quyền
+          example: Xem đơn hàng
     RolePermissionsRequest:
       type: object
       required:
@@ -18457,7 +18567,6 @@ components:
       - type
       - title
       - contentHtml
-      - effectiveFrom
       properties:
         type:
           type: string
@@ -18480,17 +18589,19 @@ components:
           example: Điều khoản sử dụng
         contentHtml:
           type: string
-          description: Nội dung HTML đã lọc mã độc
+          maxLength: 100000
+          description: Nội dung HTML, backend lọc mã độc trước khi lưu
           example: <p>Nội dung.</p>
         effectiveFrom:
           type: string
           format: date-time
-          description: Bắt đầu có hiệu lực
-          example: '2026-01-01T00:00:00Z'
+          description: Bắt đầu có hiệu lực. Bỏ trống là có hiệu lực ngay, không nhận thời điểm đã qua
+          example: '2027-01-01T00:00:00Z'
     AuditLog:
       type: object
       required:
       - id
+      - actorId
       - actor
       - action
       - entityType
@@ -18504,6 +18615,13 @@ components:
           format: int64
           description: Mã nội bộ
           example: 15
+        actorId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Mã người thực hiện, để lọc các việc khác của người này
+          example: 3
         actor:
           type:
           - string
@@ -18532,7 +18650,9 @@ components:
           additionalProperties: true
           description: Giá trị trước khi đổi
           example:
-            price: 1600
+            variants:
+            - sku: 2N2222-TO92
+              price: 1600
         after:
           type:
           - object
@@ -18540,7 +18660,9 @@ components:
           additionalProperties: true
           description: Giá trị sau khi đổi
           example:
-            price: 1500
+            variants:
+            - sku: 2N2222-TO92
+              price: 1500
         createdAt:
           type: string
           format: date-time

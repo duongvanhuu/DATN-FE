@@ -28,7 +28,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Danh sách tỉnh/thành */
+        /**
+         * Danh sách tỉnh/thành
+         * @description 34 tỉnh, thành phố, mã là mã hành chính nhà nước. Tên không kèm "Tỉnh", "Thành phố".
+         */
         get: operations["listProvinces"];
         put?: never;
         post?: never;
@@ -725,7 +728,10 @@ export interface paths {
         /** Sổ địa chỉ */
         get: operations["listAddresses"];
         put?: never;
-        /** Thêm địa chỉ */
+        /**
+         * Thêm địa chỉ
+         * @description Tối đa 20 địa chỉ, quá thì trả 400.
+         */
         post: operations["createAddress"];
         delete?: never;
         options?: never;
@@ -744,7 +750,10 @@ export interface paths {
         /** Sửa địa chỉ */
         put: operations["updateAddress"];
         post?: never;
-        /** Xoá địa chỉ */
+        /**
+         * Xoá địa chỉ
+         * @description Xoá địa chỉ mặc định thì địa chỉ thêm gần nhất thành mặc định.
+         */
         delete: operations["deleteAddress"];
         options?: never;
         head?: never;
@@ -2847,10 +2856,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Các phiên bản chính sách */
+        /**
+         * Các phiên bản chính sách
+         * @description Xếp theo loại, bản mới nhất trước, gồm cả bản chưa tới ngày hiệu lực.
+         */
         get: operations["adminListPolicies"];
         put?: never;
-        /** Đăng phiên bản mới, không sửa bản cũ */
+        /**
+         * Đăng phiên bản mới, không sửa bản cũ
+         * @description Số phiên bản tự tăng theo từng loại. Muốn huỷ một bản đã hẹn giờ thì đăng bản khác với đúng thời điểm đó, bản có số lớn hơn được dùng.
+         */
         post: operations["adminPublishPolicy"];
         delete?: never;
         options?: never;
@@ -2868,7 +2883,10 @@ export interface paths {
         /** Nhân viên */
         get: operations["adminListStaff"];
         put?: never;
-        /** Thêm nhân viên, gửi email đặt mật khẩu */
+        /**
+         * Thêm nhân viên, gửi email đặt mật khẩu
+         * @description Email có đường dẫn tới trang quên mật khẩu. Nhân viên lấy mã ở đó, đặt mật khẩu rồi bật 2FA.
+         */
         post: operations["adminCreateStaff"];
         delete?: never;
         options?: never;
@@ -2889,7 +2907,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Đổi vai trò, khoá tài khoản */
+        /**
+         * Đổi vai trò, khoá tài khoản
+         * @description Có tác dụng ngay. Khoá thì đăng xuất mọi thiết bị. Khoá hoặc bỏ vai trò của quản trị viên cuối cùng thì trả 409 `LAST_ADMIN`; người chưa đặt mật khẩu không được tính là còn quản trị viên.
+         */
         patch: operations["adminUpdateStaff"];
         trace?: never;
     };
@@ -2938,8 +2959,31 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Đặt quyền cho vai trò */
+        /**
+         * Đặt quyền cho vai trò
+         * @description Có tác dụng ngay với mọi nhân viên đang giữ vai trò. Vai trò `ADMIN` luôn có đủ quyền, không sửa được (403). Quyền `user.manage` chỉ dành cho `ADMIN`, gửi cho vai trò khác thì trả 400.
+         */
         put: operations["adminSetRolePermissions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mọi quyền trong hệ thống
+         * @description Để vẽ bảng phân quyền. Phần trước dấu chấm là nhóm.
+         */
+        get: operations["adminListPermissions"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2961,7 +3005,23 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Sửa cấu hình */
+        /**
+         * Sửa cấu hình
+         * @description Một giá trị sai thì không lưu gì cả, `fields` ghi tên từng cấu hình sai. Tên lạ trả 400.
+         *
+         *     | Tên | Giá trị |
+         *     |---|---|
+         *     | `store.name`, `store.address` | Bắt buộc, tối đa 120 và 255 ký tự |
+         *     | `store.hotline`, `store.email` | Bắt buộc, đúng dạng |
+         *     | `store.tax_code` | 10, 12 hoặc 13 số (`0100000000-001`), bỏ trống được |
+         *     | `payment.methods` | Ít nhất một trong `COD,VNPAY,MOMO,BANK_TRANSFER,CASH`, cách nhau bằng dấu phẩy |
+         *     | `payment.momo_max_amount` | 1.000 tới 50.000.000 |
+         *     | `order.payment_timeout_minutes` | 5 tới 1.440 |
+         *     | `order.bank_transfer_timeout_hours` | 1 tới 168 |
+         *     | `order.auto_complete_days` | 1 tới 60 |
+         *     | `shipping.free_threshold` | Từ 0, bỏ trống là không miễn phí ship |
+         *     | `import.max_rows`, `import.max_file_mb` | 1 tới 5.000 dòng, 1 tới 5 MB |
+         */
         patch: operations["adminUpdateSettings"];
         trace?: never;
     };
@@ -2972,7 +3032,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Nhật ký thao tác */
+        /**
+         * Nhật ký thao tác
+         * @description Mới nhất trước.
+         */
         get: operations["adminListAuditLogs"];
         put?: never;
         post?: never;
@@ -3728,12 +3791,12 @@ export interface components {
             /**
              * Format: int32
              * @description Mã phường/xã
-             * @example 11
+             * @example 4
              */
             id: number;
             /**
              * @description Tên phường/xã
-             * @example Phường B
+             * @example Phường Ba Đình
              */
             name: string;
             /**
@@ -4301,7 +4364,7 @@ export interface components {
             /**
              * Format: int32
              * @description Mã phường/xã, phải thuộc `provinceId`
-             * @example 11
+             * @example 4
              */
             wardId: number;
             /**
@@ -4310,7 +4373,7 @@ export interface components {
              */
             street: string;
             /**
-             * @description Đặt làm địa chỉ mặc định
+             * @description Đặt làm địa chỉ mặc định. Địa chỉ đầu tiên luôn là mặc định; gửi `false` cho địa chỉ đang mặc định thì không đổi
              * @example true
              */
             isDefault?: boolean;
@@ -4346,12 +4409,12 @@ export interface components {
             /**
              * Format: int32
              * @description Mã phường/xã, phải thuộc `provinceId`
-             * @example 11
+             * @example 4
              */
             wardId: number;
             /**
              * @description Tên phường/xã
-             * @example Phường B
+             * @example Phường Ba Đình
              */
             wardName: string;
             /**
@@ -8842,7 +8905,7 @@ export interface components {
             fullName: string;
             /**
              * Format: email
-             * @description Email đăng nhập, nhận thư đặt mật khẩu
+             * @description Email đăng nhập, nhận thư đặt mật khẩu. Không dùng được email đã có tài khoản khách
              * @example b@example.com
              */
             email: string;
@@ -8852,7 +8915,7 @@ export interface components {
              */
             phone?: string;
             /**
-             * @description Mã các vai trò
+             * @description Mã các vai trò, ít nhất một
              * @example [
              *       2
              *     ]
@@ -8878,7 +8941,19 @@ export interface components {
              */
             email: string;
             /**
-             * @description Tên các vai trò
+             * @description Số điện thoại, nhân viên tự sửa ở `PATCH /me`
+             * @example 0900000000
+             */
+            phone: string | null;
+            /**
+             * @description Mã các vai trò, để điền sẵn form sửa
+             * @example [
+             *       2
+             *     ]
+             */
+            roleIds: number[];
+            /**
+             * @description Tên các vai trò, cùng thứ tự với `roleIds`
              * @example [
              *       "Nhân viên bán hàng"
              *     ]
@@ -8915,7 +8990,7 @@ export interface components {
              */
             status?: "ACTIVE" | "LOCKED";
             /**
-             * @description Mã các vai trò
+             * @description Mã các vai trò, ít nhất một
              * @example [
              *       2
              *     ]
@@ -8948,6 +9023,18 @@ export interface components {
              */
             permissions: string[];
         };
+        Permission: {
+            /**
+             * @description Mã quyền
+             * @example order.read
+             */
+            code: string;
+            /**
+             * @description Tên quyền
+             * @example Xem đơn hàng
+             */
+            name: string;
+        };
         RolePermissionsRequest: {
             /**
              * @description Toàn bộ quyền của vai trò, thay cho danh sách cũ
@@ -8971,16 +9058,16 @@ export interface components {
              */
             title: string;
             /**
-             * @description Nội dung HTML đã lọc mã độc
+             * @description Nội dung HTML, backend lọc mã độc trước khi lưu
              * @example <p>Nội dung.</p>
              */
             contentHtml: string;
             /**
              * Format: date-time
-             * @description Bắt đầu có hiệu lực
-             * @example 2026-01-01T00:00:00Z
+             * @description Bắt đầu có hiệu lực. Bỏ trống là có hiệu lực ngay, không nhận thời điểm đã qua
+             * @example 2027-01-01T00:00:00Z
              */
-            effectiveFrom: string;
+            effectiveFrom?: string;
         };
         AuditLog: {
             /**
@@ -8989,6 +9076,12 @@ export interface components {
              * @example 15
              */
             id: number;
+            /**
+             * Format: int64
+             * @description Mã người thực hiện, để lọc các việc khác của người này
+             * @example 3
+             */
+            actorId: number | null;
             /**
              * @description Người thực hiện, `null` là hệ thống
              * @example Trần Thị B
@@ -9013,7 +9106,12 @@ export interface components {
             /**
              * @description Giá trị trước khi đổi
              * @example {
-             *       "price": 1600
+             *       "variants": [
+             *         {
+             *           "sku": "2N2222-TO92",
+             *           "price": 1600
+             *         }
+             *       ]
              *     }
              */
             before: {
@@ -9022,7 +9120,12 @@ export interface components {
             /**
              * @description Giá trị sau khi đổi
              * @example {
-             *       "price": 1500
+             *       "variants": [
+             *         {
+             *           "sku": "2N2222-TO92",
+             *           "price": 1500
+             *         }
+             *       ]
              *     }
              */
             after: {
@@ -17980,6 +18083,10 @@ export interface operations {
                      *         "id": 3,
                      *         "fullName": "Trần Thị B",
                      *         "email": "b@example.com",
+                     *         "phone": "0900000000",
+                     *         "roleIds": [
+                     *           2
+                     *         ],
                      *         "roles": [
                      *           "Nhân viên bán hàng"
                      *         ],
@@ -18144,6 +18251,33 @@ export interface operations {
             404: components["responses"]["E404"];
         };
     };
+    adminListPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: components["schemas"]["Permission"][];
+                        meta: null;
+                    };
+                };
+            };
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
     adminGetSettings: {
         parameters: {
             query?: never;
@@ -18163,14 +18297,14 @@ export interface operations {
                         /** @constant */
                         success: true;
                         /**
-                         * @description Tên cấu hình và giá trị, tất cả là chuỗi
+                         * @description Tên cấu hình và giá trị. Số cũng trả ở dạng chuỗi, `null` là để trống
                          * @example {
                          *       "order.payment_timeout_minutes": "15",
                          *       "shipping.free_threshold": "500000"
                          *     }
                          */
                         data: {
-                            [key: string]: unknown;
+                            [key: string]: string | null;
                         };
                         meta: null;
                     };
@@ -18190,7 +18324,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    [key: string]: unknown;
+                    [key: string]: string | null;
                 };
             };
         };
@@ -18205,14 +18339,14 @@ export interface operations {
                         /** @constant */
                         success: true;
                         /**
-                         * @description Tên cấu hình và giá trị, tất cả là chuỗi
+                         * @description Tên cấu hình và giá trị. Số cũng trả ở dạng chuỗi, `null` là để trống
                          * @example {
                          *       "order.payment_timeout_minutes": "15",
                          *       "shipping.free_threshold": "500000"
                          *     }
                          */
                         data: {
-                            [key: string]: unknown;
+                            [key: string]: string | null;
                         };
                         meta: null;
                     };
