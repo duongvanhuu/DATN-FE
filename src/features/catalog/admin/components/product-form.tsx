@@ -3,7 +3,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -16,6 +15,7 @@ import { ApiError } from "@/lib/api-client";
 import type { AdminProduct, SpecDef } from "@/lib/api-types";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { categorySpecsQuery, saveProduct } from "../hooks";
 import { filledSpecs, type ProductFormValues, toFormValues, withCategorySpecs, withSkus } from "../product-form-values";
@@ -135,14 +135,4 @@ export function ProductForm({ product, initial, definitions, onCreated }: Props)
 function withFormPositions(error: ApiError, positions: number[]) {
   const fields = error.fields?.map((f) => ({ ...f, field: f.field.replace(/^specs\[(\d+)\]/, (_, i) => `specs[${positions[Number(i)]}]`) }));
   return new ApiError(error.status, error.code, error.message, fields, error.details, error.traceId);
-}
-
-/** Trình duyệt hỏi lại khi đóng thẻ lúc chưa lưu. */
-function useLeaveWarning(isActive: boolean) {
-  useEffect(() => {
-    if (!isActive) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [isActive]);
 }
