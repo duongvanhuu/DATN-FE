@@ -1,0 +1,233 @@
+"use client";
+
+import { CircleAlert, CircleCheck, Clock3 } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { type ReactNode, useEffect, useState } from "react";
+
+import { Notice } from "@/components/notice";
+import { Button, buttonVariants } from "@/components/ui/button";
+import type { CreatePaymentRequest, Order, PaymentStatusResult } from "@/lib/api-types";
+import { formatDateTime, formatMoney } from "@/lib/format";
+
+import { useCreatePayment, useOrder, usePaymentStatus } from "../hooks";
+import { type PaymentView, paymentView } from "../payment-view";
+import { type PlacedOrder, savePlacedOrder, usePlacedOrder } from "../placed-order";
+import { BankTransfer } from "./bank-transfer";
+import { OrderSteps } from "./order-steps";
+import { OrderSummary } from "./order-summary";
+import { METHODS } from "./payment-section";
+
+type Provider = CreatePaymentRequest["provider"];
+
+const SECOND = 1000;
+/** Cổng thanh toán thường báo cho backend trong vài giây. Quá chừng này thì thôi bắt khách ngồi đợi. */
+const PATIENCE = 30 * SECOND;
+
+/** Trang sau khi bấm Đặt hàng, cũng là nơi VNPAY, MoMo trả khách về. */
+export function PaymentResult() {
+  const placed = usePlacedOrder();
+  const code = useSearchParams().get("don") ?? placed?.code;
+  if (placed === undefined) return <Skeleton />;
+  if (!code) {
+    return (
+      <Notice
+        title="Chưa biết bạn hỏi đơn nào"
+        action={
+          <Link href="/" className={buttonVariants()}>
+            Về trang chủ
+          </Link>
+        }
+      >
+        Trang này mở được ngay sau khi đặt hàng, trên đúng trình duyệt đã đặt. Thông tin đơn cũng đã gửi vào email của bạn.
+      </Notice>
+    );
+  }
+  return <Result key={code} code={code} placed={placed?.code === code ? placed : null} />;
+}
+
+function Result({ code, placed }: { code: string; placed: PlacedOrder | null }) {
+  const orderKey = { code, token: placed?.accessToken ?? null };
+  const hasWaitedLong = useElapsed(PATIENCE);
+  const order = useOrder(orderKey);
+  const status = usePaymentStatus(orderKey, (current) => {
+    const view = current && paymentView(current, hasWaitedLong);
+    return view === "CHECKING" ? 2 * SECOND : view === "BANK_TRANSFER" ? 5 * SECOND : false;
+  });
+  const gatewayUrl = useOpenGateway(placed);
+
+  const error = order.error ?? status.error;
+  if (error) {
+    return (
+      <Notice
+        title="Chưa mở được đơn này"
+        action={
+          <>
+            <Button onClick={() => void Promise.all([order.refetch(), status.refetch()])}>Thử lại</Button>
+            <Link href="/" className={buttonVariants({ variant: "plain" })}>
+              Về trang chủ
+            </Link>
+          </>
+        }
+      >
+        {error.status === 401 || error.status === 404 ? "Đơn chỉ mở được bằng tài khoản đã đặt, hoặc trên đúng trình duyệt đã đặt. Thông tin đơn cũng đã gửi vào email của bạn." : error.message}
+      </Notice>
+    );
+  }
+  if (gatewayUrl) {
+    return (
+      <Notice
+        title="Đang mở trang thanh toán"
+        action={
+          <a href={gatewayUrl} className={buttonVariants({ variant: "outline" })}>
+            Mở lại nếu chờ lâu
+          </a>
+        }
+      >
+        Trả xong bạn sẽ được đưa về lại đây.
+      </Notice>
+    );
+  }
+  if (!order.data || !status.data) return <Skeleton />;
+
+  return (
+    <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <PaymentPanel view={paymentView(status.data, hasWaitedLong)} order={order.data} status={status.data} placed={placed} orderKey={orderKey} />
+      <OrderSummary order={order.data} />
+    </div>
+  );
+}
+
+const ICONS = { good: <CircleCheck className="text-primary" />, wait: <Clock3 className="text-[#9a5b00]" />, bad: <CircleAlert className="text-buy" /> };
+
+type PanelProps = { view: PaymentView; order: Order; status: PaymentStatusResult; placed: PlacedOrder | null; orderKey: { code: string; token: string | null } };
+
+function PaymentPanel({ view, order, status, placed, orderKey }: PanelProps) {
+  const total = formatMoney(order.totals.grandTotal);
+  const provider = METHODS[status.latest?.provider ?? order.paymentMethod].title;
+  const mailed = order.customerEmail && ` Thông tin đơn đã gửi tới ${order.customerEmail}.`;
+  const content: Record<PaymentView, { icon: ReactNode; title: string; text: ReactNode }> = {
+    DONE: {
+      icon: ICONS.good,
+      title: "Đặt hàng xong",
+      text: (
+        <>
+          Mã đơn <b>{order.code}</b>.{mailed} {order.totals.grandTotal > 0 && `Bạn chuẩn bị ${total} để trả khi nhận hàng.`}
+        </>
+      ),
+    },
+    PAID: {
+      icon: ICONS.good,
+      title: "Đã nhận được tiền",
+      text: (
+        <>
+          Cửa hàng đã nhận {total} cho đơn <b>{order.code}</b>.{mailed}
+        </>
+      ),
+    },
+    BANK_TRANSFER: { icon: ICONS.wait, title: "Quét mã để chuyển khoản", text: "Tiền về thì trang này tự báo, bạn không cần gửi ảnh chụp. Nhớ ghi đúng nội dung chuyển khoản." },
+    CHECKING: { icon: ICONS.wait, title: `Đang xác nhận với ${provider}`, text: "Thường mất vài giây. Bạn cứ để trang này mở." },
+    UNKNOWN: {
+      icon: ICONS.wait,
+      title: "Chưa có kết quả thanh toán",
+      text: (
+        <>
+          Nếu tài khoản của bạn đã bị trừ tiền thì <b>đừng trả lại lần nữa</b>, cửa hàng sẽ gửi email khi có kết quả. Nếu bạn chưa trả thì mở lại bên dưới.
+        </>
+      ),
+    },
+    FAILED: { icon: ICONS.bad, title: "Thanh toán chưa thành công", text: status.latest?.message ?? "Tiền chưa được trừ. Bạn thử lại hoặc đổi cách khác." },
+    REVIEW: { icon: ICONS.wait, title: "Cửa hàng đang kiểm tra khoản tiền", text: "Số tiền nhận được không khớp với đơn. Cửa hàng sẽ liên hệ với bạn, bạn không cần trả thêm." },
+    CANCELLED: {
+      icon: ICONS.bad,
+      title: "Đơn đã huỷ",
+      text: order.paidAmount > order.refundedAmount ? "Khoản tiền bạn đã trả sẽ được hoàn lại." : "Đơn không còn giữ hàng nữa. Muốn mua thì bạn đặt lại.",
+    },
+  };
+  const { icon, title, text } = content[view];
+  return (
+    <section className="rounded-lg bg-card p-4 md:p-5">
+      <div role="status" className="flex gap-3 [&_svg]:mt-0.5 [&_svg]:size-7 [&_svg]:shrink-0">
+        {icon}
+        <div>
+          <h1 className="text-lg font-bold">{title}</h1>
+          <p className="mt-0.5">{text}</p>
+        </div>
+      </div>
+      {view === "BANK_TRANSFER" && <TransferDetails placed={placed} orderKey={orderKey} />}
+      {status.canRetry && (view === "FAILED" || view === "UNKNOWN") && <RetryPayment orderKey={orderKey} dueAt={order.paymentDueAt} />}
+      {view !== "CANCELLED" && <OrderSteps status={status.orderStatus} />}
+    </section>
+  );
+}
+
+/** Làm theo câu trả lời của backend sau khi tạo lần thanh toán mới. */
+function useStartPayment({ code, token }: PanelProps["orderKey"]) {
+  const create = useCreatePayment({ code, token });
+  return {
+    isPending: create.isPending,
+    start: (provider: Provider) =>
+      create.mutate(provider, {
+        onSuccess: (payment) => savePlacedOrder({ code, accessToken: token, payment, shouldOpenGateway: payment.type === "REDIRECT" }),
+      }),
+  };
+}
+
+/** Mã QR chỉ có trong câu trả lời lúc đặt. Mở lại trang ở thẻ khác thì xin mã mới. */
+function TransferDetails({ placed, orderKey }: Pick<PanelProps, "placed" | "orderKey">) {
+  const { start, isPending } = useStartPayment(orderKey);
+  if (placed?.payment.type === "BANK_TRANSFER") return <BankTransfer {...placed.payment} />;
+  return (
+    <Button className="mt-4" disabled={isPending} onClick={() => start("BANK_TRANSFER")}>
+      Hiện mã QR và số tài khoản
+    </Button>
+  );
+}
+
+const RETRY_WITH: Provider[] = ["VNPAY", "MOMO", "BANK_TRANSFER"];
+
+function RetryPayment({ orderKey, dueAt }: Pick<PanelProps, "orderKey"> & { dueAt: string | null }) {
+  const { start, isPending } = useStartPayment(orderKey);
+  return (
+    <div className="mt-4">
+      <p className="mb-2 text-[13px] text-muted-foreground">Trả lại bằng{dueAt && `, trước ${formatDateTime(dueAt)}`}:</p>
+      <div className="flex flex-wrap gap-2">
+        {RETRY_WITH.map((provider) => (
+          <Button key={provider} variant="outline" disabled={isPending} onClick={() => start(provider)}>
+            {METHODS[provider].title}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Vừa đặt xong bằng VNPAY, MoMo thì mở cổng thanh toán. Mở từ trang này chứ không mở thẳng từ giỏ hàng,
+ * để khách bấm Quay lại ở cổng thanh toán thì về đúng tình trạng đơn.
+ *
+ * @returns địa chỉ đang mở, `null` nếu không phải đi đâu
+ */
+function useOpenGateway(placed: PlacedOrder | null) {
+  const url = placed?.shouldOpenGateway ? placed.payment.url : null;
+  useEffect(() => {
+    if (!placed || !url) return;
+    // Tắt cờ đúng lúc rời trang, không thì khách quay lại sẽ bị đẩy đi tiếp
+    const leave = () => savePlacedOrder({ ...placed, shouldOpenGateway: false });
+    window.addEventListener("pagehide", leave);
+    window.location.assign(url);
+    return () => window.removeEventListener("pagehide", leave);
+  }, [placed, url]);
+  return url;
+}
+
+function useElapsed(ms: number) {
+  const [isElapsed, setElapsed] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setElapsed(true), ms);
+    return () => clearTimeout(timer);
+  }, [ms]);
+  return isElapsed;
+}
+
+const Skeleton = () => <div className="h-[60dvh] animate-pulse rounded-lg bg-card" />;
