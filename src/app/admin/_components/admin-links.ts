@@ -13,6 +13,8 @@ const GROUPS: { title: string; links: AdminLink[] }[] = [
   {
     title: "Kho",
     links: [
+      { href: "/admin/ton-kho", label: "Tồn kho", permission: "inventory.read" },
+      { href: "/admin/phieu-kho", label: "Phiếu kho", permission: "inventory.read" },
       { href: "/admin/nha-cung-cap", label: "Nhà cung cấp", permission: "inventory.read" },
       { href: "/admin/kho", label: "Các kho", permission: "inventory.read" },
     ],
