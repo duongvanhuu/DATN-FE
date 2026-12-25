@@ -10,7 +10,7 @@ import { Notice } from "@/components/notice";
 import { buttonVariants } from "@/components/ui/button";
 import { useLogout, useRequiredMe } from "@/features/account/hooks";
 
-import { allowedLinks } from "./admin-links";
+import { allowedGroups } from "./admin-links";
 
 /** Khung trang quản trị. Chặn khách hàng, và chặn nhân viên chưa bật xác thực 2 bước vì backend cũng từ chối họ. */
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -61,19 +61,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
       ) : (
         <div className="md:grid md:grid-cols-[190px_minmax(0,1fr)]">
           <nav aria-label="Quản trị" className="no-scrollbar flex overflow-x-auto border-b bg-card md:min-h-[calc(100dvh-56px)] md:flex-col md:border-r md:border-b-0 md:py-2">
-            {allowedLinks(me.permissions).map(({ href, label }) => {
-              const isCurrent = pathname.startsWith(href);
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  aria-current={isCurrent ? "page" : undefined}
-                  className={cn("shrink-0 px-3.5 py-2.5 whitespace-nowrap hover:text-primary md:px-5", isCurrent && "bg-primary-soft font-bold text-primary")}
-                >
-                  {label}
-                </Link>
-              );
-            })}
+            {allowedGroups(me.permissions).map(({ title, links }) => (
+              <div key={title} className="flex md:mb-2 md:flex-col">
+                <span className="px-5 pt-2 pb-1 text-xs font-medium text-muted-foreground max-md:hidden">{title}</span>
+                {links.map(({ href, label }) => {
+                  const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
+                  return (
+                    <Link
+                      key={href}
+                      href={href}
+                      aria-current={isCurrent ? "page" : undefined}
+                      className={cn("shrink-0 px-3.5 py-2.5 whitespace-nowrap hover:text-primary md:px-5 md:py-2", isCurrent && "bg-primary-soft font-bold text-primary")}
+                    >
+                      {label}
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
           <main className="min-w-0 p-3 md:p-5">{children}</main>
         </div>

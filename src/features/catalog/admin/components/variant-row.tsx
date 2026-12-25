@@ -7,10 +7,11 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/text-field";
 import { useCan } from "@/features/account/hooks";
+import { useWarehouses } from "@/features/inventory/admin/hooks";
 import type { AdminVariant } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 
-import { useCustomerGroups, useWarehouses } from "../hooks";
+import { useCustomerGroups } from "../hooks";
 import { asAmount, asNumber, type ProductFormValues, suggestSku } from "../product-form-values";
 
 const COLUMNS = [

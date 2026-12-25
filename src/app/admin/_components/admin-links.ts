@@ -1,13 +1,34 @@
+type AdminLink = { href: string; label: string; permission: string };
+
 /** Mỗi mục cần một quyền. Ẩn mục chỉ để đỡ rối, backend vẫn kiểm tra quyền ở từng API. */
-export const ADMIN_LINKS = [
-  { href: "/admin/san-pham", label: "Sản phẩm", permission: "product.read" },
-  { href: "/admin/danh-muc", label: "Danh mục", permission: "product.read" },
-  { href: "/admin/thuong-hieu", label: "Thương hiệu", permission: "product.read" },
-  { href: "/admin/chinh-sach", label: "Chính sách", permission: "content.write" },
-  { href: "/admin/cau-hinh", label: "Cấu hình", permission: "setting.write" },
-  { href: "/admin/nhan-vien", label: "Nhân viên", permission: "user.manage" },
-  { href: "/admin/vai-tro", label: "Vai trò và quyền", permission: "user.manage" },
-  { href: "/admin/nhat-ky", label: "Nhật ký", permission: "audit.read" },
+const GROUPS: { title: string; links: AdminLink[] }[] = [
+  {
+    title: "Hàng hoá",
+    links: [
+      { href: "/admin/san-pham", label: "Sản phẩm", permission: "product.read" },
+      { href: "/admin/danh-muc", label: "Danh mục", permission: "product.read" },
+      { href: "/admin/thuong-hieu", label: "Thương hiệu", permission: "product.read" },
+    ],
+  },
+  {
+    title: "Kho",
+    links: [
+      { href: "/admin/nha-cung-cap", label: "Nhà cung cấp", permission: "inventory.read" },
+      { href: "/admin/kho", label: "Các kho", permission: "inventory.read" },
+    ],
+  },
+  {
+    title: "Cửa hàng",
+    links: [
+      { href: "/admin/chinh-sach", label: "Chính sách", permission: "content.write" },
+      { href: "/admin/cau-hinh", label: "Cấu hình", permission: "setting.write" },
+      { href: "/admin/nhan-vien", label: "Nhân viên", permission: "user.manage" },
+      { href: "/admin/vai-tro", label: "Vai trò và quyền", permission: "user.manage" },
+      { href: "/admin/nhat-ky", label: "Nhật ký", permission: "audit.read" },
+    ],
+  },
 ];
 
-export const allowedLinks = (permissions: string[]) => ADMIN_LINKS.filter((link) => permissions.includes(link.permission));
+/** Bỏ mục không có quyền, rồi bỏ nhóm không còn mục nào. */
+export const allowedGroups = (permissions: string[]) =>
+  GROUPS.map(({ title, links }) => ({ title, links: links.filter((link) => permissions.includes(link.permission)) })).filter(({ links }) => links.length > 0);

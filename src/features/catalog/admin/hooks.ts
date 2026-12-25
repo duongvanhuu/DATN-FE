@@ -20,7 +20,6 @@ import type {
   paths,
   SpecDef,
   TaxClass,
-  Warehouse,
 } from "@/lib/api-types";
 import { useAfterSave } from "@/lib/use-after-save";
 
@@ -133,14 +132,6 @@ export const useCustomerGroups = () =>
   useQuery<CustomerGroup[], ApiError>({
     queryKey: ["admin", "customer-groups"],
     queryFn: async () => (await unwrap(api.GET("/admin/customer-groups"))).data,
-  });
-
-/** @param enabled chỉ người có quyền `inventory.read` mới xem được kho */
-export const useWarehouses = (enabled: boolean) =>
-  useQuery<Warehouse[], ApiError>({
-    queryKey: ["admin", "warehouses"],
-    queryFn: async () => (await unwrap(api.GET("/admin/warehouses"))).data,
-    enabled,
   });
 
 const showError = (error: ApiError) => void toast.error(error.message);
