@@ -2,15 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { FormError, PasswordField, TextField } from "@/components/ui/text-field";
 import { api, unwrap } from "@/lib/api-client";
 import type { LoginRequest } from "@/lib/api-types";
-import { applyApiError } from "@/lib/form-errors";
 import { withReturnTo } from "@/lib/return-to";
+import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { loginSchema } from "../schemas";
 import { useAfterLogin } from "../use-after-login";
@@ -24,19 +23,12 @@ const OAUTH_ERRORS: Record<string, string> = {
 };
 
 export function LoginForm({ returnTo, oauthError }: { returnTo: string; oauthError?: string }) {
-  const [formError, setFormError] = useState<string | null>(oauthError ? (OAUTH_ERRORS[oauthError] ?? null) : null);
   const { register, handleSubmit, setError, formState } = useForm<LoginRequest>({ resolver: zodResolver(loginSchema) });
   const { errors, isSubmitting } = formState;
+  const { formError, submit } = useApiSubmit(setError, oauthError ? OAUTH_ERRORS[oauthError] : null);
   const afterLogin = useAfterLogin(returnTo);
 
-  const onSubmit = handleSubmit(async (body) => {
-    setFormError(null);
-    try {
-      afterLogin((await unwrap(api.POST("/auth/login", { body }))).data);
-    } catch (error) {
-      setFormError(applyApiError(error, setError));
-    }
-  });
+  const onSubmit = handleSubmit((body) => submit(async () => afterLogin((await unwrap(api.POST("/auth/login", { body }))).data)));
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">

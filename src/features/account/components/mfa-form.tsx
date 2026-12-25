@@ -2,39 +2,40 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { FormError, TextField } from "@/components/ui/text-field";
-import { api, ApiError, unwrap } from "@/lib/api-client";
+import { api, unwrap } from "@/lib/api-client";
 import type { MfaVerificationRequest } from "@/lib/api-types";
-import { applyApiError } from "@/lib/form-errors";
 import { withReturnTo } from "@/lib/return-to";
+import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { mfaCodeSchema } from "../schemas";
 import { useAfterLogin } from "../use-after-login";
 
 /** Bước hai khi đăng nhập. Backend nhớ bước một bằng cookie auth_step trong 10 phút. */
 export function MfaForm({ returnTo }: { returnTo: string }) {
-  const [formError, setFormError] = useState<string | null>(null);
   const router = useRouter();
   const { register, handleSubmit, setError, reset, control, formState } = useForm<MfaVerificationRequest>({
     resolver: zodResolver(mfaCodeSchema),
     defaultValues: { method: "TOTP", code: "" },
   });
   const isTotp = useWatch({ control, name: "method" }) === "TOTP";
+  const { formError, submit } = useApiSubmit(setError);
   const afterLogin = useAfterLogin(returnTo);
 
-  const onSubmit = handleSubmit(async (body) => {
-    setFormError(null);
-    try {
-      afterLogin((await unwrap(api.POST("/auth/mfa/verification", { body }))).data);
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "AUTH_STEP_EXPIRED") router.replace(withReturnTo("/dang-nhap", returnTo));
-      setFormError(applyApiError(error, setError));
-    }
-  });
+  const onSubmit = handleSubmit((body) =>
+    submit(
+      async () => afterLogin((await unwrap(api.POST("/auth/mfa/verification", { body }))).data),
+      (error) => {
+        if (error.code !== "AUTH_STEP_EXPIRED") return;
+        toast.error(error.message);
+        router.replace(withReturnTo("/dang-nhap", returnTo));
+      },
+    ),
+  );
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">

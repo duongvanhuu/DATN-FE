@@ -1,14 +1,13 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { FormError, PasswordField, TextField } from "@/components/ui/text-field";
-import { api, ApiError, unwrap } from "@/lib/api-client";
-import { applyApiError } from "@/lib/form-errors";
+import { api, unwrap } from "@/lib/api-client";
+import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { registerSchema } from "../schemas";
 import { useAfterLogin } from "../use-after-login";
@@ -16,24 +15,25 @@ import { CodeField } from "./code-field";
 import { ConsentField, useSignupPolicies } from "./consent-field";
 
 export function RegisterForm({ returnTo }: { returnTo: string }) {
-  const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, setError, trigger, getValues, formState } = useForm<z.input<typeof registerSchema>, unknown, z.output<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
   });
   const { errors, isSubmitting } = formState;
+  const { formError, submit } = useApiSubmit(setError);
   const policies = useSignupPolicies();
   const afterLogin = useAfterLogin(returnTo);
 
-  const onSubmit = handleSubmit(async ({ fullName, email, verificationCode, password }) => {
-    setFormError(null);
-    try {
-      const acceptedPolicyIds = policies.data ?? [];
-      afterLogin((await unwrap(api.POST("/auth/register", { body: { fullName, email, verificationCode, password, acceptedPolicyIds } }))).data);
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "POLICY_OUTDATED") void policies.refetch();
-      setFormError(applyApiError(error, setError));
-    }
-  });
+  const onSubmit = handleSubmit(({ fullName, email, verificationCode, password }) =>
+    submit(
+      async () => {
+        const acceptedPolicyIds = policies.data ?? [];
+        afterLogin((await unwrap(api.POST("/auth/register", { body: { fullName, email, verificationCode, password, acceptedPolicyIds } }))).data);
+      },
+      (error) => {
+        if (error.code === "POLICY_OUTDATED") void policies.refetch();
+      },
+    ),
+  );
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">

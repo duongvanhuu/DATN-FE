@@ -1,0 +1,40 @@
+"use client";
+
+import { cn } from "cn";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+import { useLogout } from "@/features/account/hooks";
+
+const LINKS = [
+  { href: "/tai-khoan", label: "Hồ sơ" },
+  { href: "/tai-khoan/dia-chi", label: "Sổ địa chỉ" },
+  { href: "/tai-khoan/bao-mat", label: "Bảo mật" },
+];
+
+/** Máy tính: cột bên trái. Điện thoại: một hàng ở trên cùng. */
+export function AccountMenu() {
+  const pathname = usePathname();
+  const logout = useLogout();
+  const item = "block w-full shrink-0 px-3 py-2.5 text-left whitespace-nowrap md:px-4";
+  return (
+    <nav aria-label="Tài khoản" className="no-scrollbar flex overflow-x-auto rounded-lg bg-card md:flex-col md:py-2">
+      {LINKS.map(({ href, label }) => {
+        const isCurrent = pathname === href;
+        return (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isCurrent ? "page" : undefined}
+            className={cn(item, "w-auto border-b-2 border-transparent hover:text-primary md:border-b-0 md:border-l-3", isCurrent && "border-primary font-bold text-primary")}
+          >
+            {label}
+          </Link>
+        );
+      })}
+      <button type="button" onClick={() => logout.mutate()} disabled={logout.isPending} className={cn(item, "w-auto text-muted-foreground hover:text-primary md:border-l-3 md:border-transparent")}>
+        Đăng xuất
+      </button>
+    </nav>
+  );
+}

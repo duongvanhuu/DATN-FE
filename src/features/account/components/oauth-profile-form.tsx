@@ -3,15 +3,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormError, TextField } from "@/components/ui/text-field";
-import { api, ApiError, unwrap } from "@/lib/api-client";
+import { api, type ApiError, unwrap } from "@/lib/api-client";
 import type { OauthProfile } from "@/lib/api-types";
-import { applyApiError } from "@/lib/form-errors";
+import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { oauthProfileSchema } from "../schemas";
 import { useAfterLogin } from "../use-after-login";
@@ -40,25 +39,26 @@ export function OauthProfileLoader({ returnTo }: { returnTo: string }) {
 }
 
 function OauthProfileForm({ profile, returnTo }: { profile: OauthProfile; returnTo: string }) {
-  const [formError, setFormError] = useState<string | null>(null);
   const { register, handleSubmit, setError, trigger, getValues, formState } = useForm<z.input<typeof oauthProfileSchema>, unknown, z.output<typeof oauthProfileSchema>>({
     resolver: zodResolver(oauthProfileSchema),
     defaultValues: { fullName: profile.fullName ?? "", email: profile.email ?? "" },
   });
   const { errors, isSubmitting } = formState;
+  const { formError, submit } = useApiSubmit(setError);
   const policies = useSignupPolicies();
   const afterLogin = useAfterLogin(returnTo);
 
-  const onSubmit = handleSubmit(async ({ fullName, email, verificationCode }) => {
-    setFormError(null);
-    try {
-      const acceptedPolicyIds = policies.data ?? [];
-      afterLogin((await unwrap(api.POST("/auth/oauth-profile", { body: { fullName, email, verificationCode, acceptedPolicyIds } }))).data);
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "POLICY_OUTDATED") void policies.refetch();
-      setFormError(applyApiError(error, setError));
-    }
-  });
+  const onSubmit = handleSubmit(({ fullName, email, verificationCode }) =>
+    submit(
+      async () => {
+        const acceptedPolicyIds = policies.data ?? [];
+        afterLogin((await unwrap(api.POST("/auth/oauth-profile", { body: { fullName, email, verificationCode, acceptedPolicyIds } }))).data);
+      },
+      (error) => {
+        if (error.code === "POLICY_OUTDATED") void policies.refetch();
+      },
+    ),
+  );
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
