@@ -1,0 +1,127 @@
+"use client";
+
+import { Tabs } from "@base-ui/react/tabs";
+import Link from "next/link";
+import { type FormEvent } from "react";
+
+import { Button } from "@/components/ui/button";
+import { useOffers } from "@/features/catalog/hooks";
+import { toValidQuantity, unitPriceFor } from "@/features/catalog/pricing";
+import { useAddToCart } from "@/features/order/components/add-to-cart-button";
+import type { Variant } from "@/lib/api-types";
+import { formatMoney, formatNumber } from "@/lib/format";
+
+/** `rows` là các loại hiện trong bảng, `all` là mọi trị số để khách bấm thẳng tới. */
+export type PriceTab = { label: string; slug: string; rows: Variant[]; all: { label: string; sku: string }[] };
+
+/** Bảng giá linh kiện bán theo trị số: thêm vào giỏ ngay tại chỗ, không phải mở từng trang. */
+export function PriceTable({ tabs }: { tabs: PriceTab[] }) {
+  return (
+    <Tabs.Root defaultValue={tabs[0]?.slug} className="min-w-0 bg-card sm:rounded-b-lg">
+      <Tabs.List className="no-scrollbar flex overflow-x-auto border-b">
+        {tabs.map((tab) => (
+          <Tabs.Tab
+            key={tab.slug}
+            value={tab.slug}
+            className="h-9 shrink-0 border-r px-4 text-[13px] font-medium hover:text-[#a84a00] data-active:bg-[#a84a00] data-active:text-white"
+          >
+            {tab.label}
+          </Tabs.Tab>
+        ))}
+      </Tabs.List>
+      {tabs.map((tab) => (
+        <Tabs.Panel key={tab.slug} value={tab.slug}>
+          <ul className="flex flex-wrap gap-[5px] px-3 py-2.5">
+            {tab.all.map(({ label, sku }) => (
+              <li key={sku}>
+                <Link href={`/san-pham/${tab.slug}?sku=${sku}`} className="block rounded-md border border-[#c9d1cd] px-2 text-[13px] leading-[25px] hover:border-primary hover:text-primary max-sm:leading-8">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Rows tab={tab} />
+        </Tabs.Panel>
+      ))}
+    </Tabs.Root>
+  );
+}
+
+function Rows({ tab }: { tab: PriceTab }) {
+  const { data: offers } = useOffers(tab.rows.map((v) => v.id));
+  const { addToCart, isPending } = useAddToCart();
+  // Mốc sỉ của các trị số trong cùng một sản phẩm giống nhau, lấy của dòng đầu làm tên cột
+  const steps = tab.rows[0]?.tiers.map((t) => t.minQuantity) ?? [];
+
+  function submit(event: FormEvent<HTMLFormElement>, variant: Variant, name: string) {
+    event.preventDefault();
+    const input = event.currentTarget.elements.namedItem("quantity");
+    if (!(input instanceof HTMLInputElement)) return;
+    const quantity = toValidQuantity(input.valueAsNumber, variant);
+    input.value = String(quantity);
+    addToCart({ variantId: variant.id, quantity, name: `${formatNumber(quantity)} ${name}` });
+  }
+
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-[13px] whitespace-nowrap tabular-nums [&_td]:px-2.5 [&_th]:px-2.5 [&_th]:py-[7px] [&_th]:font-medium">
+        <thead className="bg-primary-soft text-primary-dark">
+          <tr className="text-right">
+            <th scope="col" className="text-left">
+              Loại
+            </th>
+            <th scope="col">Lẻ</th>
+            {steps.map((step, i) => (
+              <th key={step} scope="col" className={i < steps.length - 1 ? "max-sm:hidden" : undefined}>
+                Từ {formatNumber(step)}
+              </th>
+            ))}
+            <th scope="col" className="max-sm:hidden">
+              Trong kho
+            </th>
+            <th scope="col">Số lượng</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tab.rows.map((variant) => {
+            const name = `${tab.label} ${variant.optionValues[0]}`;
+            const offer = offers?.get(variant.id);
+            return (
+              <tr key={variant.id} className="h-[38px] border-t text-right max-sm:h-12">
+                <td className="text-left">
+                  <Link href={`/san-pham/${tab.slug}?sku=${variant.sku}`} className="font-medium hover:text-primary">
+                    {name}
+                  </Link>{" "}
+                  <span className="text-muted-foreground max-sm:hidden">{variant.sku}</span>
+                </td>
+                <td>{formatMoney(variant.price)}</td>
+                {steps.map((step, i) => (
+                  <td key={step} className={i === steps.length - 1 ? "font-bold text-buy" : "max-sm:hidden"}>
+                    {formatMoney(unitPriceFor(step, variant.price, variant.tiers))}
+                  </td>
+                ))}
+                <td className="text-muted-foreground max-sm:hidden">{offer ? formatNumber(offer.available) : "…"}</td>
+                <td>
+                  <form onSubmit={(e) => submit(e, variant, name)} className="flex justify-end gap-2.5">
+                    <input
+                      type="number"
+                      name="quantity"
+                      aria-label={`Số lượng ${name}`}
+                      min={variant.minOrderQty}
+                      step={variant.orderMultiple}
+                      defaultValue={variant.tiers[0]?.minQuantity ?? variant.minOrderQty}
+                      className="h-7 w-[62px] rounded-md border border-input px-2 text-right max-sm:h-9"
+                    />
+                    <Button type="submit" size="sm" className="h-7 max-sm:h-9" disabled={isPending || offer?.isSellable === false}>
+                      Thêm
+                    </Button>
+                  </form>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

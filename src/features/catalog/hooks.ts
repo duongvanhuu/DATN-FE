@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { ProductCard, Suggestion } from "@/lib/api-types";
+import type { ProductCard, Suggestion, VariantOffer } from "@/lib/api-types";
 
 /** Gợi ý khi gõ. Giữ kết quả cũ trong lúc tải kết quả mới để bảng gợi ý không chớp. */
 export function useSuggestions(keyword: string) {
@@ -22,5 +22,18 @@ export function useBestSellers(category: string) {
     queryKey: ["best-sellers", category],
     queryFn: async () => (await unwrap(api.GET("/products", { params: { query: { category, sort: "bestselling", size: 3 } } }))).data,
     staleTime: 5 * 60_000,
+  });
+}
+
+/** Giá và số còn lại lúc này. Trang được lưu sẵn một phút nên hai số đó phải hỏi lại khi khách mở. */
+export function useOffers(variantIds: number[]) {
+  const ids = variantIds.join(",");
+  return useQuery<Map<number, VariantOffer>, ApiError>({
+    queryKey: ["offers", ids],
+    queryFn: async () => {
+      const { data } = await unwrap(api.GET("/variants/offers", { params: { query: { ids } } }));
+      return new Map(data.map((offer) => [offer.variantId, offer]));
+    },
+    enabled: variantIds.length > 0,
   });
 }
