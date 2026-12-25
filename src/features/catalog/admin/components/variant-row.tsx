@@ -6,7 +6,6 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { SelectField, TextField } from "@/components/ui/text-field";
-import { useCan } from "@/features/account/hooks";
 import { useWarehouses } from "@/features/inventory/admin/hooks";
 import type { AdminVariant } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
@@ -152,7 +151,7 @@ function PriceTiers({ index, control }: { index: number; control: ReturnType<typ
 /** Loại mới thì nhập được số đang có. Loại đã có thì đổi tồn bằng phiếu kho, vì khách có thể vừa mua trong lúc form đang mở. */
 function OpeningStockFields({ index }: { index: number }) {
   const { register, control, setValue } = useFormContext<ProductFormValues>();
-  const warehouses = (useWarehouses(useCan("inventory.read")).data ?? []).filter((w) => w.isActive);
+  const warehouses = (useWarehouses().data ?? []).filter((w) => w.isActive);
   const stock = useWatch({ control, name: `variants.${index}.openingStock` });
   if (warehouses.length === 0) return null;
   if (!stock) {

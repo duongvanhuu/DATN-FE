@@ -1812,6 +1812,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/product-images/bulk/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Xem trước ảnh nào khớp SKU nào
+         * @description Chỉ gửi tên file, chưa tải ảnh lên. Kết quả theo đúng thứ tự gửi vào và cùng cách đoán SKU với lúc gắn thật.
+         */
+        post: operations["previewBulkImages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/warehouses": {
         parameters: {
             query?: never;
@@ -1819,7 +1839,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Danh sách kho */
+        /**
+         * Danh sách kho
+         * @description Chỉ cần quyền xem sản phẩm, vì form sản phẩm và nhập Excel cũng phải chọn kho nhận tồn đầu kỳ.
+         */
         get: operations["adminListWarehouses"];
         put?: never;
         /** Thêm kho */
@@ -1899,6 +1922,46 @@ export interface paths {
         get: operations["adminListInventory"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/inventory/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tìm món để thêm vào phiếu kho
+         * @description Tìm theo SKU, mã vạch, mã sản phẩm, tên. Đúng SKU hoặc đúng mã vạch thì đứng đầu, nên máy quét chỉ cần lấy dòng đầu tiên. Có cả món chưa từng nhập kho.
+         */
+        get: operations["adminFindStockItems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/inventory/variants/lookup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tra nhiều mã một lần
+         * @description Dùng khi dán danh sách từ Excel, khi mở lại phiếu nháp, khi lập phiếu nhập từ danh sách sắp hết. Mã không có thì không nằm trong kết quả.
+         */
+        post: operations["adminLookupStockItems"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2476,7 +2539,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Chỉ số kỳ này so với kỳ trước */
+        /**
+         * Chỉ số kỳ này so với kỳ trước
+         * @description Tính theo ngày giao xong, không gồm phí ship, đã trừ hàng trả. Kỳ trước là số ngày y hệt nằm ngay trước đó. Ngày cuối là hôm nay thì kỳ trước cũng dừng ở cùng giờ này, để không so nửa ngày với cả ngày. Chọn tối đa 366 ngày.
+         */
         get: operations["dashboardSummary"];
         put?: never;
         post?: never;
@@ -2493,7 +2559,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Doanh thu theo ngày */
+        /**
+         * Doanh thu theo ngày
+         * @description Cùng cách tính với chỉ số chính, nên cộng các ngày lại đúng bằng doanh thu của kỳ. Ngày không có đơn vẫn có, bằng 0.
+         */
         get: operations["dashboardRevenue"];
         put?: never;
         post?: never;
@@ -2510,7 +2579,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Bán chạy */
+        /**
+         * Bán chạy
+         * @description Năm sản phẩm đứng đầu trong kỳ, đã trừ hàng trả.
+         */
         get: operations["dashboardTopProducts"];
         put?: never;
         post?: never;
@@ -2527,8 +2599,31 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tỷ lệ cách thanh toán */
+        /**
+         * Tỷ lệ cách thanh toán
+         * @description Đếm đơn đã giao trong kỳ, nên cộng số đơn và số tiền lại đúng bằng chỉ số chính.
+         */
         get: operations["dashboardPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Báo cáo doanh thu dạng bảng
+         * @description Cùng cách tính với trang tổng quan. Mỗi dòng: tiền hàng − giảm giá − hàng trả = doanh thu. Ngày, tháng xếp theo thời gian, còn lại xếp theo doanh thu giảm dần. Chọn tối đa 366 ngày.
+         */
+        get: operations["revenueReport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3235,6 +3330,8 @@ export interface components {
         AdminProduct: AdminProduct;
         AdminProductRow: AdminProductRow;
         BulkProductPatch: BulkProductPatch;
+        ImageNamesRequest: ImageNamesRequest;
+        ImageMatch: ImageMatch;
         BulkItemResult: BulkItemResult;
         BulkResult: BulkResult;
         CategoryInput: CategoryInput;
@@ -3255,6 +3352,8 @@ export interface components {
         Warehouse: Warehouse;
         InventoryRow: InventoryRow;
         InventoryPatch: InventoryPatch;
+        StockItem: StockItem;
+        StockLookupRequest: StockLookupRequest;
         Movement: Movement;
         SupplierInput: SupplierInput;
         Supplier: Supplier;
@@ -3303,6 +3402,8 @@ export interface components {
         RevenuePoint: RevenuePoint;
         TopProduct: TopProduct;
         PaymentShare: PaymentShare;
+        RevenueRow: RevenueRow;
+        RevenueReport: RevenueReport;
         ProductRelation: ProductRelation;
         RelationsRequest: RelationsRequest;
         TagsRequest: TagsRequest;
@@ -8232,6 +8333,38 @@ export interface operations {
             503: components["responses"]["E503"];
         };
     };
+    previewBulkImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": ImageNamesRequest;
+            };
+        };
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: ImageMatch[];
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
     adminListWarehouses: {
         parameters: {
             query?: never;
@@ -8478,6 +8611,77 @@ export interface operations {
                         success: true;
                         data: InventoryRow[];
                         meta: PageMeta;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    adminFindStockItems: {
+        parameters: {
+            query: {
+                /**
+                 * @description SKU, mã vạch, tên
+                 * @example 2n2222
+                 */
+                q: string;
+                /**
+                 * @description Số tồn và vị trí kệ lấy ở kho này
+                 * @example 1
+                 */
+                warehouseId: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: StockItem[];
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    adminLookupStockItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": StockLookupRequest;
+            };
+        };
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: StockItem[];
+                        meta: null;
                     };
                 };
             };
@@ -10184,7 +10388,10 @@ export interface operations {
                      *           "value": 3100000,
                      *           "previous": 0,
                      *           "changePercent": null
-                     *         }
+                     *         },
+                     *         "itemsWithoutCost": 0,
+                     *         "previousFrom": "2026-11-05T17:00:00Z",
+                     *         "previousTo": "2026-11-30T17:00:00Z"
                      *       },
                      *       "meta": null
                      *     }
@@ -10315,6 +10522,50 @@ export interface operations {
                         /** @constant */
                         success: true;
                         data: PaymentShare[];
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    revenueReport: {
+        parameters: {
+            query: {
+                /**
+                 * @description Ngày đầu, giờ Việt Nam
+                 * @example 2026-12-01
+                 */
+                from: string;
+                /**
+                 * @description Ngày cuối, tính cả ngày này
+                 * @example 2026-12-25
+                 */
+                to: string;
+                /**
+                 * @description Mỗi dòng là một ngày, tháng, sản phẩm, danh mục cấp một, hay cách thanh toán
+                 * @example product
+                 */
+                groupBy?: "day" | "month" | "product" | "category" | "payment";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: RevenueReport;
                         meta: null;
                     };
                 };
@@ -16080,6 +16331,38 @@ export interface BulkProductPatch {
      */
     categoryId?: number;
 }
+export interface ImageNamesRequest {
+    /**
+     * @description Tên file ảnh, kèm đuôi
+     * @example [
+     *       "DT-14W-1K.jpg",
+     *       "DT-14W-1K_2.jpg"
+     *     ]
+     */
+    names: string[];
+}
+export interface ImageMatch {
+    /**
+     * @description Tên file đã gửi
+     * @example DT-14W-1K_2.jpg
+     */
+    name: string;
+    /**
+     * @description SKU sẽ nhận ảnh, `null` nếu không có SKU nào như tên file
+     * @example DT-14W-1K
+     */
+    sku: string | null;
+    /**
+     * @description Tên sản phẩm
+     * @example Điện trở 1/4W 1%
+     */
+    productName: string | null;
+    /**
+     * @description Tên biến thể, `null` nếu chỉ có một biến thể
+     * @example 1 kΩ
+     */
+    variantName: string | null;
+}
 export interface BulkItemResult {
     /**
      * @description SKU, mã đơn hoặc tên file của dòng này
@@ -16714,6 +16997,67 @@ export interface InventoryPatch {
      */
     binLocation?: string | null;
 }
+export interface StockItem {
+    /**
+     * Format: int64
+     * @description Mã biến thể
+     * @example 15
+     */
+    variantId: number;
+    /**
+     * @description Mã hàng của shop
+     * @example TR-2N2222
+     */
+    sku: string;
+    /**
+     * @description Mã vạch trên bao bì
+     * @example 8936012345678
+     */
+    barcode: string | null;
+    /**
+     * @description Tên sản phẩm
+     * @example Transistor 2N2222 NPN
+     */
+    productName: string;
+    /**
+     * @description Tên biến thể, `null` nếu chỉ có một biến thể
+     * @example TO-92
+     */
+    variantName: string | null;
+    /**
+     * Format: int32
+     * @description Tồn thực tế ở kho đang chọn
+     * @example 1200
+     */
+    onHand: number;
+    /**
+     * Format: int32
+     * @description Bán được, tức là tồn trừ phần đơn hàng đang giữ
+     * @example 1150
+     */
+    available: number;
+    /**
+     * @description Vị trí kệ ở kho đang chọn
+     * @example A-03-12
+     */
+    binLocation: string | null;
+}
+export interface StockLookupRequest {
+    /**
+     * Format: int64
+     * @description Số tồn và vị trí kệ lấy ở kho này
+     * @example 1
+     */
+    warehouseId: number;
+    /**
+     * @description SKU hoặc mã vạch, không phân biệt chữ hoa chữ thường
+     * @example [
+     *       "TR-2N2222",
+     *       "8936012345678"
+     *     ]
+     */
+    codes: string[];
+}
 export interface Movement {
     /**
      * Format: int64
@@ -16744,6 +17088,12 @@ export interface Movement {
      * @example 800
      */
     balanceAfter: number;
+    /**
+     * Format: int64
+     * @description Mã nội bộ của phiếu kho, để mở phiếu. `null` khi thay đổi do đơn hàng
+     * @example 71
+     */
+    documentId: number | null;
     /**
      * @description Mã phiếu kho, `null` nếu do đơn hàng
      * @example null
@@ -18318,14 +18668,32 @@ export interface Metric {
     changePercent: number | null;
 }
 export interface DashboardSummary {
-    /** @description Doanh thu thuần: tiền hàng đã giao trừ giảm giá và hàng trả */
+    /** @description Doanh thu thuần, đã gồm VAT: tiền hàng đã giao trừ giảm giá và hàng trả */
     netRevenue: Metric;
-    /** @description Số đơn đã giao */
+    /** @description Số đơn đã giao. Đơn khách trả lại hết thì không tính */
     deliveredOrders: Metric;
     /** @description Giá trị trung bình một đơn */
     averageOrderValue: Metric;
-    /** @description Lợi nhuận gộp, `null` nếu không có quyền `report.profit` */
+    /** @description Lợi nhuận gộp: doanh thu chưa VAT trừ giá vốn, tính cả hàng trả về bị hỏng. `null` nếu không có quyền `report.profit` */
     grossProfit: Metric | null;
+    /**
+     * Format: int32
+     * @description Số dòng hàng đã bán mà chưa có giá vốn, nên lợi nhuận gộp đang cao hơn thật. `null` nếu không có quyền `report.profit`
+     * @example 0
+     */
+    itemsWithoutCost: number | null;
+    /**
+     * Format: date-time
+     * @description Kỳ trước bắt đầu từ lúc này
+     * @example 2026-11-05T17:00:00Z
+     */
+    previousFrom: string;
+    /**
+     * Format: date-time
+     * @description Kỳ trước tính tới trước lúc này
+     * @example 2026-11-30T17:00:00Z
+     */
+    previousTo: string;
 }
 export interface RevenuePoint {
     /**
@@ -18386,10 +18754,88 @@ export interface PaymentShare {
      */
     orders: number;
     /**
-     * @description Tỷ lệ, phần trăm
+     * @description Tỷ lệ theo số đơn, phần trăm
      * @example 58.3
      */
     percent: number;
+    /**
+     * Format: int64
+     * @description Doanh thu thuần của các đơn đó. Đồng
+     * @example 7250000
+     */
+    amount: number;
+}
+export interface RevenueRow {
+    /**
+     * @description Ngày `2026-12-25`, tháng `2026-12`, mã sản phẩm, mã danh mục, hoặc cách thanh toán. `null` ở dòng tổng
+     * @example 2026-12-25
+     */
+    key: string | null;
+    /**
+     * @description Tên sản phẩm hoặc danh mục, `null` với các cách chia khác
+     * @example Transistor 2N2222 NPN
+     */
+    name: string | null;
+    /**
+     * Format: int32
+     * @description Số đơn. Một đơn có nhiều sản phẩm nằm ở nhiều dòng, nên cộng các dòng có thể lớn hơn dòng tổng
+     * @example 12
+     */
+    orders: number;
+    /**
+     * Format: int64
+     * @description Số lượng khách giữ lại
+     * @example 340
+     */
+    quantity: number;
+    /**
+     * Format: int64
+     * @description Tiền hàng trước giảm giá. Đồng
+     * @example 12900000
+     */
+    goodsAmount: number;
+    /**
+     * Format: int64
+     * @description Mã giảm giá và điểm đã chia cho các món. Đồng
+     * @example 250000
+     */
+    discount: number;
+    /**
+     * Format: int64
+     * @description Giá trị hàng khách trả lại. Đồng
+     * @example 150000
+     */
+    returned: number;
+    /**
+     * Format: int64
+     * @description Doanh thu thuần, đã gồm VAT. Đồng
+     * @example 12500000
+     */
+    netRevenue: number;
+    /**
+     * Format: int64
+     * @description Doanh thu thuần chưa VAT. Đồng
+     * @example 11574074
+     */
+    netBeforeTax: number;
+    /**
+     * Format: int64
+     * @description Giá vốn, gồm cả hàng trả về bị hỏng. `null` nếu không có quyền `report.profit`
+     * @example 8100000
+     */
+    cost: number | null;
+    /**
+     * Format: int64
+     * @description Lợi nhuận gộp, có thể âm. `null` nếu không có quyền `report.profit`
+     * @example 3474074
+     */
+    profit: number | null;
+}
+export interface RevenueReport {
+    /** @description Chỉ gồm những dòng có đơn đã giao */
+    rows: RevenueRow[];
+    /** @description Tổng cả kỳ */
+    total: RevenueRow;
 }
 export interface ProductRelation {
     /**

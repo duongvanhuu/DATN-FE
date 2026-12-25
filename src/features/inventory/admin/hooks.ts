@@ -7,12 +7,10 @@ import type { Supplier, SupplierInput, Warehouse, WarehouseInput } from "@/lib/a
 
 /* Kho, nhà cung cấp */
 
-/** @param enabled chỉ người có quyền `inventory.read` mới xem được kho */
-export const useWarehouses = (enabled = true) =>
+export const useWarehouses = () =>
   useQuery<Warehouse[], ApiError>({
     queryKey: ["admin", "warehouses"],
     queryFn: async () => (await unwrap(api.GET("/admin/warehouses"))).data,
-    enabled,
   });
 
 export const saveWarehouse = (body: WarehouseInput, id?: number) =>

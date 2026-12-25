@@ -5940,14 +5940,59 @@ paths:
           $ref: '#/components/responses/E413'
         '503':
           $ref: '#/components/responses/E503'
+  /admin/product-images/bulk/preview:
+    post:
+      tags:
+      - 'Admin: Nhập Excel'
+      operationId: previewBulkImages
+      summary: Xem trước ảnh nào khớp SKU nào
+      description: Chỉ gửi tên file, chưa tải ảnh lên. Kết quả theo đúng thứ tự gửi vào và cùng cách đoán SKU với lúc gắn thật.
+      x-phase: 2
+      x-permission: product.import
+      security:
+      - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageNamesRequest'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ImageMatch'
+                  meta:
+                    type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
   /admin/warehouses:
     get:
       tags:
       - 'Admin: Kho'
       operationId: adminListWarehouses
       summary: Danh sách kho
+      description: Chỉ cần quyền xem sản phẩm, vì form sản phẩm và nhập Excel cũng phải chọn kho nhận tồn đầu kỳ.
       x-phase: 2
-      x-permission: inventory.read
+      x-permission: product.read
       security:
       - cookieAuth: []
       responses:
@@ -6267,6 +6312,108 @@ paths:
                       $ref: '#/components/schemas/InventoryRow'
                   meta:
                     $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /admin/inventory/variants:
+    get:
+      tags:
+      - 'Admin: Kho'
+      operationId: adminFindStockItems
+      summary: Tìm món để thêm vào phiếu kho
+      description: Tìm theo SKU, mã vạch, mã sản phẩm, tên. Đúng SKU hoặc đúng mã vạch thì đứng đầu, nên máy quét chỉ cần lấy dòng đầu tiên.
+        Có cả món chưa từng nhập kho.
+      x-phase: 2
+      x-permission: inventory.read
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: q
+        in: query
+        required: true
+        description: SKU, mã vạch, tên
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+        example: 2n2222
+      - name: warehouseId
+        in: query
+        required: true
+        description: Số tồn và vị trí kệ lấy ở kho này
+        schema:
+          type: integer
+          format: int64
+        example: 1
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StockItem'
+                  meta:
+                    type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /admin/inventory/variants/lookup:
+    post:
+      tags:
+      - 'Admin: Kho'
+      operationId: adminLookupStockItems
+      summary: Tra nhiều mã một lần
+      description: Dùng khi dán danh sách từ Excel, khi mở lại phiếu nháp, khi lập phiếu nhập từ danh sách sắp hết. Mã không có thì không nằm trong
+        kết quả.
+      x-phase: 2
+      x-permission: inventory.read
+      security:
+      - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StockLookupRequest'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StockItem'
+                  meta:
+                    type: 'null'
         '400':
           $ref: '#/components/responses/E400'
         '401':
@@ -8347,7 +8494,7 @@ paths:
       - 'Admin: Tổng quan'
       operationId: dashboardTodo
       summary: Việc cần xử lý ngay
-      x-phase: 4
+      x-phase: 2
       x-permission: dashboard.view
       security:
       - cookieAuth: []
@@ -8380,7 +8527,9 @@ paths:
       - 'Admin: Tổng quan'
       operationId: dashboardSummary
       summary: Chỉ số kỳ này so với kỳ trước
-      x-phase: 4
+      description: Tính theo ngày giao xong, không gồm phí ship, đã trừ hàng trả. Kỳ trước là số ngày y hệt nằm ngay trước đó. Ngày cuối là hôm nay
+        thì kỳ trước cũng dừng ở cùng giờ này, để không so nửa ngày với cả ngày. Chọn tối đa 366 ngày.
+      x-phase: 2
       x-permission: dashboard.view
       security:
       - cookieAuth: []
@@ -8439,6 +8588,9 @@ paths:
                     value: 3100000
                     previous: 0
                     changePercent: null
+                  itemsWithoutCost: 0
+                  previousFrom: '2026-11-05T17:00:00Z'
+                  previousTo: '2026-11-30T17:00:00Z'
                 meta: null
         '400':
           $ref: '#/components/responses/E400'
@@ -8452,7 +8604,8 @@ paths:
       - 'Admin: Tổng quan'
       operationId: dashboardRevenue
       summary: Doanh thu theo ngày
-      x-phase: 4
+      description: Cùng cách tính với chỉ số chính, nên cộng các ngày lại đúng bằng doanh thu của kỳ. Ngày không có đơn vẫn có, bằng 0.
+      x-phase: 2
       x-permission: dashboard.view
       security:
       - cookieAuth: []
@@ -8506,7 +8659,8 @@ paths:
       - 'Admin: Tổng quan'
       operationId: dashboardTopProducts
       summary: Bán chạy
-      x-phase: 4
+      description: Năm sản phẩm đứng đầu trong kỳ, đã trừ hàng trả.
+      x-phase: 2
       x-permission: dashboard.view
       security:
       - cookieAuth: []
@@ -8569,7 +8723,8 @@ paths:
       - 'Admin: Tổng quan'
       operationId: dashboardPayments
       summary: Tỷ lệ cách thanh toán
-      x-phase: 4
+      description: Đếm đơn đã giao trong kỳ, nên cộng số đơn và số tiền lại đúng bằng chỉ số chính.
+      x-phase: 2
       x-permission: dashboard.view
       security:
       - cookieAuth: []
@@ -8609,6 +8764,73 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/PaymentShare'
+                  meta:
+                    type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /admin/reports/revenue:
+    get:
+      tags:
+      - 'Admin: Tổng quan'
+      operationId: revenueReport
+      summary: Báo cáo doanh thu dạng bảng
+      description: 'Cùng cách tính với trang tổng quan. Mỗi dòng: tiền hàng − giảm giá − hàng trả = doanh thu. Ngày, tháng xếp theo thời gian, còn lại
+        xếp theo doanh thu giảm dần. Chọn tối đa 366 ngày.'
+      x-phase: 2
+      x-permission: dashboard.view
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: from
+        in: query
+        required: true
+        description: Ngày đầu, giờ Việt Nam
+        schema:
+          type: string
+          format: date
+        example: '2026-12-01'
+      - name: to
+        in: query
+        required: true
+        description: Ngày cuối, tính cả ngày này
+        schema:
+          type: string
+          format: date
+        example: '2026-12-25'
+      - name: groupBy
+        in: query
+        description: Mỗi dòng là một ngày, tháng, sản phẩm, danh mục cấp một, hay cách thanh toán
+        schema:
+          type: string
+          enum:
+          - day
+          - month
+          - product
+          - category
+          - payment
+          default: day
+        example: product
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/RevenueReport'
                   meta:
                     type: 'null'
         '400':
@@ -16283,6 +16505,52 @@ components:
           format: int64
           description: Danh mục mới cho tất cả
           example: 12
+    ImageNamesRequest:
+      type: object
+      required:
+      - names
+      properties:
+        names:
+          type: array
+          description: Tên file ảnh, kèm đuôi
+          minItems: 1
+          maxItems: 1000
+          items:
+            type: string
+            maxLength: 255
+          example:
+          - DT-14W-1K.jpg
+          - DT-14W-1K_2.jpg
+    ImageMatch:
+      type: object
+      required:
+      - name
+      - sku
+      - productName
+      - variantName
+      properties:
+        name:
+          type: string
+          description: Tên file đã gửi
+          example: DT-14W-1K_2.jpg
+        sku:
+          type:
+          - string
+          - 'null'
+          description: SKU sẽ nhận ảnh, `null` nếu không có SKU nào như tên file
+          example: DT-14W-1K
+        productName:
+          type:
+          - string
+          - 'null'
+          description: Tên sản phẩm
+          example: Điện trở 1/4W 1%
+        variantName:
+          type:
+          - string
+          - 'null'
+          description: Tên biến thể, `null` nếu chỉ có một biến thể
+          example: 1 kΩ
     BulkItemResult:
       type: object
       required:
@@ -17047,6 +17315,81 @@ components:
           description: Vị trí trên kệ. Gửi chuỗi rỗng là xoá
           example: A-03-12
       description: Bỏ trống hoặc gửi `null` là giữ nguyên.
+    StockItem:
+      type: object
+      required:
+      - variantId
+      - sku
+      - barcode
+      - productName
+      - variantName
+      - onHand
+      - available
+      - binLocation
+      properties:
+        variantId:
+          type: integer
+          format: int64
+          description: Mã biến thể
+          example: 15
+        sku:
+          type: string
+          description: Mã hàng của shop
+          example: TR-2N2222
+        barcode:
+          type:
+          - string
+          - 'null'
+          description: Mã vạch trên bao bì
+          example: '8936012345678'
+        productName:
+          type: string
+          description: Tên sản phẩm
+          example: Transistor 2N2222 NPN
+        variantName:
+          type:
+          - string
+          - 'null'
+          description: Tên biến thể, `null` nếu chỉ có một biến thể
+          example: TO-92
+        onHand:
+          type: integer
+          format: int32
+          description: Tồn thực tế ở kho đang chọn
+          example: 1200
+        available:
+          type: integer
+          format: int32
+          description: Bán được, tức là tồn trừ phần đơn hàng đang giữ
+          example: 1150
+        binLocation:
+          type:
+          - string
+          - 'null'
+          description: Vị trí kệ ở kho đang chọn
+          example: A-03-12
+    StockLookupRequest:
+      type: object
+      required:
+      - warehouseId
+      - codes
+      properties:
+        warehouseId:
+          type: integer
+          format: int64
+          description: Số tồn và vị trí kệ lấy ở kho này
+          example: 1
+        codes:
+          type: array
+          description: SKU hoặc mã vạch, không phân biệt chữ hoa chữ thường
+          minItems: 1
+          maxItems: 1000
+          items:
+            type: string
+            maxLength: 100
+          example:
+          - TR-2N2222
+          - '8936012345678'
     Movement:
       type: object
       required:
@@ -17055,6 +17398,7 @@ components:
       - type
       - quantity
       - balanceAfter
+      - documentId
       - documentCode
       - orderCode
       - note
@@ -17093,6 +17437,13 @@ components:
           format: int32
           description: Tồn sau thay đổi này
           example: 800
+        documentId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Mã nội bộ của phiếu kho, để mở phiếu. `null` khi thay đổi do đơn hàng
+          example: 71
         documentCode:
           type:
           - string
@@ -19090,13 +19441,16 @@ components:
       - deliveredOrders
       - averageOrderValue
       - grossProfit
+      - itemsWithoutCost
+      - previousFrom
+      - previousTo
       properties:
         netRevenue:
           $ref: '#/components/schemas/Metric'
-          description: 'Doanh thu thuần: tiền hàng đã giao trừ giảm giá và hàng trả'
+          description: 'Doanh thu thuần, đã gồm VAT: tiền hàng đã giao trừ giảm giá và hàng trả'
         deliveredOrders:
           $ref: '#/components/schemas/Metric'
-          description: Số đơn đã giao
+          description: Số đơn đã giao. Đơn khách trả lại hết thì không tính
         averageOrderValue:
           $ref: '#/components/schemas/Metric'
           description: Giá trị trung bình một đơn
@@ -19104,7 +19458,24 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Metric'
           - type: 'null'
-          description: Lợi nhuận gộp, `null` nếu không có quyền `report.profit`
+          description: 'Lợi nhuận gộp: doanh thu chưa VAT trừ giá vốn, tính cả hàng trả về bị hỏng. `null` nếu không có quyền `report.profit`'
+        itemsWithoutCost:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: Số dòng hàng đã bán mà chưa có giá vốn, nên lợi nhuận gộp đang cao hơn thật. `null` nếu không có quyền `report.profit`
+          example: 0
+        previousFrom:
+          type: string
+          format: date-time
+          description: Kỳ trước bắt đầu từ lúc này
+          example: '2026-11-05T17:00:00Z'
+        previousTo:
+          type: string
+          format: date-time
+          description: Kỳ trước tính tới trước lúc này
+          example: '2026-11-30T17:00:00Z'
     RevenuePoint:
       type: object
       required:
@@ -19160,6 +19531,7 @@ components:
       - method
       - orders
       - percent
+      - amount
       properties:
         method:
           type: string
@@ -19178,8 +19550,103 @@ components:
           example: 42
         percent:
           type: number
-          description: Tỷ lệ, phần trăm
+          description: Tỷ lệ theo số đơn, phần trăm
           example: 58.3
+        amount:
+          type: integer
+          format: int64
+          description: Doanh thu thuần của các đơn đó. Đồng
+          example: 7250000
+    RevenueRow:
+      type: object
+      required:
+      - key
+      - name
+      - orders
+      - quantity
+      - goodsAmount
+      - discount
+      - returned
+      - netRevenue
+      - netBeforeTax
+      - cost
+      - profit
+      properties:
+        key:
+          type:
+          - string
+          - 'null'
+          description: 'Ngày `2026-12-25`, tháng `2026-12`, mã sản phẩm, mã danh mục, hoặc cách thanh toán. `null` ở dòng tổng'
+          example: '2026-12-25'
+        name:
+          type:
+          - string
+          - 'null'
+          description: Tên sản phẩm hoặc danh mục, `null` với các cách chia khác
+          example: Transistor 2N2222 NPN
+        orders:
+          type: integer
+          format: int32
+          description: Số đơn. Một đơn có nhiều sản phẩm nằm ở nhiều dòng, nên cộng các dòng có thể lớn hơn dòng tổng
+          example: 12
+        quantity:
+          type: integer
+          format: int64
+          description: Số lượng khách giữ lại
+          example: 340
+        goodsAmount:
+          type: integer
+          format: int64
+          description: Tiền hàng trước giảm giá. Đồng
+          example: 12900000
+        discount:
+          type: integer
+          format: int64
+          description: Mã giảm giá và điểm đã chia cho các món. Đồng
+          example: 250000
+        returned:
+          type: integer
+          format: int64
+          description: Giá trị hàng khách trả lại. Đồng
+          example: 150000
+        netRevenue:
+          type: integer
+          format: int64
+          description: Doanh thu thuần, đã gồm VAT. Đồng
+          example: 12500000
+        netBeforeTax:
+          type: integer
+          format: int64
+          description: Doanh thu thuần chưa VAT. Đồng
+          example: 11574074
+        cost:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Giá vốn, gồm cả hàng trả về bị hỏng. `null` nếu không có quyền `report.profit`
+          example: 8100000
+        profit:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Lợi nhuận gộp, có thể âm. `null` nếu không có quyền `report.profit`
+          example: 3474074
+    RevenueReport:
+      type: object
+      required:
+      - rows
+      - total
+      properties:
+        rows:
+          type: array
+          description: Chỉ gồm những dòng có đơn đã giao
+          items:
+            $ref: '#/components/schemas/RevenueRow'
+        total:
+          $ref: '#/components/schemas/RevenueRow'
+          description: Tổng cả kỳ
     ProductRelation:
       type: object
       required:
