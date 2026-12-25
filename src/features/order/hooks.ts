@@ -1,22 +1,142 @@
 "use client";
 
-import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { Cart, CartItemInput } from "@/lib/api-types";
+import type { Cart, CartItemInput, CartItemPatch, CreatePaymentRequest, CreateOrderRequest, Order, OrderCreated, PaymentAction, PaymentStatusResult, PickupLocation, Quote, QuoteRequest } from "@/lib/api-types";
+
+/* Giỏ hàng */
 
 export const cartQuery = queryOptions<Cart, ApiError>({
   queryKey: ["cart"],
   queryFn: async () => (await unwrap(api.GET("/cart"))).data,
+  // Mạng đứt lúc đang đặt hàng rồi có lại: tải giỏ ngay thì giỏ đã trống, form biến mất trước khi khách kịp bấm lại
+  refetchOnReconnect: false,
 });
 
-export const useCart = (enabled = true) => useQuery({ ...cartQuery, enabled, retry: false });
+export const useCart = (options?: { enabled?: boolean; refetchOnMount?: "always" }) => useQuery({ ...cartQuery, ...options });
+
+/** `scope`: khách bấm nhanh thì các lệnh sửa giỏ chạy lần lượt, không vượt nhau. */
+const cartMutation = { mutationKey: ["cart"], scope: { id: "cart" } };
+
+/** Đang có lệnh sửa giỏ chưa xong, tiền trên màn hình chưa chắc đúng. */
+export const useIsCartChanging = () => useIsMutating({ mutationKey: cartMutation.mutationKey }) > 0;
 
 /** Mọi API sửa giỏ đều trả lại cả giỏ, nên ghi thẳng vào cache, không phải tải lại. */
-export function useAddCartItem() {
+function useCartSync() {
   const queryClient = useQueryClient();
+  // Còn lệnh khác đang chờ thì câu trả lời này đã cũ, ghi vào là số khách vừa bấm nhảy lùi lại
+  const isLast = () => queryClient.isMutating({ mutationKey: cartMutation.mutationKey }) === 1;
+  return {
+    onSuccess: (cart: Cart) => {
+      if (isLast()) queryClient.setQueryData(cartQuery.queryKey, cart);
+    },
+    reload: () => queryClient.invalidateQueries({ queryKey: cartQuery.queryKey }),
+  };
+}
+
+export function useAddCartItem() {
+  const { onSuccess } = useCartSync();
   return useMutation<Cart, ApiError, CartItemInput>({
+    ...cartMutation,
     mutationFn: async (body) => (await unwrap(api.POST("/cart/items", { body }))).data,
-    onSuccess: (cart) => queryClient.setQueryData(cartQuery.queryKey, cart),
+    onSuccess,
+  });
+}
+
+/** Đổi ngay trên màn hình. Backend từ chối thì tải lại giỏ để số trên màn hình đúng trở lại. */
+export function useUpdateCartItem() {
+  const queryClient = useQueryClient();
+  const { onSuccess, reload } = useCartSync();
+  return useMutation<Cart, ApiError, CartItemPatch & { variantId: number }>({
+    ...cartMutation,
+    mutationFn: async ({ variantId, ...body }) => (await unwrap(api.PATCH("/cart/items/{variantId}", { params: { path: { variantId } }, body }))).data,
+    onMutate: async ({ variantId, ...patch }) => {
+      await queryClient.cancelQueries({ queryKey: cartQuery.queryKey });
+      queryClient.setQueryData(cartQuery.queryKey, (cart) =>
+        cart && {
+          ...cart,
+          items: cart.items.map((line) => (line.variantId === variantId ? { ...line, ...patch, lineTotal: line.unitPrice * (patch.quantity ?? line.quantity) } : line)),
+        },
+      );
+    },
+    onSuccess,
+    onError: (error) => {
+      toast.error(error.message);
+      return reload();
+    },
+  });
+}
+
+export function useRemoveCartItem() {
+  const queryClient = useQueryClient();
+  const { onSuccess, reload } = useCartSync();
+  return useMutation<Cart, ApiError, number>({
+    ...cartMutation,
+    mutationFn: async (variantId) => (await unwrap(api.DELETE("/cart/items/{variantId}", { params: { path: { variantId } } }))).data,
+    onMutate: async (variantId) => {
+      await queryClient.cancelQueries({ queryKey: cartQuery.queryKey });
+      queryClient.setQueryData(cartQuery.queryKey, (cart) => cart && { ...cart, items: cart.items.filter((line) => line.variantId !== variantId) });
+    },
+    onSuccess,
+    onError: (error) => {
+      toast.error(error.message);
+      return reload();
+    },
+  });
+}
+
+/* Đặt hàng */
+
+/** Tính thử tiền. Không giữ hàng, nên gọi lại mỗi khi giỏ, nơi nhận hoặc mã giảm giá đổi. */
+export const useQuote = (request: QuoteRequest | null, enabled: boolean) =>
+  useQuery<Quote | null, ApiError>({
+    queryKey: ["quote", request],
+    queryFn: async () => (request ? (await unwrap(api.POST("/checkout/quotes", { body: request }))).data : null),
+    enabled: enabled && request !== null,
+    // Đang tính lại thì vẫn hiện số cũ (làm mờ), đỡ nhảy giao diện
+    placeholderData: keepPreviousData,
+    staleTime: 0,
+  });
+
+export const usePickupLocations = (enabled: boolean) =>
+  useQuery<PickupLocation[], ApiError>({
+    queryKey: ["pickup-locations"],
+    queryFn: async () => (await unwrap(api.GET("/pickup-locations"))).data,
+    enabled,
+  });
+
+export const placeOrder = async (body: CreateOrderRequest, idempotencyKey: string): Promise<OrderCreated> =>
+  (await unwrap(api.POST("/orders", { params: { header: { "Idempotency-Key": idempotencyKey } }, body }))).data;
+
+/* Đơn đã đặt. `token` là mã xem đơn của khách vãng lai, đã đăng nhập thì không cần. */
+
+type OrderKey = { code: string; token: string | null };
+
+const tokenHeader = (token: string | null) => (token ? { "X-Order-Token": token } : undefined);
+
+export const useOrder = ({ code, token }: OrderKey) =>
+  useQuery<Order, ApiError>({
+    queryKey: ["order", code],
+    queryFn: async () => (await unwrap(api.GET("/orders/{code}", { params: { path: { code } }, headers: tokenHeader(token) }))).data,
+  });
+
+/** @param pollMs bao lâu hỏi lại một lần, `false` là thôi hỏi */
+export const usePaymentStatus = ({ code, token }: OrderKey, pollMs: (status: PaymentStatusResult | undefined) => number | false) =>
+  useQuery<PaymentStatusResult, ApiError>({
+    queryKey: ["payment-status", code],
+    queryFn: async () => (await unwrap(api.GET("/orders/{code}/payment-status", { params: { path: { code } }, headers: tokenHeader(token) }))).data,
+    refetchInterval: (query) => pollMs(query.state.data),
+    staleTime: 0,
+  });
+
+/** Trả lại lần nữa, hoặc đổi sang cách khác. */
+export function useCreatePayment({ code, token }: OrderKey) {
+  const queryClient = useQueryClient();
+  return useMutation<PaymentAction, ApiError, CreatePaymentRequest["provider"]>({
+    mutationFn: async (provider) => (await unwrap(api.POST("/orders/{code}/payments", { params: { path: { code } }, body: { provider }, headers: tokenHeader(token) }))).data,
+    onError: (error) => toast.error(error.message),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["payment-status", code] }),
   });
 }

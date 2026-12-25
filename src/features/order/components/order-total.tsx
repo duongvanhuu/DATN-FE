@@ -1,0 +1,64 @@
+import { cn } from "cn";
+
+import type { CartLine, Quote } from "@/lib/api-types";
+import { formatDate, formatMoney } from "@/lib/format";
+
+import { savedOnLines } from "../cart";
+
+type Props = {
+  lines: CartLine[];
+  /** Tiền hàng theo giỏ, dùng khi chưa tính được phí giao. */
+  subtotal: number;
+  quote: Quote | null | undefined;
+  isPickup: boolean;
+  /** Đang tính lại, số trên màn hình là số cũ. */
+  isStale: boolean;
+};
+
+/** Bảng tính tiền. Mọi con số đều do backend tính, ở đây chỉ hiện. */
+export function OrderTotal({ lines, subtotal, quote, isPickup, isStale }: Props) {
+  const totals = quote?.totals;
+  const saved = savedOnLines(lines) + (totals ? totals.couponDiscount + totals.shippingDiscount : 0);
+  return (
+    <div aria-live="polite" aria-busy={isStale} className={cn("transition-opacity", isStale && "opacity-50")}>
+      <dl className="flex flex-col gap-2.5 tabular-nums">
+        <Row label={`Tạm tính (${lines.length} món)`}>{formatMoney(totals?.subtotal ?? subtotal)}</Row>
+        {totals && totals.couponDiscount > 0 && (
+          <Row label={`Mã ${quote?.coupon?.code}`} className="text-primary">
+            −{formatMoney(totals.couponDiscount)}
+          </Row>
+        )}
+        {!isPickup && (
+          <Row label="Phí giao hàng">{!totals ? <span className="text-muted-foreground">Chọn địa chỉ để tính</span> : totals.shippingFee === 0 ? "Miễn phí" : formatMoney(totals.shippingFee)}</Row>
+        )}
+        {totals && totals.shippingDiscount > 0 && (
+          <Row label="Giảm phí giao hàng" className="text-primary">
+            −{formatMoney(totals.shippingDiscount)}
+          </Row>
+        )}
+      </dl>
+      <div className="mt-3 flex items-end justify-between gap-3 border-t pt-3">
+        <span>
+          <b className="block text-[15px]">Tổng tiền</b>
+          <span className="text-[13px] text-muted-foreground">Đã gồm VAT</span>
+        </span>
+        <span className="text-right">
+          <b className="block text-[23px] leading-7 text-buy tabular-nums">{formatMoney(totals?.grandTotal ?? subtotal)}</b>
+          {saved > 0 && <span className="text-[13px] text-primary">Rẻ hơn giá niêm yết {formatMoney(saved)}</span>}
+        </span>
+      </div>
+      {quote?.estimatedDeliveryFrom && quote.estimatedDeliveryTo && (
+        <p className="mt-2 text-[13px] text-muted-foreground">
+          Dự kiến {isPickup ? "có hàng" : "nhận hàng"} từ {formatDate(quote.estimatedDeliveryFrom)} tới {formatDate(quote.estimatedDeliveryTo)}
+        </p>
+      )}
+    </div>
+  );
+}
+
+const Row = ({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) => (
+  <div className="flex justify-between gap-3">
+    <dt>{label}</dt>
+    <dd className={className}>{children}</dd>
+  </div>
+);

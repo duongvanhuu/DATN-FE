@@ -48,7 +48,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <div className="bg-background">
-        <p className="wrap flex flex-wrap gap-x-3 pt-3 pb-4 text-xs text-muted-foreground max-md:pb-20">
+        <p className="wrap flex flex-wrap gap-x-3 pt-3 pb-4 text-xs text-muted-foreground max-lg:pb-20">
           <span>Website đồ án tốt nghiệp. Giá, tồn kho, lượt bán và điểm đánh giá là số minh hoạ.</span>
           <Link href="/nguon-anh" className="underline">
             Nguồn ảnh

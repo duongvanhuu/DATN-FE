@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import { cookies } from "next/headers";
+import { Suspense } from "react";
+
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { getStore } from "@/features/content/server";
+import { CartCheckout } from "@/features/order/components/cart-checkout";
+
+export const metadata: Metadata = { title: "Giỏ hàng", robots: { index: false } };
+
+export default function CartPage() {
+  return (
+    <>
+      <Breadcrumbs steps={[{ name: "Giỏ hàng" }]} />
+      <div className="wrap pb-4">
+        <h1 className="mb-2.5 text-xl font-bold">Giỏ hàng</h1>
+        <Suspense fallback={<div className="h-[70dvh] animate-pulse rounded-lg bg-card" />}>
+          <VisitorCheckout />
+        </Suspense>
+      </div>
+    </>
+  );
+}
+
+/** Đọc cookie ở server để khách vãng lai khỏi phải gọi `/me`, vì chắc chắn nhận 401. */
+async function VisitorCheckout() {
+  const [jar, { paymentMethods, freeShippingThreshold }] = await Promise.all([cookies(), getStore()]);
+  return <CartCheckout signedIn={jar.has("access_token")} store={{ paymentMethods, freeShippingThreshold }} />;
+}

@@ -1,0 +1,180 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { FormProvider, useForm, useFormContext, useWatch } from "react-hook-form";
+
+import { Notice } from "@/components/notice";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { FormError } from "@/components/ui/text-field";
+import { ConsentField } from "@/features/account/components/consent-field";
+import { useAddresses, useMe } from "@/features/account/hooks";
+import type { Address, Cart, Me, StoreInfo } from "@/lib/api-types";
+import { formatMoney } from "@/lib/format";
+import { useApiSubmit } from "@/lib/use-api-submit";
+
+import { linesToOrder, needsFixing, toItems } from "../cart";
+import { type Checkout, checkoutSchema, type CheckoutValues, createOrderKeys, isNetworkError, paymentOptions, type PaymentMethod, sendOrder, toOrderRequest, toQuoteRequest, withFormFields } from "../checkout";
+import { cartQuery, placeOrder, useCart, useIsCartChanging, useQuote } from "../hooks";
+import { savePlacedOrder, toPlacedOrder } from "../placed-order";
+import { CartLines } from "./cart-lines";
+import { CouponBox } from "./coupon-box";
+import { OrderTotal } from "./order-total";
+import { PaymentSection } from "./payment-section";
+import { ReceiverSection } from "./receiver-section";
+
+type Store = Pick<StoreInfo, "paymentMethods" | "freeShippingThreshold">;
+
+/** Giỏ hàng và đặt hàng trên cùng một trang. */
+export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: Store }) {
+  // Giá và tồn kho đổi liên tục nên mỗi lần mở trang đều hỏi lại
+  const { data: cart, error, refetch } = useCart({ refetchOnMount: "always" });
+  const me = useMe(signedIn);
+  const addresses = useAddresses(signedIn);
+
+  if (error && !cart) {
+    return (
+      <Notice heading="h2" title="Chưa tải được giỏ hàng" action={<Button onClick={() => void refetch()}>Thử lại</Button>}>
+        {error.message}
+      </Notice>
+    );
+  }
+  // Form chỉ nhận giá trị ban đầu một lần, nên đợi có hồ sơ và địa chỉ rồi mới mở. Tải hỏng thì cho khách tự điền
+  if (!cart || me.isLoading || addresses.isLoading) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
+  if (cart.items.length === 0) {
+    return (
+      <Notice
+        heading="h2"
+        title="Giỏ hàng đang trống"
+        action={
+          <Link href="/" className={buttonVariants()}>
+            Xem hàng
+          </Link>
+        }
+      >
+        Bạn có thể tìm theo mã linh kiện, trị số hoặc tên.
+      </Notice>
+    );
+  }
+  return <CheckoutForm cart={cart} me={me.data} addresses={addresses.data ?? []} store={store} />;
+}
+
+function initialValues(me: Me | undefined, addresses: Address[]): CheckoutValues {
+  const saved = addresses.find((address) => address.isDefault) ?? addresses.at(0);
+  return {
+    fulfillmentType: "DELIVERY",
+    customerName: saved?.recipientName ?? me?.fullName ?? "",
+    customerPhone: saved?.phone ?? me?.phone ?? "",
+    customerEmail: me?.email ?? "",
+    shippingAddress: { provinceId: saved?.provinceId ?? 0, wardId: saved?.wardId ?? 0, street: saved?.street ?? "" },
+    warehouseId: 0,
+    customerNote: "",
+    accepted: false,
+  };
+}
+
+function CheckoutForm({ cart, me, addresses, store }: { cart: Cart; me: Me | undefined; addresses: Address[]; store: Store }) {
+  const router = useRouter();
+  const queryClient = useQueryClient();
+  const form = useForm<CheckoutValues, unknown, Checkout>({ resolver: zodResolver(checkoutSchema), defaultValues: initialValues(me, addresses) });
+  const { handleSubmit, setError, setValue, control, formState } = form;
+  const { isSubmitting } = formState;
+  const { formError, submit } = useApiSubmit(setError);
+  const [couponCode, setCouponCode] = useState("");
+  const [chosenMethod, setChosenMethod] = useState<PaymentMethod>("COD");
+  const [orderKeys] = useState(createOrderKeys);
+
+  const [fulfillmentType, shippingAddress, warehouseId] = useWatch({ control, name: ["fulfillmentType", "shippingAddress", "warehouseId"] });
+  const isPickup = fulfillmentType === "PICKUP";
+  const lines = linesToOrder(cart.items);
+  const items = toItems(lines);
+  const quoteRequest = toQuoteRequest(items, { fulfillmentType, shippingAddress, warehouseId }, couponCode);
+  const isCartChanging = useIsCartChanging();
+  const quoteQuery = useQuote(quoteRequest, !isCartChanging);
+  // Vừa bỏ chọn địa chỉ thì câu trả lời cũ không còn đúng nữa
+  const quote = quoteRequest ? quoteQuery.data : null;
+  const isCalculating = isCartChanging || (quoteRequest !== null && quoteQuery.isFetching);
+
+  const options = paymentOptions(quote ?? undefined, store, fulfillmentType);
+  const usable = options.filter((option) => option.available).map((option) => option.method);
+  // Đổi cách nhận hàng hoặc tăng tiền có thể làm cách đang chọn không dùng được nữa
+  const method = usable.includes(chosenMethod) ? chosenMethod : usable.at(0);
+
+  const hasBadLine = lines.some(needsFixing);
+  const blocked = lines.length === 0 ? "Chọn ít nhất một món để đặt hàng" : hasBadLine ? "Có món chưa đúng số lượng, sửa trong giỏ rồi đặt tiếp" : null;
+
+  const onSubmit = handleSubmit((checkout) =>
+    submit(async () => {
+      if (!quote || !method) return;
+      const body = toOrderRequest(checkout, items, quote, method);
+      const key = orderKeys.keyFor(body);
+      const order = await sendOrder(() => placeOrder(body, key)).catch((error: unknown) => {
+        throw withFormFields(error);
+      });
+      orderKeys.reset();
+      savePlacedOrder(toPlacedOrder(order));
+      router.push(`/thanh-toan/ket-qua?don=${encodeURIComponent(order.code)}`);
+      void queryClient.invalidateQueries({ queryKey: cartQuery.queryKey });
+    }, (error) => {
+      // Đơn có thể đã tạo và giỏ đã trống. Tải lại giỏ thì form biến mất, khách không bấm lại được
+      if (isNetworkError(error)) return;
+      const { code } = error;
+      // Khách phải đọc và đồng ý lại bản chính sách mới
+      if (code === "POLICY_OUTDATED") setValue("accepted", false);
+      // Giá, tồn kho, mã giảm giá vừa đổi: tải lại để khách thấy số mới rồi tự quyết định
+      void queryClient.invalidateQueries({ queryKey: cartQuery.queryKey });
+      void queryClient.invalidateQueries({ queryKey: ["quote"] });
+      if (code === "OUT_OF_STOCK") document.getElementById("mon-trong-gio")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }),
+  );
+
+  const submitButton = (className: string) => (
+    <Button type="submit" form="dat-hang" variant="buy" size="lg" disabled={isSubmitting || isCalculating || blocked !== null} className={className}>
+      {isSubmitting ? "Đang đặt hàng" : "Đặt hàng"}
+    </Button>
+  );
+
+  return (
+    <FormProvider {...form}>
+      <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <div id="mon-trong-gio" className="scroll-mt-3">
+            <CartLines cart={cart} showFreeShipping={!isPickup} />
+          </div>
+          {/* Mã giảm giá có form riêng, HTML không cho lồng form, nên nút Đặt hàng trỏ về đây bằng thuộc tính `form` */}
+          <form id="dat-hang" onSubmit={onSubmit} noValidate className="flex flex-col gap-2.5">
+            <ReceiverSection signedIn={me !== undefined} addresses={addresses} freeShippingThreshold={store.freeShippingThreshold} />
+            <PaymentSection options={options} value={method} onChange={setChosenMethod} />
+          </form>
+        </div>
+        <aside className="flex flex-col gap-2.5 lg:sticky lg:top-2.5">
+          <CouponBox code={couponCode} onChange={setCouponCode} result={quote?.coupon} />
+          <section aria-label="Tổng tiền" className="flex flex-col gap-3 rounded-lg bg-card p-4">
+            <OrderTotal lines={lines} subtotal={cart.subtotal} quote={quote} isPickup={isPickup} isStale={isCalculating} />
+            <Consent />
+            <FormError>{formError ?? quoteQuery.error?.message}</FormError>
+            {blocked && <p className="text-[13px] text-buy">{blocked}</p>}
+            {submitButton("w-full max-lg:hidden")}
+            <p className="text-center text-[13px] text-muted-foreground max-lg:hidden">Không cần tài khoản. Chưa trừ tiền ở bước này.</p>
+          </section>
+        </aside>
+      </div>
+      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-card px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden">
+        <p className="flex-1 leading-tight">
+          <span className="block text-xs text-muted-foreground">Tổng {lines.length} món</span>
+          <b className="text-lg text-buy tabular-nums">{formatMoney(quote?.totals.grandTotal ?? cart.subtotal)}</b>
+        </p>
+        {submitButton("min-w-40")}
+      </div>
+    </FormProvider>
+  );
+}
+
+/** Tách riêng để ô này đăng ký sau các ô phía trên: bấm Đặt hàng khi còn thiếu thì con trỏ nhảy về ô thiếu đầu tiên. */
+function Consent() {
+  const { register, formState } = useFormContext<CheckoutValues>();
+  return <ConsentField error={formState.errors.accepted?.message} {...register("accepted")} />;
+}

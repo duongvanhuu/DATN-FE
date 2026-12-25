@@ -7,7 +7,7 @@ import { useCart } from "../hooks";
 
 /** @param hasCart server thấy cookie giỏ hàng hoặc cookie đăng nhập. Không có thì khỏi gọi API, giỏ chắc chắn trống. */
 export function CartLink({ hasCart = false }: { hasCart?: boolean }) {
-  const { data: cart } = useCart(hasCart);
+  const { data: cart } = useCart({ enabled: hasCart });
   const count = cart?.items.length ?? 0;
   return (
     <Link

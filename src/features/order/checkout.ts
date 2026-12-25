@@ -1,0 +1,147 @@
+import { z } from "zod";
+
+import { email, fullName, phone } from "@/features/account/schemas";
+import { ApiError } from "@/lib/api-client";
+import type { CartItemInput, CreateOrderRequest, PaymentOption, Quote, QuoteRequest, StoreInfo } from "@/lib/api-types";
+
+/** Tên các ô trùng với `CreateOrderRequest`, nên lỗi backend trả về tự rơi vào đúng ô. */
+export type CheckoutValues = {
+  fulfillmentType: "DELIVERY" | "PICKUP";
+  customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  shippingAddress: { provinceId: number; wardId: number; street: string };
+  warehouseId: number;
+  customerNote: string;
+  accepted: boolean;
+};
+
+export type PaymentMethod = PaymentOption["method"];
+
+const common = {
+  customerName: fullName,
+  customerPhone: phone,
+  customerEmail: email,
+  customerNote: z.string().trim().max(500, "Lời nhắn dài quá 500 ký tự"),
+  accepted: z.literal(true, "Cần đồng ý để đặt hàng"),
+};
+
+const delivery = z.object({
+  ...common,
+  fulfillmentType: z.literal("DELIVERY"),
+  shippingAddress: z.object({
+    provinceId: z.number().min(1, "Chọn tỉnh, thành phố"),
+    wardId: z.number().min(1, "Chọn phường, xã"),
+    street: z.string().trim().min(1, "Nhập số nhà, tên đường").max(255, "Địa chỉ dài quá 255 ký tự"),
+  }),
+});
+
+const pickup = z.object({ ...common, fulfillmentType: z.literal("PICKUP"), warehouseId: z.number().min(1, "Chọn cửa hàng tới lấy") });
+
+/**
+ * Tới lấy thì không bắt điền địa chỉ, và ngược lại.
+ * `preprocess` không đổi gì, chỉ để khai kiểu đầu vào là cả form: form luôn giữ đủ hai phần cho khách đổi qua đổi lại.
+ */
+export const checkoutSchema = z.preprocess((values: CheckoutValues) => values, z.discriminatedUnion("fulfillmentType", [delivery, pickup]));
+
+export type Checkout = z.infer<typeof checkoutSchema>;
+
+type Place = Pick<CheckoutValues, "fulfillmentType" | "warehouseId"> & { shippingAddress: { provinceId: number; wardId: number } };
+
+/** Chưa chọn xong nơi nhận thì backend chưa tính được phí ship, trả về null để khỏi hỏi. */
+export function toQuoteRequest(items: CartItemInput[], place: Place, couponCode: string): QuoteRequest | null {
+  if (items.length === 0) return null;
+  const { provinceId, wardId } = place.shippingAddress;
+  const coupon = couponCode ? { couponCode } : {};
+  if (place.fulfillmentType === "PICKUP") return place.warehouseId ? { items, fulfillmentType: "PICKUP", warehouseId: place.warehouseId, ...coupon } : null;
+  return provinceId && wardId ? { items, fulfillmentType: "DELIVERY", provinceId, wardId, ...coupon } : null;
+}
+
+export function toOrderRequest(checkout: Checkout, items: CartItemInput[], quote: Quote, paymentMethod: PaymentMethod): CreateOrderRequest {
+  const { customerName, customerPhone, customerEmail, customerNote } = checkout;
+  return {
+    items,
+    customerName,
+    customerPhone,
+    customerEmail,
+    paymentMethod,
+    // Số tiền khách đang nhìn thấy. Backend tính lại, khác thì từ chối chứ không tự thu số khác
+    expectedGrandTotal: quote.totals.grandTotal,
+    acceptedPolicyIds: quote.requiredPolicyIds,
+    ...(quote.coupon?.applied && { couponCode: quote.coupon.code }),
+    ...(customerNote && { customerNote }),
+    ...(checkout.fulfillmentType === "DELIVERY"
+      ? { fulfillmentType: "DELIVERY", shippingAddress: { recipientName: customerName, phone: customerPhone, ...checkout.shippingAddress } }
+      : { fulfillmentType: "PICKUP", warehouseId: checkout.warehouseId }),
+  };
+}
+
+const ORDER: PaymentMethod[] = ["COD", "CASH", "BANK_TRANSFER", "VNPAY", "MOMO"];
+
+/**
+ * Các cách trả tiền để hiện ra. Đã tính tiền thì theo backend, kể cả cách không dùng được kèm lý do.
+ * Chưa tính thì theo cấu hình cửa hàng. Giao tận nơi thì không có "tiền mặt tại cửa hàng", và ngược lại.
+ */
+export function paymentOptions(quote: Quote | undefined, store: Pick<StoreInfo, "paymentMethods">, fulfillmentType: CheckoutValues["fulfillmentType"]): PaymentOption[] {
+  const options = quote?.paymentOptions ?? store.paymentMethods.map((method) => ({ method, available: true, reason: null }));
+  const hidden = fulfillmentType === "DELIVERY" ? "CASH" : "COD";
+  return options.filter((option) => option.method !== hidden).sort((a, b) => ORDER.indexOf(a.method) - ORDER.indexOf(b.method));
+}
+
+/**
+ * Mã chống đặt trùng. Mạng đứt rồi khách bấm lại với đúng nội dung cũ thì gửi lại mã cũ, backend trả lại đơn đã tạo.
+ * Đổi bất cứ thứ gì trong đơn thì phải là mã mới, không thì backend trả IDEMPOTENCY_MISMATCH.
+ */
+export function createOrderKeys(newKey: () => string = () => crypto.randomUUID()) {
+  let last: { content: string; key: string } | null = null;
+  return {
+    keyFor(body: CreateOrderRequest) {
+      const content = JSON.stringify(body);
+      if (last?.content !== content) last = { content, key: newKey() };
+      return last.key;
+    },
+    /** Đặt xong rồi. Lần sau mua đúng những món này là một đơn khác. */
+    reset() {
+      last = null;
+    },
+  };
+}
+
+export const isNetworkError = (error: unknown) => error instanceof ApiError && error.code === "NETWORK_ERROR";
+
+/**
+ * Mạng đứt giữa chừng thì không biết backend đã tạo đơn hay chưa. Gửi lại với đúng Idempotency-Key cũ là an toàn:
+ * đơn đã tạo rồi thì nhận lại chính đơn đó.
+ */
+export async function sendOrder<T>(send: () => Promise<T>, waitMs = 1000): Promise<T> {
+  for (let resends = 2; ; resends--) {
+    try {
+      return await send();
+    } catch (error) {
+      if (!(error instanceof ApiError) || !isNetworkError(error)) throw error;
+      if (resends === 0) throw new ApiError(error.status, error.code, "Mạng đang chập chờn nên chưa biết đơn đã vào chưa. Bấm Đặt hàng lần nữa, đơn không bị tạo hai lần");
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
+  }
+}
+
+const FORM_FIELDS: Record<string, string> = {
+  customerName: "customerName",
+  customerPhone: "customerPhone",
+  customerEmail: "customerEmail",
+  customerNote: "customerNote",
+  warehouseId: "warehouseId",
+  "shippingAddress.recipientName": "customerName",
+  "shippingAddress.phone": "customerPhone",
+  "shippingAddress.provinceId": "shippingAddress.provinceId",
+  "shippingAddress.wardId": "shippingAddress.wardId",
+  "shippingAddress.street": "shippingAddress.street",
+};
+
+/** Form chỉ có một ô tên, một ô điện thoại dùng cho cả người đặt lẫn người nhận. Lỗi không thuộc ô nào thì thành câu báo chung. */
+export function withFormFields(error: unknown): unknown {
+  if (!(error instanceof ApiError) || error.fields.length === 0) return error;
+  const fields = error.fields.flatMap(({ field, message }) => (FORM_FIELDS[field] ? [{ field: FORM_FIELDS[field], message }] : []));
+  const message = fields.length > 0 ? error.message : error.fields.map((f) => f.message).join(". ");
+  return new ApiError(error.status, error.code, message, fields, error.details, error.traceId);
+}
