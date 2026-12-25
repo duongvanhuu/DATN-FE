@@ -16953,7 +16953,7 @@ export interface StockDocLine {
     systemQty: number | null;
     /**
      * Format: int64
-     * @description Giá nhập một cái, `null` với phiếu chuyển, kiểm và huỷ. Đồng, số nguyên
+     * @description Giá nhập một cái, `null` với phiếu chuyển, kiểm và huỷ. Phiếu nhập thì cần quyền `inventory.write` hoặc `report.profit` mới thấy, phiếu tồn đầu kỳ thì cần `report.profit`, không có là `null`. Đồng, số nguyên
      * @example 800
      */
     unitCost: number | null;
@@ -17022,10 +17022,10 @@ export interface StockDoc {
     supplierInvoice: string | null;
     /**
      * Format: int64
-     * @description Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0. Đồng, số nguyên
+     * @description Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0, `null` nếu người xem không được thấy giá. Đồng, số nguyên
      * @example 400000
      */
-    totalAmount: number;
+    totalAmount: number | null;
     /**
      * Format: date
      * @description Dự kiến hàng về
@@ -17098,10 +17098,10 @@ export interface StockDocRow {
     supplierName: string | null;
     /**
      * Format: int64
-     * @description Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0. Đồng, số nguyên
+     * @description Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0, `null` nếu người xem không được thấy giá. Đồng, số nguyên
      * @example 400000
      */
-    totalAmount: number;
+    totalAmount: number | null;
     /**
      * Format: date-time
      * @description Thời điểm tạo

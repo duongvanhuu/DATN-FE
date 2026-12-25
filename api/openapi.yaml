@@ -17370,7 +17370,8 @@ components:
           - 'null'
           format: int64
           minimum: 0
-          description: Giá nhập một cái, `null` với phiếu chuyển, kiểm và huỷ. Đồng, số nguyên
+          description: Giá nhập một cái, `null` với phiếu chuyển, kiểm và huỷ. Phiếu nhập thì cần quyền `inventory.write` hoặc `report.profit` mới
+            thấy, phiếu tồn đầu kỳ thì cần `report.profit`, không có là `null`. Đồng, số nguyên
           example: 800
     StockDoc:
       type: object
@@ -17464,10 +17465,12 @@ components:
           description: Số hoá đơn của nhà cung cấp
           example: HD-0098
         totalAmount:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
           minimum: 0
-          description: Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0. Đồng, số nguyên
+          description: Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0, `null` nếu người xem không được thấy giá. Đồng, số nguyên
           example: 400000
         expectedAt:
           type:
@@ -17559,10 +17562,12 @@ components:
           description: Tên nhà cung cấp
           example: Nhà cung cấp A
         totalAmount:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
           minimum: 0
-          description: Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0. Đồng, số nguyên
+          description: Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0, `null` nếu người xem không được thấy giá. Đồng, số nguyên
           example: 400000
         createdAt:
           type: string
