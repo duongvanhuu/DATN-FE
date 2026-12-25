@@ -84,6 +84,14 @@ export function SelectField({ label, error, hint, className, ...select }: Compon
   );
 }
 
+export function TextAreaField({ label, error, hint, className, ...textarea }: ComponentProps<"textarea"> & FieldProps) {
+  return (
+    <Field label={label} error={error} hint={hint} required={textarea.required} className={className}>
+      {(control) => <textarea rows={3} {...textarea} {...control} className={cn(control.className, "py-2")} />}
+    </Field>
+  );
+}
+
 /** Lỗi chung của cả form, khi không thuộc về ô nào. */
 export function FormError({ children, className }: { children: string | null | undefined; className?: string }) {
   return (
