@@ -9064,7 +9064,7 @@ export interface components {
             contentHtml: string;
             /**
              * Format: date-time
-             * @description Bắt đầu có hiệu lực. Bỏ trống là có hiệu lực ngay, không nhận thời điểm đã qua
+             * @description Bắt đầu có hiệu lực. Bỏ trống là có hiệu lực ngay. Không nhận thời điểm đã qua, chỉ hẹn trước được tối đa 1 năm
              * @example 2027-01-01T00:00:00Z
              */
             effectiveFrom?: string;
