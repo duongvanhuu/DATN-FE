@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { AdminOrder } from "@/lib/api-types";
 
-import { amountToCollect, amountToRefund, handOverQuestion, mainStep, slipMoney } from "./order-flow";
+import { amountToCollect, amountToRefund } from "../money";
+import { handOverQuestion, mainStep, slipMoney } from "./order-flow";
 
 const totals = { subtotal: 137000, couponDiscount: 0, pointsDiscount: 0, shippingFee: 20000, shippingDiscount: 0, grandTotal: 157000, taxIncluded: 0 };
 const shipment = { carrier: "Shop tự giao", trackingCode: null, status: "CREATED", expectedDeliveryAt: null, events: [] } satisfies AdminOrder["shipment"];

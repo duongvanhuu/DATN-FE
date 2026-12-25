@@ -11,8 +11,8 @@ import type { AdminOrder } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
+import { amountToCollect } from "../../money";
 import { createShipment, useRefreshAdmin } from "../hooks";
-import { amountToCollect } from "../order-flow";
 
 const schema = z.object({
   weightGram: z.coerce.number("Nhập số gam").int("Nhập số nguyên").min(1, "Cân gói hàng rồi ghi số gam"),

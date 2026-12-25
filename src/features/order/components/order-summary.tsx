@@ -6,9 +6,9 @@ import type { Order, Totals } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 /** Tóm tắt đơn đã đặt: món gì, giao tới đâu, bao nhiêu tiền. Giá là giá lúc đặt, không đổi theo sản phẩm. */
-export function OrderSummary({ order }: { order: Order }) {
+export function OrderSummary({ order, title = `Đơn ${order.code}` }: { order: Order; title?: string }) {
   return (
-    <Section title={`Đơn ${order.code}`}>
+    <Section title={title}>
       <ul className="divide-y">
         {order.items.map((item) => (
           <li key={item.id} className="flex gap-3 py-2.5 first:pt-0">

@@ -1,0 +1,55 @@
+import { describe, expect, it } from "vitest";
+
+import type { Order } from "@/lib/api-types";
+
+import { isCancelRequested, orderMessage } from "./order-message";
+
+const order = (patch: Partial<Order>): Order => ({
+  code: "DH261225000001",
+  status: "PENDING",
+  paymentStatus: "UNPAID",
+  paymentMethod: "COD",
+  placedAt: "2026-12-25T03:00:00Z",
+  paymentDueAt: null,
+  fulfillmentType: "DELIVERY",
+  pickupLocation: null,
+  customerName: "Trần Thị B",
+  customerPhone: "0912345678",
+  customerEmail: null,
+  shipAddressText: "1 Lê Lợi",
+  items: [],
+  totals: { subtotal: 137000, couponDiscount: 0, pointsDiscount: 0, shippingFee: 20000, shippingDiscount: 0, grandTotal: 157000, taxIncluded: 0 },
+  paidAmount: 0,
+  refundedAmount: 0,
+  payments: [],
+  shipment: null,
+  timeline: [],
+  estimatedDeliveryFrom: "2026-12-26",
+  estimatedDeliveryTo: "2026-12-28",
+  customerNote: null,
+  allowedActions: [],
+  ...patch,
+});
+
+describe("orderMessage", () => {
+  it.each<[string, Partial<Order>, string]>([
+    ["on the way, pay on delivery", { status: "SHIPPING" }, "Hàng đang trên đường tới bạn. Dự kiến giao trước hết ngày 28/12/2026. Bạn trả 157.000đ khi nhận hàng."],
+    ["prepaid", { status: "CONFIRMED", paymentMethod: "BANK_TRANSFER", paidAmount: 157000, estimatedDeliveryTo: null }, "Cửa hàng đang chuẩn bị hàng."],
+    ["ready for pickup", { status: "PACKED", fulfillmentType: "PICKUP", paymentMethod: "CASH" }, "Hàng đã sẵn sàng, bạn tới cửa hàng và đọc mã đơn để nhận. Bạn trả 157.000đ khi nhận hàng."],
+    ["delivered", { status: "DELIVERED", paidAmount: 157000 }, "Bạn đã nhận hàng."],
+    ["cancelled after paying", { status: "CANCELLED", paymentMethod: "VNPAY", paidAmount: 157000 }, "Đơn đã huỷ, cửa hàng không giữ hàng nữa. Cửa hàng sẽ hoàn lại 157.000đ cho bạn."],
+    ["cancelled, nothing was paid", { status: "CANCELLED" }, "Đơn đã huỷ, cửa hàng không giữ hàng nữa."],
+  ])("%s", (_why, patch, expected) => {
+    expect(orderMessage(order(patch))).toBe(expected);
+  });
+
+  it("says how much and until when for an unpaid order", () => {
+    expect(orderMessage(order({ status: "PENDING_PAYMENT", paymentMethod: "BANK_TRANSFER", paymentDueAt: "2026-12-26T03:00:00Z" }))).toMatch(/^Đơn chờ bạn trả 157\.000đ trước .*26\/12\/26, quá hạn thì đơn tự huỷ\.$/);
+  });
+});
+
+it("knows the shop has not answered the cancel request yet", () => {
+  expect(isCancelRequested(order({ status: "CONFIRMED" }))).toBe(true);
+  expect(isCancelRequested(order({ status: "CONFIRMED", allowedActions: ["REQUEST_CANCEL"] }))).toBe(false);
+  expect(isCancelRequested(order({ status: "PACKED" }))).toBe(false);
+});

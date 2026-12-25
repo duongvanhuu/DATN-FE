@@ -1,6 +1,8 @@
 import type { AdminOrder, AdminOrderRow, BulkTransitionRequest } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 
+import { amountToCollect } from "../money";
+
 export type Transition = AdminOrder["allowedTransitions"][number];
 
 type OrderInHand = Pick<AdminOrder, "status" | "allowedTransitions" | "fulfillmentType" | "shipment" | "paymentMethod" | "paymentStatus" | "totals" | "paidAmount">;
@@ -22,10 +24,6 @@ export function mainStep(order: OrderInHand): MainStep | null {
   return null;
 }
 
-/** Tiền còn phải thu lúc trao hàng. Đơn đã trả trước thì bằng 0. */
-export const amountToCollect = ({ paymentMethod, totals, paidAmount }: Pick<OrderInHand, "paymentMethod" | "totals" | "paidAmount">) =>
-  paymentMethod === "COD" || paymentMethod === "CASH" ? Math.max(totals.grandTotal - paidAmount, 0) : 0;
-
 /** Dòng tiền in trên phiếu đóng gói. Người gói hàng chỉ có tờ giấy này, nên đơn chưa trả hoặc đã huỷ phải nói rõ. */
 export function slipMoney(order: OrderInHand) {
   if (order.status === "CANCELLED") return "Đơn đã huỷ, không gói";
@@ -40,12 +38,6 @@ export function handOverQuestion(order: OrderInHand) {
   return amount > 0
     ? { title: `Đã thu đủ ${formatMoney(amount)}?`, description: "Bấm nút này là xác nhận khách đã nhận hàng và cửa hàng đã cầm tiền. Không quay lại bước trước được.", confirmLabel: "Đã giao và đã thu tiền" }
     : { title: "Khách đã nhận hàng?", description: "Không quay lại bước trước được.", confirmLabel: "Đã giao" };
-}
-
-/** Đang giữ của khách nhiều hơn số phải thu. Đơn huỷ, đơn trả về thì không phải thu đồng nào. */
-export function amountToRefund({ status, paidAmount, refundedAmount, totals }: Pick<AdminOrder, "status" | "paidAmount" | "refundedAmount" | "totals">) {
-  const due = status === "CANCELLED" || status === "RETURNED" ? 0 : totals.grandTotal;
-  return Math.max(paidAmount - refundedAmount - due, 0);
 }
 
 export const FLAGS: Record<AdminOrderRow["flags"][number], string> = {

@@ -4,7 +4,8 @@ import { keepPreviousData, queryOptions, useIsMutating, useMutation, useQuery, u
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { Cart, CartItemInput, CartItemPatch, CreatePaymentRequest, CreateOrderRequest, Order, OrderCreated, PaymentAction, PaymentStatusResult, PickupLocation, Quote, QuoteRequest } from "@/lib/api-types";
+import type { CancelResult, Cart, CartItemInput, CartItemPatch, CreateOrderRequest, CreatePaymentRequest, Order, OrderCreated, OrderLookupRequest, OrderLookupResult, OrderSummary, PageMeta, paths, PaymentAction, PaymentStatusResult, PickupLocation, Quote, QuoteRequest } from "@/lib/api-types";
+import { formatMoney } from "@/lib/format";
 
 /* Giỏ hàng */
 
@@ -117,15 +118,39 @@ export const placeOrder = async (body: CreateOrderRequest, idempotencyKey: strin
 
 /* Đơn đã đặt. `token` là mã xem đơn của khách vãng lai, đã đăng nhập thì không cần. */
 
-type OrderKey = { code: string; token: string | null };
+export type OrderKey = { code: string; token: string | null };
 
 const tokenHeader = (token: string | null) => (token ? { "X-Order-Token": token } : undefined);
 
 export const useOrder = ({ code, token }: OrderKey) =>
   useQuery<Order, ApiError>({
-    queryKey: ["order", code],
+    // Kèm token: mở nhầm đường dẫn thiếu token rồi mở lại đúng thì phải hỏi lại, không dùng lỗi cũ
+    queryKey: ["order", code, token],
     queryFn: async () => (await unwrap(api.GET("/orders/{code}", { params: { path: { code } }, headers: tokenHeader(token) }))).data,
   });
+
+/** Đơn của tài khoản đang đăng nhập, mới nhất trước. */
+export const useMyOrders = (query: NonNullable<paths["/me/orders"]["get"]["parameters"]["query"]>) =>
+  useQuery<{ data: OrderSummary[]; meta: PageMeta }, ApiError>({
+    queryKey: ["my-orders", query],
+    queryFn: () => unwrap(api.GET("/me/orders", { params: { query } })),
+    placeholderData: keepPreviousData,
+  });
+
+/** Đơn mới đặt thì huỷ ngay, đang chuẩn bị hàng thì chỉ là lời xin huỷ, chờ cửa hàng đồng ý. */
+export function useCancelOrder({ code, token }: OrderKey) {
+  const queryClient = useQueryClient();
+  return useMutation<CancelResult, ApiError, string>({
+    mutationFn: async (reason) => (await unwrap(api.POST("/orders/{code}/cancellation", { params: { path: { code } }, body: { reason }, headers: tokenHeader(token) }))).data,
+    onSuccess: ({ pendingApproval, refundExpected }) =>
+      void toast.success(pendingApproval ? "Đã gửi yêu cầu huỷ, cửa hàng sẽ trả lời bạn" : refundExpected > 0 ? `Đã huỷ đơn. Cửa hàng sẽ hoàn lại ${formatMoney(refundExpected)}` : "Đã huỷ đơn"),
+    onError: (error) => void toast.error(error.message),
+    // Lỗi cũng tải lại: thường là cửa hàng vừa gói xong nên không huỷ được nữa
+    onSettled: () => Promise.all([["order", code], ["payment-status", code], ["my-orders"]].map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
+  });
+}
+
+export const lookupOrder = async (body: OrderLookupRequest): Promise<OrderLookupResult> => (await unwrap(api.POST("/orders/lookups", { body }))).data;
 
 /** @param pollMs bao lâu hỏi lại một lần, `false` là thôi hỏi */
 export const usePaymentStatus = ({ code, token }: OrderKey, pollMs: (status: PaymentStatusResult | undefined) => number | false) =>

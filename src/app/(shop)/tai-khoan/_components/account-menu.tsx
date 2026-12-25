@@ -8,6 +8,7 @@ import { useLogout } from "@/features/account/hooks";
 
 const LINKS = [
   { href: "/tai-khoan", label: "Hồ sơ" },
+  { href: "/tai-khoan/don-hang", label: "Đơn hàng" },
   { href: "/tai-khoan/dia-chi", label: "Sổ địa chỉ" },
   { href: "/tai-khoan/bao-mat", label: "Bảo mật" },
 ];
@@ -20,7 +21,7 @@ export function AccountMenu() {
   return (
     <nav aria-label="Tài khoản" className="no-scrollbar flex overflow-x-auto rounded-lg bg-card md:flex-col md:py-2">
       {LINKS.map(({ href, label }) => {
-        const isCurrent = pathname === href;
+        const isCurrent = href === "/tai-khoan" ? pathname === href : pathname.startsWith(href);
         return (
           <Link
             key={href}

@@ -48,7 +48,8 @@ export function PaymentResult() {
 
 function Result({ code, placed }: { code: string; placed: PlacedOrder | null }) {
   const orderKey = { code, token: placed?.accessToken ?? null };
-  const hasWaitedLong = useElapsed(PATIENCE);
+  // Vào từ nút Thanh toán ở trang đơn thì khách chưa ở cổng nào về, không phải ngồi đợi
+  const hasWaitedLong = useElapsed(PATIENCE) || placed?.payment.type === "NONE";
   const order = useOrder(orderKey);
   const status = usePaymentStatus(orderKey, (current) => {
     const view = current && paymentView(current, hasWaitedLong);
@@ -155,8 +156,11 @@ function PaymentPanel({ view, order, status, placed, orderKey }: PanelProps) {
         </div>
       </div>
       {view === "BANK_TRANSFER" && <TransferDetails placed={placed} orderKey={orderKey} />}
-      {status.canRetry && (view === "FAILED" || view === "UNKNOWN") && <RetryPayment orderKey={orderKey} dueAt={order.paymentDueAt} />}
+      {status.canRetry && (view === "FAILED" || view === "UNKNOWN" || view === "BANK_TRANSFER") && <RetryPayment orderKey={orderKey} dueAt={order.paymentDueAt} current={view === "BANK_TRANSFER" ? "BANK_TRANSFER" : null} />}
       {view !== "CANCELLED" && <OrderSteps status={status.orderStatus} isPickup={order.fulfillmentType === "PICKUP"} />}
+      <Link href={orderKey.token ? `/don-hang/${order.code}#${orderKey.token}` : `/tai-khoan/don-hang/${order.code}`} className={buttonVariants({ variant: "link", size: "inline", className: "mt-4" })}>
+        Xem chi tiết đơn
+      </Link>
     </section>
   );
 }
@@ -186,13 +190,16 @@ function TransferDetails({ placed, orderKey }: Pick<PanelProps, "placed" | "orde
 
 const RETRY_WITH: Provider[] = ["VNPAY", "MOMO", "BANK_TRANSFER"];
 
-function RetryPayment({ orderKey, dueAt }: Pick<PanelProps, "orderKey"> & { dueAt: string | null }) {
+function RetryPayment({ orderKey, dueAt, current }: Pick<PanelProps, "orderKey"> & { dueAt: string | null; current: Provider | null }) {
   const { start, isPending } = useStartPayment(orderKey);
   return (
     <div className="mt-4">
-      <p className="mb-2 text-[13px] text-muted-foreground">Trả lại bằng{dueAt && `, trước ${formatDateTime(dueAt)}`}:</p>
+      <p className="mb-2 text-[13px] text-muted-foreground">
+        {current ? "Hoặc đổi sang" : "Trả lại bằng"}
+        {dueAt && `, trước ${formatDateTime(dueAt)}`}:
+      </p>
       <div className="flex flex-wrap gap-2">
-        {RETRY_WITH.map((provider) => (
+        {RETRY_WITH.filter((provider) => provider !== current).map((provider) => (
           <Button key={provider} variant="outline" disabled={isPending} onClick={() => start(provider)}>
             {METHODS[provider].title}
           </Button>
