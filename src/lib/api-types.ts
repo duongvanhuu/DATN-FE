@@ -15597,7 +15597,7 @@ export interface SpecInput {
 export interface ImageInput {
     /**
      * Format: uri
-     * @description Đường dẫn
+     * @description Địa chỉ https, hoặc đường dẫn trong web bắt đầu bằng `/`
      * @example https://res.cloudinary.com/demo/image/upload/products/2n2222.jpg
      */
     url: string;
