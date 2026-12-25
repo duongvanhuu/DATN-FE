@@ -4,7 +4,7 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { AdminOrder, AdminOrderPatch, AdminOrderRow, BulkResult, BulkTransitionRequest, CreateShipmentRequest, PageMeta, paths, Shipment, ShippingRate, TransitionRequest } from "@/lib/api-types";
+import type { AdminCreateOrder, AdminOrder, AdminOrderPatch, AdminOrderRow, BulkResult, BulkTransitionRequest, CreateShipmentRequest, PageMeta, paths, Shipment, ShippingRate, TransitionRequest } from "@/lib/api-types";
 
 /* Đơn hàng */
 
@@ -27,6 +27,9 @@ export const adminOrderQuery = (code: string) =>
     queryKey: ["admin", "order", code],
     queryFn: async () => (await unwrap(api.GET("/admin/orders/{code}", { params: { path: { code } } }))).data,
   });
+
+export const createOrder = async (body: AdminCreateOrder, idempotencyKey: string): Promise<AdminOrder> =>
+  (await unwrap(api.POST("/admin/orders", { params: { header: { "Idempotency-Key": idempotencyKey } }, body }))).data;
 
 export const moveOrder = (code: string, body: TransitionRequest) => unwrap(api.POST("/admin/orders/{code}/transitions", { params: { path: { code } }, body }));
 

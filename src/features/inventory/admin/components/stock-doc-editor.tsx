@@ -216,7 +216,7 @@ export function StockDocEditor({ doc, initial, onCreated }: Props) {
         <div className="rounded-lg bg-card p-3">
           <div className="flex flex-wrap gap-2">
             <div className="min-w-0 flex-[1_1_260px]">
-              <ItemSearch inputRef={searchRef} warehouseId={draft.warehouseId} showStock={!isStocktake} onPick={pick} onScan={scan} />
+              <ItemSearch inputRef={searchRef} label="Thêm món vào phiếu" warehouseId={draft.warehouseId} showStock={!isStocktake} onPick={pick} onScan={scan} />
             </div>
             <Button variant="plain" className="h-11" aria-expanded={isPasting} onClick={() => setPasting(!isPasting)}>
               Dán từ Excel

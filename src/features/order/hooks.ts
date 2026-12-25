@@ -90,10 +90,15 @@ export function useRemoveCartItem() {
 /* Đặt hàng */
 
 /** Tính thử tiền. Không giữ hàng, nên gọi lại mỗi khi giỏ, nơi nhận hoặc mã giảm giá đổi. */
-export const useQuote = (request: QuoteRequest | null, enabled: boolean) =>
+/** @param waitMs chờ người ta gõ xong số lượng, mã giảm giá rồi mới hỏi, khỏi gửi một lần cho mỗi phím */
+export const useQuote = (request: QuoteRequest | null, enabled: boolean, waitMs = 0) =>
   useQuery<Quote | null, ApiError>({
     queryKey: ["quote", request],
-    queryFn: async () => (request ? (await unwrap(api.POST("/checkout/quotes", { body: request }))).data : null),
+    queryFn: async ({ signal }) => {
+      if (waitMs > 0) await new Promise((resolve) => setTimeout(resolve, waitMs));
+      signal.throwIfAborted();
+      return request ? (await unwrap(api.POST("/checkout/quotes", { body: request, signal }))).data : null;
+    },
     enabled: enabled && request !== null,
     // Đang tính lại thì vẫn hiện số cũ (làm mờ), đỡ nhảy giao diện
     placeholderData: keepPreviousData,

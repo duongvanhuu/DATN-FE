@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { email, fullName, phone } from "@/features/account/schemas";
 import { ApiError } from "@/lib/api-client";
-import type { CartItemInput, CreateOrderRequest, PaymentOption, Quote, QuoteRequest, StoreInfo } from "@/lib/api-types";
+import type { AdminCreateOrder, CartItemInput, CreateOrderRequest, PaymentOption, Quote, QuoteRequest, StoreInfo } from "@/lib/api-types";
 
 /** Tên các ô trùng với `CreateOrderRequest`, nên lỗi backend trả về tự rơi vào đúng ô. */
 export type CheckoutValues = {
@@ -95,7 +95,7 @@ export function paymentOptions(quote: Quote | undefined, store: Pick<StoreInfo, 
 export function createOrderKeys(newKey: () => string = () => crypto.randomUUID()) {
   let last: { content: string; key: string } | null = null;
   return {
-    keyFor(body: CreateOrderRequest) {
+    keyFor(body: CreateOrderRequest | AdminCreateOrder) {
       const content = JSON.stringify(body);
       if (last?.content !== content) last = { content, key: newKey() };
       return last.key;
@@ -119,7 +119,7 @@ export async function sendOrder<T>(send: () => Promise<T>, waitMs = 1000): Promi
       return await send();
     } catch (error) {
       if (!(error instanceof ApiError) || !isNetworkError(error)) throw error;
-      if (resends === 0) throw new ApiError(error.status, error.code, "Mạng đang chập chờn nên chưa biết đơn đã vào chưa. Bấm Đặt hàng lần nữa, đơn không bị tạo hai lần");
+      if (resends === 0) throw new ApiError(error.status, error.code, "Mạng đang chập chờn nên chưa biết đơn đã vào chưa. Bấm lại lần nữa, đơn không bị tạo hai lần");
       await new Promise((resolve) => setTimeout(resolve, waitMs));
     }
   }

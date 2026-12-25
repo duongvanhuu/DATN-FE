@@ -13,6 +13,8 @@ import { lookupItems, useStockItems } from "../hooks";
 
 type Props = {
   inputRef: RefObject<HTMLInputElement | null>;
+  /** Tên ô cho trình đọc màn hình, ví dụ "Thêm món vào phiếu" */
+  label: string;
   warehouseId: number;
   /** Kiểm kho thì giấu số tồn, để người đếm không chép lại số có sẵn */
   showStock: boolean;
@@ -22,7 +24,7 @@ type Props = {
   onScan: (item: StockItem) => void;
 };
 
-export function ItemSearch({ inputRef, warehouseId, showStock, onPick, onScan }: Props) {
+export function ItemSearch({ inputRef, label, warehouseId, showStock, onPick, onScan }: Props) {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const highlighted = useRef(false);
@@ -71,7 +73,7 @@ export function ItemSearch({ inputRef, warehouseId, showStock, onPick, onScan }:
         <ScanBarcode size={18} aria-hidden="true" className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground" />
         <Autocomplete.Input
           ref={inputRef}
-          aria-label="Thêm món vào phiếu"
+          aria-label={label}
           placeholder="Quét mã vạch, hoặc gõ SKU, tên hàng"
           enterKeyHint="done"
           onKeyDown={(event) => {
