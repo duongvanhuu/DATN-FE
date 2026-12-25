@@ -127,6 +127,8 @@ export const useOrder = ({ code, token }: OrderKey) =>
     // Kèm token: mở nhầm đường dẫn thiếu token rồi mở lại đúng thì phải hỏi lại, không dùng lỗi cũ
     queryKey: ["order", code, token],
     queryFn: async () => (await unwrap(api.GET("/orders/{code}", { params: { path: { code } }, headers: tokenHeader(token) }))).data,
+    // Khách vừa trả tiền xong rồi mở đơn: dùng bản cũ 30 giây như mặc định thì vẫn thấy mời trả tiền
+    staleTime: 0,
   });
 
 /** Đơn của tài khoản đang đăng nhập, mới nhất trước. */
