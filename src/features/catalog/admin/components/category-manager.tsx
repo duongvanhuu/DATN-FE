@@ -12,10 +12,11 @@ import { Section } from "@/features/account/components/section";
 import { useCan } from "@/features/account/hooks";
 import type { AdminCategory, CategoryInput } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
+import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { categoryOptions } from "../category-options";
-import { saveCategory, useAdminCategories, useDeleteCategory, useRefresh } from "../hooks";
+import { saveCategory, useAdminCategories, useDeleteCategory } from "../hooks";
 import { CategorySpecsForm } from "./category-specs-form";
 
 /** Cây bên trái, bấm vào một danh mục thì sửa ở bên phải. */
@@ -77,7 +78,7 @@ function CategoryBranch({ categories, selectedId, onSelect }: { categories: Admi
 }
 
 function CategoryForm({ category, tree, canWrite, onDeleted }: { category?: AdminCategory; tree: AdminCategory[]; canWrite: boolean; onDeleted: () => void }) {
-  const refresh = useRefresh(["admin", "categories"]);
+  const refresh = useAfterSave(["admin", "categories"]);
   const remove = useDeleteCategory();
   const { register, handleSubmit, setError, control, reset, formState } = useForm<CategoryInput>({
     defaultValues: category

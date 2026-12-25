@@ -14,6 +14,7 @@ import { useCan } from "@/features/account/hooks";
 import { Section } from "@/features/account/components/section";
 import { ApiError } from "@/lib/api-client";
 import type { AdminProduct, SpecDef } from "@/lib/api-types";
+import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { categorySpecsQuery, saveProduct } from "../hooks";
@@ -35,6 +36,7 @@ export function ProductForm({ product, initial, definitions, onCreated }: Props)
   const { register, handleSubmit, setError, clearErrors, setValue, getValues, reset, control, formState } = form;
   const { errors, isSubmitting, isDirty } = formState;
   const { formError, submit } = useApiSubmit(setError);
+  const afterSave = useAfterSave(["admin", "products"]);
   useLeaveWarning(isDirty && !isSubmitting);
 
   const save = (status: ProductFormValues["status"]) => {
@@ -47,8 +49,8 @@ export function ProductForm({ product, initial, definitions, onCreated }: Props)
         const saved = await saveProduct({ ...values, status, specs, images, variants: withSkus(values.code, values.variants) }, product?.id).catch((error: unknown) => {
           throw error instanceof ApiError ? withFormPositions(error, positions) : error;
         });
-        toast.success(status === "ACTIVE" ? "Đã lưu, khách thấy trong khoảng một phút" : "Đã lưu");
-        void queryClient.invalidateQueries({ queryKey: ["admin", "products"] });
+        await afterSave();
+        toast.success(status === "ACTIVE" ? "Đã lưu, khách đã thấy bản mới" : "Đã lưu");
         if (!product) {
           router.replace(`/admin/san-pham/${saved.id}`);
           return onCreated();

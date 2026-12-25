@@ -20,7 +20,7 @@ export function CategorySpecsForm({ categoryId, canWrite }: { categoryId: number
   return (
     <Section title="Thông số của danh mục" description="Các ô này hiện sẵn khi thêm sản phẩm. Đánh dấu bắt buộc thì thiếu là không đăng bán được.">
       <FormError>{error?.message}</FormError>
-      {saved.data && definitions.data && <SpecPicker key={saved.dataUpdatedAt} categoryId={categoryId} initial={saved.data} definitions={definitions.data} canWrite={canWrite} />}
+      {saved.data && definitions.data && <SpecPicker key={JSON.stringify(saved.data)} categoryId={categoryId} initial={saved.data} definitions={definitions.data} canWrite={canWrite} />}
     </Section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, type QueryKey, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
@@ -22,6 +22,7 @@ import type {
   TaxClass,
   Warehouse,
 } from "@/lib/api-types";
+import { useAfterSave } from "@/lib/use-after-save";
 
 export type ProductQuery = NonNullable<paths["/admin/products"]["get"]["parameters"]["query"]>;
 
@@ -48,7 +49,7 @@ export const saveProduct = async (body: AdminProductInput, productId?: number): 
   (await unwrap(productId ? api.PUT("/admin/products/{productId}", { params: { path: { productId } }, body }) : api.POST("/admin/products", { body }))).data;
 
 export function useBulkPatchProducts() {
-  const refresh = useRefresh(["admin", "products"]);
+  const refresh = useAfterSave(["admin", "products"]);
   return useMutation<BulkResult, ApiError, BulkProductPatch>({
     mutationFn: async (body) => (await unwrap(api.PATCH("/admin/products", { body }))).data,
     onSuccess: refresh,
@@ -57,7 +58,7 @@ export function useBulkPatchProducts() {
 }
 
 export function useDeleteProduct() {
-  const refresh = useRefresh(["admin", "products"]);
+  const refresh = useAfterSave(["admin", "products"]);
   return useMutation<unknown, ApiError, number>({
     mutationFn: (productId) => unwrap(api.DELETE("/admin/products/{productId}", { params: { path: { productId } } })),
     onSuccess: refresh,
@@ -77,7 +78,7 @@ export const saveCategory = (body: CategoryInput, id?: number) =>
   unwrap(id ? api.PUT("/admin/categories/{id}", { params: { path: { id } }, body }) : api.POST("/admin/categories", { body }));
 
 export function useDeleteCategory() {
-  const refresh = useRefresh(["admin", "categories"]);
+  const refresh = useAfterSave(["admin", "categories"]);
   return useMutation<unknown, ApiError, number>({
     mutationFn: (id) => unwrap(api.DELETE("/admin/categories/{id}", { params: { path: { id } } })),
     onSuccess: refresh,
@@ -95,7 +96,7 @@ export const saveBrand = (body: BrandInput, id?: number) =>
   unwrap(id ? api.PUT("/admin/brands/{id}", { params: { path: { id } }, body }) : api.POST("/admin/brands", { body }));
 
 export function useDeleteBrand() {
-  const refresh = useRefresh(["admin", "brands"]);
+  const refresh = useAfterSave(["admin", "brands"]);
   return useMutation<unknown, ApiError, number>({
     mutationFn: (id) => unwrap(api.DELETE("/admin/brands/{id}", { params: { path: { id } } })),
     onSuccess: refresh,
@@ -141,10 +142,5 @@ export const useWarehouses = (enabled: boolean) =>
     queryFn: async () => (await unwrap(api.GET("/admin/warehouses"))).data,
     enabled,
   });
-
-export function useRefresh(queryKey: QueryKey) {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey });
-}
 
 const showError = (error: ApiError) => void toast.error(error.message);

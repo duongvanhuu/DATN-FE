@@ -12,9 +12,10 @@ import { Section } from "@/features/account/components/section";
 import { useCan } from "@/features/account/hooks";
 import type { AdminBrand, BrandInput } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
+import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
-import { saveBrand, useAdminBrands, useDeleteBrand, useRefresh } from "../hooks";
+import { saveBrand, useAdminBrands, useDeleteBrand } from "../hooks";
 
 export function BrandManager() {
   const { data: brands, error } = useAdminBrands();
@@ -71,7 +72,7 @@ export function BrandManager() {
 }
 
 function BrandForm({ brand, onDone }: { brand: AdminBrand | null; onDone: () => void }) {
-  const refresh = useRefresh(["admin", "brands"]);
+  const refresh = useAfterSave(["admin", "brands"]);
   const { register, handleSubmit, setError, reset, formState } = useForm<BrandInput>({
     defaultValues: brand ? { name: brand.name, slug: brand.slug, logoUrl: brand.logoUrl ?? undefined, isActive: brand.isActive } : { name: "", slug: "", isActive: true },
   });
