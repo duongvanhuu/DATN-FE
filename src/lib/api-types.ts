@@ -3170,6 +3170,9 @@ export interface paths {
          *     | `store.tax_code` | 10, 12 hoặc 13 số (`0100000000-001`), bỏ trống được |
          *     | `payment.methods` | Ít nhất một trong `COD,VNPAY,MOMO,BANK_TRANSFER,CASH`, cách nhau bằng dấu phẩy |
          *     | `payment.momo_max_amount` | 1.000 tới 50.000.000 |
+         *     | `payment.bank_name`, `payment.bank_account_name` | Tên ngân hàng, tên chủ tài khoản. Tối đa 100 và 120 ký tự, bỏ trống được |
+         *     | `payment.bank_bin` | 6 số, dùng để tạo mã QR. Vietcombank 970436, VietinBank 970415, BIDV 970418, Agribank 970405, Techcombank 970407, MB 970422, ACB 970416, VPBank 970432, TPBank 970423, Sacombank 970403 |
+         *     | `payment.bank_account_number` | 6 tới 19 chữ số. Đủ cả bốn ô ngân hàng thì khách mới chọn được chuyển khoản |
          *     | `order.payment_timeout_minutes` | 5 tới 1.440 |
          *     | `order.bank_transfer_timeout_hours` | 1 tới 168 |
          *     | `order.auto_complete_days` | 1 tới 60 |
@@ -6045,6 +6048,7 @@ export interface operations {
             401: components["responses"]["E401"];
             404: components["responses"]["E404"];
             409: components["responses"]["E409"];
+            429: components["responses"]["E429"];
             503: components["responses"]["E503"];
         };
     };
@@ -13903,7 +13907,7 @@ export interface CartLine {
     lineTotal: number;
     /**
      * Format: int32
-     * @description Số lượng bán được ngay
+     * @description Số lượng bán được ngay. Trong giỏ là cộng mọi kho, trong bảng tính tiền là ở kho sẽ xuất hàng
      * @example 860
      */
     available: number;
@@ -13985,7 +13989,7 @@ export interface ShippingAddress {
     street: string;
 }
 export interface QuoteRequest {
-    /** @description Các dòng hàng */
+    /** @description Các dòng hàng, mỗi biến thể một dòng */
     items: CartItemInput[];
     /**
      * @description `DELIVERY` giao tận nơi, `PICKUP` nhận tại cửa hàng
@@ -14185,7 +14189,7 @@ export interface InvoiceInput {
     email: string;
 }
 export interface CreateOrderRequest {
-    /** @description Các dòng hàng */
+    /** @description Các dòng hàng, mỗi biến thể một dòng */
     items: CartItemInput[];
     /**
      * @description `DELIVERY` giao tận nơi, `PICKUP` nhận tại cửa hàng
@@ -14258,7 +14262,7 @@ export interface CreateOrderRequest {
 }
 export interface PaymentAction {
     /**
-     * @description `REDIRECT` chuyển sang `url`, `BANK_TRANSFER` hiện mã QR và số tài khoản, `NONE` không cần làm gì
+     * @description `REDIRECT` chuyển sang `url`, `BANK_TRANSFER` hiện mã QR và số tài khoản, `NONE` không cần làm gì. Cổng thanh toán không trả lời lúc đặt hàng thì cũng là `NONE`: đơn đã có, khách trả lại ở trang kết quả
      * @example REDIRECT
      * @enum {string}
      */
@@ -16839,7 +16843,7 @@ export interface WarehouseInput {
      */
     isDefaultOnline?: boolean;
     /**
-     * @description Cho khách tới lấy. Mặc định là không
+     * @description Cho khách tới lấy, khi đó phải có địa chỉ. Mặc định là không
      * @example true
      */
     allowPickup?: boolean;
@@ -17717,13 +17721,13 @@ export type AdminOrder = Order & {
     version: number;
 };
 export interface AdminOrderPatch {
-    /** @description Địa chỉ giao mới, chỉ đổi được khi chưa giao */
+    /** @description Địa chỉ giao mới, chỉ đổi được khi chưa giao. Phí ship giữ nguyên */
     shippingAddress?: ShippingAddress;
     /**
-     * @description Ghi chú nội bộ, khách không thấy
+     * @description Ghi chú nội bộ, khách không thấy. Không gửi thì giữ nguyên, để trống thì xoá
      * @example Khách quen
      */
-    internalNote?: string;
+    internalNote?: string | null;
     /**
      * Format: int32
      * @description Số đã nhận lúc mở đơn
@@ -17733,11 +17737,11 @@ export interface AdminOrderPatch {
 }
 export interface AdminCreateOrder {
     /**
-     * @description Đơn tới từ đâu
+     * @description Đơn tới từ đâu, ghi vào đầu ghi chú nội bộ
      * @example Zalo
      */
     channelNote?: string;
-    /** @description Các dòng hàng */
+    /** @description Các dòng hàng, mỗi biến thể một dòng */
     items: CartItemInput[];
     /**
      * @description `DELIVERY` giao tận nơi, `PICKUP` nhận tại cửa hàng
@@ -17934,6 +17938,11 @@ export interface Shipment {
      */
     expectedDeliveryAt: string | null;
     /**
+     * @description Lời dặn người giao
+     * @example Gọi trước khi giao
+     */
+    note: string | null;
+    /**
      * Format: date-time
      * @description Thời điểm tạo
      * @example 2026-12-25T03:00:00Z
@@ -18060,7 +18069,7 @@ export interface ShippingRate {
     provinceId: number | null;
     /**
      * Format: int32
-     * @description Áp dụng cho đơn nặng tới, gram
+     * @description Áp dụng cho đơn nặng tới, gram. Đơn nặng hơn mức cao nhất của tỉnh thì không đặt được trên web
      * @example 2000
      */
     maxWeightGram: number;
@@ -18078,13 +18087,13 @@ export interface ShippingRate {
     minDays: number;
     /**
      * Format: int32
-     * @description Giao chậm nhất, ngày
+     * @description Giao chậm nhất, ngày, không nhỏ hơn `minDays`
      * @example 5
      */
     maxDays: number;
 }
 export interface ShippingRatesRequest {
-    /** @description Các mức theo thời gian */
+    /** @description Toàn bộ các mức theo tỉnh và cân nặng, phải có ít nhất một mức cho các tỉnh còn lại */
     rates: ShippingRate[];
 }
 export interface CreateRefundRequest {

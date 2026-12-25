@@ -24,6 +24,16 @@ export const SETTING_GROUPS: { title: string; description?: string; fields: Sett
     ],
   },
   {
+    title: "Tài khoản nhận chuyển khoản",
+    description: "Dùng để tạo mã QR cho khách. Để trống thì khách không chọn được chuyển khoản.",
+    fields: [
+      { key: "payment.bank_name", label: "Ngân hàng", isOptional: true },
+      { key: "payment.bank_bin", label: "Mã ngân hàng (BIN)", hint: "6 số, ví dụ Vietcombank là 970436", isNumber: true, isOptional: true },
+      { key: "payment.bank_account_number", label: "Số tài khoản", isOptional: true },
+      { key: "payment.bank_account_name", label: "Tên chủ tài khoản", isOptional: true },
+    ],
+  },
+  {
     title: "Nhập Excel",
     fields: [
       { key: "import.max_rows", label: "Số dòng tối đa mỗi tệp", hint: "1 tới 5.000", isNumber: true },

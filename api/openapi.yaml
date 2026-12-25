@@ -3184,6 +3184,8 @@ paths:
           $ref: '#/components/responses/E404'
         '409':
           $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
         '503':
           $ref: '#/components/responses/E503'
   /orders/{code}/cancellation:
@@ -10823,6 +10825,9 @@ paths:
         | `store.tax_code` | 10, 12 hoặc 13 số (`0100000000-001`), bỏ trống được |
         | `payment.methods` | Ít nhất một trong `COD,VNPAY,MOMO,BANK_TRANSFER,CASH`, cách nhau bằng dấu phẩy |
         | `payment.momo_max_amount` | 1.000 tới 50.000.000 |
+        | `payment.bank_name`, `payment.bank_account_name` | Tên ngân hàng, tên chủ tài khoản. Tối đa 100 và 120 ký tự, bỏ trống được |
+        | `payment.bank_bin` | 6 số, dùng để tạo mã QR. Vietcombank 970436, VietinBank 970415, BIDV 970418, Agribank 970405, Techcombank 970407, MB 970422, ACB 970416, VPBank 970432, TPBank 970423, Sacombank 970403 |
+        | `payment.bank_account_number` | 6 tới 19 chữ số. Đủ cả bốn ô ngân hàng thì khách mới chọn được chuyển khoản |
         | `order.payment_timeout_minutes` | 5 tới 1.440 |
         | `order.bank_transfer_timeout_hours` | 1 tới 168 |
         | `order.auto_complete_days` | 1 tới 60 |
@@ -13236,6 +13241,7 @@ components:
           type: integer
           format: int32
           minimum: 1
+          maximum: 100000
           description: Số lượng
           example: 100
     CartItemPatch:
@@ -13245,6 +13251,7 @@ components:
           type: integer
           format: int32
           minimum: 1
+          maximum: 100000
           description: Số lượng mới
           example: 100
         isSelected:
@@ -13366,7 +13373,7 @@ components:
         available:
           type: integer
           format: int32
-          description: Số lượng bán được ngay
+          description: Số lượng bán được ngay. Trong giỏ là cộng mọi kho, trong bảng tính tiền là ở kho sẽ xuất hàng
           example: 860
         minOrderQty:
           type: integer
@@ -13466,9 +13473,11 @@ components:
       properties:
         items:
           type: array
+          minItems: 1
+          maxItems: 100
           items:
             $ref: '#/components/schemas/CartItemInput'
-          description: Các dòng hàng
+          description: Các dòng hàng, mỗi biến thể một dòng
         fulfillmentType:
           type: string
           enum:
@@ -13732,9 +13741,11 @@ components:
       properties:
         items:
           type: array
+          minItems: 1
+          maxItems: 100
           items:
             $ref: '#/components/schemas/CartItemInput'
-          description: Các dòng hàng
+          description: Các dòng hàng, mỗi biến thể một dòng
         fulfillmentType:
           type: string
           enum:
@@ -13823,7 +13834,8 @@ components:
           - REDIRECT
           - BANK_TRANSFER
           - NONE
-          description: '`REDIRECT` chuyển sang `url`, `BANK_TRANSFER` hiện mã QR và số tài khoản, `NONE` không cần làm gì'
+          description: '`REDIRECT` chuyển sang `url`, `BANK_TRANSFER` hiện mã QR và số tài khoản, `NONE` không cần làm gì. Cổng thanh toán
+            không trả lời lúc đặt hàng thì cũng là `NONE`: đơn đã có, khách trả lại ở trang kết quả'
           example: REDIRECT
         url:
           type:
@@ -17130,7 +17142,7 @@ components:
           example: true
         allowPickup:
           type: boolean
-          description: Cho khách tới lấy. Mặc định là không
+          description: Cho khách tới lấy, khi đó phải có địa chỉ. Mặc định là không
           example: true
         isActive:
           type: boolean
@@ -18290,10 +18302,13 @@ components:
       properties:
         shippingAddress:
           $ref: '#/components/schemas/ShippingAddress'
-          description: Địa chỉ giao mới, chỉ đổi được khi chưa giao
+          description: Địa chỉ giao mới, chỉ đổi được khi chưa giao. Phí ship giữ nguyên
         internalNote:
-          type: string
-          description: Ghi chú nội bộ, khách không thấy
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+          description: Ghi chú nội bộ, khách không thấy. Không gửi thì giữ nguyên, để trống thì xoá
           example: Khách quen
         version:
           type: integer
@@ -18312,13 +18327,16 @@ components:
       properties:
         channelNote:
           type: string
-          description: Đơn tới từ đâu
+          maxLength: 100
+          description: Đơn tới từ đâu, ghi vào đầu ghi chú nội bộ
           example: Zalo
         items:
           type: array
+          minItems: 1
+          maxItems: 100
           items:
             $ref: '#/components/schemas/CartItemInput'
-          description: Các dòng hàng
+          description: Các dòng hàng, mỗi biến thể một dòng
         fulfillmentType:
           type: string
           enum:
@@ -18371,6 +18389,7 @@ components:
           example: CHAO10K
         internalNote:
           type: string
+          maxLength: 800
           description: Ghi chú nội bộ, khách không thấy
           example: Khách quen
     TransitionRequest:
@@ -18408,6 +18427,8 @@ components:
       properties:
         codes:
           type: array
+          minItems: 1
+          maxItems: 100
           items:
             type: string
           description: Các đơn cần chuyển
@@ -18437,6 +18458,7 @@ components:
         weightGram:
           type: integer
           format: int32
+          minimum: 1
           description: Khối lượng gói hàng, gram
           example: 250
         lengthCm:
@@ -18467,6 +18489,7 @@ components:
           example: SHOP-000123
         note:
           type: string
+          maxLength: 300
           description: Dặn người giao
           example: Gọi trước khi giao
     Shipment:
@@ -18482,6 +18505,7 @@ components:
       - carrierFee
       - codSettledAt
       - expectedDeliveryAt
+      - note
       - createdAt
       properties:
         id:
@@ -18555,6 +18579,12 @@ components:
           format: date-time
           description: Dự kiến giao tới
           example: '2026-12-28T10:00:00Z'
+        note:
+          type:
+          - string
+          - 'null'
+          description: Lời dặn người giao
+          example: Gọi trước khi giao
         createdAt:
           type: string
           format: date-time
@@ -18615,6 +18645,7 @@ components:
           example: FT26359000001
         note:
           type: string
+          maxLength: 255
           description: Ghi chú
           example: Khách chuyển khoản, đã đối chiếu sao kê
     BankTransaction:
@@ -18709,23 +18740,30 @@ components:
         maxWeightGram:
           type: integer
           format: int32
-          description: Áp dụng cho đơn nặng tới, gram
+          minimum: 1
+          maximum: 10000000
+          description: Áp dụng cho đơn nặng tới, gram. Đơn nặng hơn mức cao nhất của tỉnh thì không đặt được trên web
           example: 2000
         fee:
           type: integer
           format: int64
           minimum: 0
+          maximum: 100000000
           description: Phí giao hàng. Đồng, số nguyên
           example: 30000
         minDays:
           type: integer
           format: int32
+          minimum: 0
+          maximum: 60
           description: Giao nhanh nhất, ngày
           example: 2
         maxDays:
           type: integer
           format: int32
-          description: Giao chậm nhất, ngày
+          minimum: 0
+          maximum: 60
+          description: Giao chậm nhất, ngày, không nhỏ hơn `minDays`
           example: 5
     ShippingRatesRequest:
       type: object
@@ -18734,9 +18772,11 @@ components:
       properties:
         rates:
           type: array
+          minItems: 1
+          maxItems: 500
           items:
             $ref: '#/components/schemas/ShippingRate'
-          description: Các mức theo thời gian
+          description: Toàn bộ các mức theo tỉnh và cân nặng, phải có ít nhất một mức cho các tỉnh còn lại
     CreateRefundRequest:
       type: object
       required:
