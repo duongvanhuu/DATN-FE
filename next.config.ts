@@ -17,6 +17,12 @@ const nextConfig: NextConfig = {
     // Ảnh admin tải lên nằm ở Cloudinary, ảnh mẫu nằm trong public/mau
     remotePatterns: [new URL("https://res.cloudinary.com/**")],
   },
+  experimental: {
+    // Gắn ảnh hàng loạt gửi tới 60MB một lần, mặc định Next cắt ở 10MB.
+    proxyClientMaxBodySize: "61mb",
+    // Backend đẩy 50 ảnh lên Cloudinary có thể lâu hơn 30 giây mặc định.
+    proxyTimeout: 120_000,
+  },
   turbopack: {
     rules: {
       "*.css": {
