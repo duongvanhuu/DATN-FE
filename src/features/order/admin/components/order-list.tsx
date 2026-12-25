@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Pager } from "@/components/ui/pager";
+import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
 import { useCan } from "@/features/account/hooks";
@@ -73,24 +74,12 @@ export function OrderList() {
 
   return (
     <>
-      <nav aria-label="Trạng thái đơn" className="no-scrollbar mb-3 flex overflow-x-auto rounded-lg bg-card">
-        {TABS.map((status) => {
-          const count = status && counts[status];
-          const isCurrent = filter.status === status;
-          return (
-            <button
-              key={status ?? "all"}
-              type="button"
-              aria-pressed={isCurrent}
-              onClick={() => change({ status })}
-              className={cn("shrink-0 border-b-2 border-transparent px-3 py-2.5 whitespace-nowrap hover:text-primary", isCurrent && "border-primary font-bold text-primary")}
-            >
-              {status ? ORDER_STATUS[status] : "Tất cả"}
-              {count ? ` (${formatNumber(count)})` : ""}
-            </button>
-          );
-        })}
-      </nav>
+      <StatusTabs
+        label="Trạng thái đơn"
+        tabs={TABS.map((value) => ({ value, label: value ? ORDER_STATUS[value] : "Tất cả", count: value ? counts[value] : undefined }))}
+        current={filter.status}
+        onChange={(status) => change({ status })}
+      />
       {cancelRequests ? (
         <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">
           <b>{formatNumber(cancelRequests)} khách đang xin huỷ đơn</b>

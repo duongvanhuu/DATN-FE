@@ -18231,6 +18231,7 @@ components:
         - allowedTransitions
         - paymentAttempts
         - refunds
+        - shipmentId
         - carrierFee
         - grossProfit
         - invoice
@@ -18277,6 +18278,13 @@ components:
               $ref: '#/components/schemas/Refund'
             description: Các lệnh hoàn tiền
             example: []
+          shipmentId:
+            type:
+            - integer
+            - 'null'
+            format: int64
+            description: Mã vận đơn đang dùng, để gọi `POST /admin/shipments/{id}/cancellation`. `null` nếu chưa tạo hoặc đã huỷ
+            example: 12
           carrierFee:
             type:
             - integer
@@ -18660,8 +18668,8 @@ components:
           example: '2026-12-25T03:04:10Z'
         reference:
           type: string
-          maxLength: 100
-          description: Mã giao dịch ngân hàng
+          maxLength: 50
+          description: Mã giao dịch ngân hàng, hiện lại ở `providerTxnId`. Một mã không dùng được cho hai đơn
           example: FT26359000001
         note:
           type: string

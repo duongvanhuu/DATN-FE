@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 
 import { Notice } from "@/components/notice";
 import { buttonVariants } from "@/components/ui/button";
+import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
 import { Section } from "@/features/account/components/section";
@@ -19,7 +20,7 @@ import { OrderStatus } from "../../components/order-status";
 import { OrderMoney } from "../../components/order-summary";
 import { OrderTimeline } from "../../components/order-timeline";
 import { ATTEMPT_STATUS, PAYMENT_LABELS, PAYMENT_STATUS, SHIPMENT_STATUS } from "../../labels";
-import { adminOrderQuery } from "../hooks";
+import { adminOrderQuery, cancelShipment, useOrderAction } from "../hooks";
 import { amountToCollect, amountToRefund } from "../order-flow";
 import { OrderActions } from "./order-actions";
 import { OrderNote, OrderReceiver } from "./order-edit";
@@ -49,7 +50,7 @@ export function OrderScreen({ code }: { code: string }) {
         </div>
         <aside className="flex min-w-0 flex-col gap-3">
           <OrderReceiver order={order} canProcess={canProcess} />
-          <Delivery order={order} />
+          <Delivery order={order} canProcess={canProcess} />
           <OrderNote key={order.internalNote} order={order} canProcess={canProcess} />
           <Section title="Lịch sử đơn">
             <OrderTimeline entries={order.timeline} />
@@ -160,9 +161,10 @@ function Payments({ order }: { order: AdminOrder }) {
   );
 }
 
-function Delivery({ order }: { order: AdminOrder }) {
+function Delivery({ order, canProcess }: { order: AdminOrder; canProcess: boolean }) {
   const warehouse = useWarehouses().data?.find((w) => w.id === order.warehouseId);
-  const { shipment } = order;
+  const action = useOrderAction();
+  const { shipment, shipmentId } = order;
   return (
     <Section title={order.fulfillmentType === "PICKUP" ? "Khách tới lấy" : "Giao hàng"}>
       <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2">
@@ -176,6 +178,20 @@ function Delivery({ order }: { order: AdminOrder }) {
         )}
         <Info label="Phí trả bên giao">{order.carrierFee ? formatMoney(order.carrierFee) : null}</Info>
       </dl>
+      {canProcess && shipmentId !== null && shipment?.status === "CREATED" && (
+        <ConfirmButton
+          variant="link"
+          size="inline"
+          className="mt-3"
+          disabled={action.isPending}
+          title="Huỷ vận đơn này?"
+          description="Đơn vẫn ở bước đã đóng gói. Tạo lại vận đơn khác khi cần sửa cân nặng hay mã của hãng."
+          confirmLabel="Huỷ vận đơn"
+          onConfirm={() => action.mutate({ run: () => cancelShipment(shipmentId), done: "Đã huỷ vận đơn" })}
+        >
+          Huỷ vận đơn
+        </ConfirmButton>
+      )}
     </Section>
   );
 }

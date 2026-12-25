@@ -17703,6 +17703,12 @@ export type AdminOrder = Order & {
     refunds: Refund[];
     /**
      * Format: int64
+     * @description Mã vận đơn đang dùng, để gọi `POST /admin/shipments/{id}/cancellation`. `null` nếu chưa tạo hoặc đã huỷ
+     * @example 12
+     */
+    shipmentId: number | null;
+    /**
+     * Format: int64
      * @description Phí shop trả cho bên giao. `null` nếu không có quyền `report.profit`. Đồng, số nguyên
      * @example 14000
      */
@@ -17998,7 +18004,7 @@ export interface ManualPaymentConfirm {
      */
     receivedAt: string;
     /**
-     * @description Mã giao dịch ngân hàng
+     * @description Mã giao dịch ngân hàng, hiện lại ở `providerTxnId`. Một mã không dùng được cho hai đơn
      * @example FT26359000001
      */
     reference?: string;
