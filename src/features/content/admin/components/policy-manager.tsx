@@ -12,13 +12,13 @@ import { Table } from "@/components/ui/table";
 import { FormError, TextField } from "@/components/ui/text-field";
 import { Section } from "@/features/account/components/section";
 import type { Policy, PolicyInput } from "@/lib/api-types";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, fromVietnamTime } from "@/lib/format";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { POLICIES } from "../../policies";
 import { policiesKey, publishPolicy, usePolicies } from "../hooks";
-import { fromVietnamTime, POLICY_STATE, policyVersions } from "../policy-versions";
+import { POLICY_STATE, policyVersions } from "../policy-versions";
 
 export function PolicyManager() {
   const { data: policies, error, dataUpdatedAt } = usePolicies();

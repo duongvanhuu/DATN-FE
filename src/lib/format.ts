@@ -46,3 +46,9 @@ const isoDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }
 export const vietnamDay = (time: Date) => isoDay.format(time);
 
 export const todayInVietnam = () => vietnamDay(new Date());
+
+/** Ô chọn ngày giờ của trình duyệt trả "2026-12-31T08:00", luôn hiểu là giờ Việt Nam như mọi giờ khác trên web. */
+export const fromVietnamTime = (value: string) => new Date(`${value}:00+07:00`).toISOString();
+
+/** Ngược lại, để điền sẵn vào ô đó. Việt Nam luôn hơn giờ UTC 7 tiếng, không có giờ mùa hè. */
+export const toVietnamTime = (time: Date) => new Date(time.getTime() + 7 * 3_600_000).toISOString().slice(0, 16);

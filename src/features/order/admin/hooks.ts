@@ -4,7 +4,9 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { AdminCreateOrder, AdminOrder, AdminOrderPatch, AdminOrderRow, BulkResult, BulkTransitionRequest, CreateShipmentRequest, PageMeta, paths, Shipment, ShippingRate, TransitionRequest } from "@/lib/api-types";
+import type { AdminCreateOrder, AdminOrder, AdminOrderPatch, AdminOrderRow, AdminPayment, BulkResult, BulkTransitionRequest, CreateShipmentRequest, ManualPaymentConfirm, PageMeta, paths, Shipment, ShippingRate, TransitionRequest } from "@/lib/api-types";
+
+import { RECONCILED } from "./payment-work";
 
 /* Đơn hàng */
 
@@ -70,6 +72,30 @@ export const useShipments = (query: ShipmentQuery) =>
 export const createShipment = (code: string, body: CreateShipmentRequest) => unwrap(api.POST("/admin/orders/{code}/shipments", { params: { path: { code } }, body }));
 
 export const cancelShipment = (id: number) => unwrap(api.POST("/admin/shipments/{id}/cancellation", { params: { path: { id } } }));
+
+/* Tiền của đơn */
+
+export type PaymentQuery = NonNullable<paths["/admin/payments"]["get"]["parameters"]["query"]>;
+
+export const usePayments = (query: PaymentQuery) =>
+  useQuery<{ data: AdminPayment[]; meta: PageMeta }, ApiError>({
+    queryKey: ["admin", "payments", query],
+    queryFn: () => unwrap(api.GET("/admin/payments", { params: { query } })),
+    placeholderData: keepPreviousData,
+  });
+
+export const confirmPayment = (id: number, body: ManualPaymentConfirm) => unwrap(api.POST("/admin/payments/{id}/confirmation", { params: { path: { id } }, body }));
+
+/** Cổng trả lời thế nào thì báo đúng thế. "Chưa trả" cũng là một câu trả lời, không phải lỗi. */
+export function useReconcile() {
+  const refresh = useRefreshAdmin();
+  return useMutation<AdminPayment, ApiError, number>({
+    mutationFn: async (id) => (await unwrap(api.POST("/admin/payments/{id}/reconciliation", { params: { path: { id } } }))).data,
+    onSuccess: ({ status }) => void (status === "SUCCEEDED" ? toast.success : toast)(RECONCILED[status]),
+    onError: (error) => void toast.error(error.message),
+    onSettled: refresh,
+  });
+}
 
 /* Phí giao hàng */
 

@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "cn";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Notice } from "@/components/notice";
 import { buttonVariants } from "@/components/ui/button";
@@ -24,6 +24,7 @@ import { adminOrderQuery, cancelShipment, useOrderAction } from "../hooks";
 import { amountToCollect, amountToRefund } from "../order-flow";
 import { OrderActions } from "./order-actions";
 import { OrderNote, OrderReceiver } from "./order-edit";
+import { PaymentButtons, PaymentConfirmForm } from "./payment-tools";
 
 export function OrderScreen({ code }: { code: string }) {
   const { data: order, error } = useQuery(adminOrderQuery(code));
@@ -118,6 +119,7 @@ function Items({ order }: { order: AdminOrder }) {
 }
 
 function Payments({ order }: { order: AdminOrder }) {
+  const [confirming, setConfirming] = useState<number | null>(null);
   const collect = amountToCollect(order);
   return (
     <Section
@@ -153,6 +155,9 @@ function Payments({ order }: { order: AdminOrder }) {
                   .filter(Boolean)
                   .join(", ")}
               </span>
+              <div className="mt-2 empty:hidden">
+                {confirming === payment.id ? <PaymentConfirmForm payment={payment} onClose={() => setConfirming(null)} /> : <PaymentButtons payment={payment} onConfirm={() => setConfirming(payment.id)} />}
+              </div>
             </li>
           ))}
         </ul>

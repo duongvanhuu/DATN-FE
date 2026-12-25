@@ -12,6 +12,3 @@ export function policyVersions(policies: Policy[], type: Policy["type"], now: Da
   const current = versions.filter(isStarted).reduce<Policy | undefined>((best, policy) => (!best || new Date(policy.effectiveFrom) > new Date(best.effectiveFrom) ? policy : best), undefined);
   return versions.map((policy) => ({ ...policy, state: policy === current ? "CURRENT" : isStarted(policy) ? "OLD" : "SCHEDULED" }));
 }
-
-/** Ô chọn ngày giờ của trình duyệt trả "2026-12-31T08:00", luôn hiểu là giờ Việt Nam như mọi giờ khác trên web. */
-export const fromVietnamTime = (value: string) => new Date(`${value}:00+07:00`).toISOString();

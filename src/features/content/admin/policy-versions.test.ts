@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Policy } from "@/lib/api-types";
 
-import { fromVietnamTime, policyVersions } from "./policy-versions";
+import { policyVersions } from "./policy-versions";
 
 const policy = (version: number, effectiveFrom: string, type: Policy["type"] = "RETURN"): Policy => ({ id: version, type, version, title: "Đổi trả", contentHtml: "<p>a</p>", effectiveFrom });
 const now = new Date("2026-12-25T00:00:00Z");
@@ -25,8 +25,4 @@ describe("policyVersions", () => {
   it("ignores other policy types", () => {
     expect(states([policy(1, "2026-01-01T00:00:00Z", "TERMS")])).toEqual([]);
   });
-});
-
-it("reads the picker value as Vietnam time", () => {
-  expect(fromVietnamTime("2026-12-31T08:00")).toBe("2026-12-31T01:00:00.000Z");
 });
