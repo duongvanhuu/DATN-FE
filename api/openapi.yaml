@@ -16789,7 +16789,7 @@ components:
           - UPDATE
           - SKIP
           - null
-          description: '`CREATE` thêm mới, `UPDATE` cập nhật, `SKIP` bỏ qua, `null` nếu dòng lỗi'
+          description: '`CREATE` thêm mới, `UPDATE` cập nhật, `SKIP` bỏ qua vì không có gì thay đổi, hoặc sản phẩm đã có mà chế độ là chỉ tạo mới, `null` nếu dòng lỗi'
           example: null
         status:
           type: string
@@ -16869,18 +16869,11 @@ components:
           description: Đang dùng hay đã tắt. Mặc định là đang dùng
           example: true
     Warehouse:
-      allOf:
-      - $ref: '#/components/schemas/WarehouseInput'
-      - type: object
-        required:
-        - id
-        properties:
-          id:
-            type: integer
-            format: int64
-            description: Mã nội bộ
-            example: 1
+      type: object
       required:
+      - id
+      - code
+      - name
       - phone
       - provinceId
       - wardId
@@ -16889,6 +16882,69 @@ components:
       - isDefaultOnline
       - allowPickup
       - isActive
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Mã nội bộ
+          example: 1
+        code:
+          type: string
+          maxLength: 20
+          description: Mã kho, không trùng, tự viết hoa
+          example: HN01
+        name:
+          type: string
+          maxLength: 150
+          description: Tên kho
+          example: Kho Hà Nội
+        phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 15
+          description: Số điện thoại
+          example: '0900000000'
+        provinceId:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: Mã tỉnh/thành. Có thì phải có cả `wardId`
+          example: 1
+        wardId:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: Mã phường/xã, phải thuộc `provinceId`
+          example: 11
+        street:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+          description: Số nhà, tên đường
+          example: 1 Đường A
+        ghnShopId:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: Để sau, cùng GHN
+          example: 885
+        isDefaultOnline:
+          type: boolean
+          description: 'Kho xuất hàng cho đơn online. Luôn có đúng một kho: kho đầu tiên tự được chọn, chọn kho khác thì kho cũ thôi'
+          example: true
+        allowPickup:
+          type: boolean
+          description: Cho khách tới lấy. Mặc định là không
+          example: true
+        isActive:
+          type: boolean
+          description: Đang dùng hay đã tắt. Mặc định là đang dùng
+          example: true
     InventoryRow:
       type: object
       required:
@@ -17116,23 +17172,65 @@ components:
           description: Đang dùng hay đã tắt. Mặc định là đang dùng
           example: true
     Supplier:
-      allOf:
-      - $ref: '#/components/schemas/SupplierInput'
-      - type: object
-        required:
-        - id
-        properties:
-          id:
-            type: integer
-            format: int64
-            description: Mã nội bộ
-            example: 1
+      type: object
       required:
+      - id
+      - code
+      - name
       - phone
       - email
       - address
       - taxCode
       - isActive
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Mã nội bộ
+          example: 1
+        code:
+          type: string
+          maxLength: 20
+          description: Mã nhà cung cấp, không trùng, tự viết hoa
+          example: NCC01
+        name:
+          type: string
+          maxLength: 200
+          description: Tên nhà cung cấp
+          example: Nhà cung cấp A
+        phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 15
+          description: Số điện thoại
+          example: '0900000000'
+        email:
+          type:
+          - string
+          - 'null'
+          format: email
+          description: Email
+          example: a@example.com
+          maxLength: 254
+        address:
+          type:
+          - string
+          - 'null'
+          maxLength: 300
+          description: Địa chỉ
+          example: 1 Đường A, Phường B, Hà Nội
+        taxCode:
+          type:
+          - string
+          - 'null'
+          maxLength: 20
+          description: Mã số thuế
+          example: '0100000000'
+        isActive:
+          type: boolean
+          description: Đang dùng hay đã tắt. Mặc định là đang dùng
+          example: true
     StockDocItem:
       type: object
       required:

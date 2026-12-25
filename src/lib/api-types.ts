@@ -16497,7 +16497,7 @@ export interface ImportRow {
      */
     sku: string | null;
     /**
-     * @description `CREATE` thêm mới, `UPDATE` cập nhật, `SKIP` bỏ qua, `null` nếu dòng lỗi
+     * @description `CREATE` thêm mới, `UPDATE` cập nhật, `SKIP` bỏ qua vì không có gì thay đổi, hoặc sản phẩm đã có mà chế độ là chỉ tạo mới, `null` nếu dòng lỗi
      * @example null
      * @enum {string|null}
      */
@@ -16566,14 +16566,67 @@ export interface WarehouseInput {
      */
     isActive?: boolean;
 }
-export type Warehouse = WithRequired<WarehouseInput, "phone" | "provinceId" | "wardId" | "street" | "ghnShopId" | "isDefaultOnline" | "allowPickup" | "isActive"> & {
+export interface Warehouse {
     /**
      * Format: int64
      * @description Mã nội bộ
      * @example 1
      */
     id: number;
-};
+    /**
+     * @description Mã kho, không trùng, tự viết hoa
+     * @example HN01
+     */
+    code: string;
+    /**
+     * @description Tên kho
+     * @example Kho Hà Nội
+     */
+    name: string;
+    /**
+     * @description Số điện thoại
+     * @example 0900000000
+     */
+    phone: string | null;
+    /**
+     * Format: int32
+     * @description Mã tỉnh/thành. Có thì phải có cả `wardId`
+     * @example 1
+     */
+    provinceId: number | null;
+    /**
+     * Format: int32
+     * @description Mã phường/xã, phải thuộc `provinceId`
+     * @example 11
+     */
+    wardId: number | null;
+    /**
+     * @description Số nhà, tên đường
+     * @example 1 Đường A
+     */
+    street: string | null;
+    /**
+     * Format: int32
+     * @description Để sau, cùng GHN
+     * @example 885
+     */
+    ghnShopId: number | null;
+    /**
+     * @description Kho xuất hàng cho đơn online. Luôn có đúng một kho: kho đầu tiên tự được chọn, chọn kho khác thì kho cũ thôi
+     * @example true
+     */
+    isDefaultOnline: boolean;
+    /**
+     * @description Cho khách tới lấy. Mặc định là không
+     * @example true
+     */
+    allowPickup: boolean;
+    /**
+     * @description Đang dùng hay đã tắt. Mặc định là đang dùng
+     * @example true
+     */
+    isActive: boolean;
+}
 export interface InventoryRow {
     /**
      * Format: int64
@@ -16756,14 +16809,50 @@ export interface SupplierInput {
      */
     isActive?: boolean;
 }
-export type Supplier = WithRequired<SupplierInput, "phone" | "email" | "address" | "taxCode" | "isActive"> & {
+export interface Supplier {
     /**
      * Format: int64
      * @description Mã nội bộ
      * @example 1
      */
     id: number;
-};
+    /**
+     * @description Mã nhà cung cấp, không trùng, tự viết hoa
+     * @example NCC01
+     */
+    code: string;
+    /**
+     * @description Tên nhà cung cấp
+     * @example Nhà cung cấp A
+     */
+    name: string;
+    /**
+     * @description Số điện thoại
+     * @example 0900000000
+     */
+    phone: string | null;
+    /**
+     * Format: email
+     * @description Email
+     * @example a@example.com
+     */
+    email: string | null;
+    /**
+     * @description Địa chỉ
+     * @example 1 Đường A, Phường B, Hà Nội
+     */
+    address: string | null;
+    /**
+     * @description Mã số thuế
+     * @example 0100000000
+     */
+    taxCode: string | null;
+    /**
+     * @description Đang dùng hay đã tắt. Mặc định là đang dùng
+     * @example true
+     */
+    isActive: boolean;
+}
 export interface StockDocItem {
     /**
      * Format: int64
