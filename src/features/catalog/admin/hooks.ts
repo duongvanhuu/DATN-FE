@@ -22,6 +22,7 @@ import type {
   PageMeta,
   paths,
   SpecDef,
+  SpecDefInput,
   TaxClass,
 } from "@/lib/api-types";
 import { toFormData } from "@/lib/files";
@@ -111,16 +112,21 @@ export function useDeleteBrand() {
 
 /* Danh sách để chọn trong form sản phẩm */
 
+export const specsKey = ["admin", "specs"];
+
 export const useSpecDefinitions = () =>
   useQuery<SpecDef[], ApiError>({
-    queryKey: ["admin", "specs"],
+    queryKey: specsKey,
     queryFn: async () => (await unwrap(api.GET("/admin/spec-definitions"))).data,
   });
+
+export const saveSpecDefinition = (body: SpecDefInput, id?: number) =>
+  unwrap(id ? api.PUT("/admin/spec-definitions/{id}", { params: { path: { id } }, body }) : api.POST("/admin/spec-definitions", { body }));
 
 /** Các thông số mà danh mục này cần, để form hiện sẵn ô. */
 export const categorySpecsQuery = (id: number | undefined) =>
   queryOptions<SpecDef[], ApiError>({
-    queryKey: ["admin", "category-specs", id],
+    queryKey: [...specsKey, "category", id],
     queryFn: async () => (id ? (await unwrap(api.GET("/admin/categories/{id}/specs", { params: { path: { id } } }))).data : []),
   });
 

@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import { Button } from "./button";
 
 export function FormButtons({ label, isSubmitting, onCancel }: { label: string; isSubmitting: boolean; onCancel?: () => void }) {
   return (

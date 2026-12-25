@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
+import { FormButtons } from "@/components/ui/form-buttons";
 import { Table } from "@/components/ui/table";
 import { FormError, TextField } from "@/components/ui/text-field";
 import { Section } from "@/features/account/components/section";
@@ -15,7 +16,6 @@ import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { saveSupplier, useSuppliers } from "../hooks";
-import { FormButtons } from "./form-buttons";
 
 export function SupplierManager() {
   const { data: suppliers, error } = useSuppliers();

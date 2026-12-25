@@ -5,6 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { FormButtons } from "@/components/ui/form-buttons";
 import { Table } from "@/components/ui/table";
 import { FormError, TextField } from "@/components/ui/text-field";
 import { LocationFields } from "@/features/account/components/location-fields";
@@ -15,7 +16,6 @@ import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { saveWarehouse, useWarehouses } from "../hooks";
-import { FormButtons } from "./form-buttons";
 
 export function WarehouseManager() {
   const { data: warehouses, error } = useWarehouses();
