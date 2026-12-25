@@ -8,6 +8,8 @@ const eslintConfig = defineConfig([
   {
     rules: {
       "import/no-cycle": "error",
+      // const { id, ...rest } = product là cách bỏ bớt trường, không phải biến thừa
+      "@typescript-eslint/no-unused-vars": ["warn", { ignoreRestSiblings: true }],
       "import/no-restricted-paths": ["error", { zones: [
         { target: "./src/lib", from: ["./src/features", "./src/components", "./src/app"] },
         { target: "./src/components", from: ["./src/features", "./src/app"] },
