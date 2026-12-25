@@ -1,5 +1,6 @@
+import { ATTEMPT_STATUS } from "@/features/order/labels";
 import type { AuditLog } from "@/lib/api-types";
-import { formatDateTime, formatNumber } from "@/lib/format";
+import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 
 import { POLICIES } from "../policies";
 import { METHODS_KEY, SETTING_GROUPS } from "./setting-fields";
@@ -53,8 +54,15 @@ const WORDS: Record<string, string> = {
   created: "Thêm mới",
   updated: "Cập nhật",
   totalAmount: "Tổng tiền",
+  shippingAddress: "Địa chỉ giao",
+  internalNote: "Ghi chú nội bộ",
+  orderCode: "Đơn hàng",
+  amount: "Số tiền",
+  reference: "Mã giao dịch",
+  rates: "Bảng phí",
   ACTIVE: "Đang làm",
   LOCKED: "Đã khoá",
+  ...ATTEMPT_STATUS,
   ...Object.fromEntries(SETTING_GROUPS.flatMap((group) => group.fields.map((field) => [field.key, field.label]))),
   [METHODS_KEY]: "Cách thanh toán",
   ...Object.fromEntries(POLICIES.map((policy) => [policy.type, policy.label])),
@@ -80,6 +88,7 @@ export function describeChanges({ before, after }: Pick<AuditLog, "before" | "af
     if (key === "variants") return variantChanges(old[key], now[key]);
     if (JSON.stringify(old[key]) === JSON.stringify(now[key])) return [];
     const label = translate(key);
+    if (key === "rates") return [{ label, before: null, after: difference(ratesText(old[key], translate), ratesText(now[key], translate), String) }];
     // Danh sách quyền rất dài, chỉ nói bỏ gì và thêm gì
     if (isListOfText(old[key]) && isListOfText(now[key])) return [{ label, before: null, after: difference(old[key], now[key], translate) }];
     return [{ label, before: toText(key, old[key], translate), after: toText(key, now[key], translate) }];
@@ -107,10 +116,19 @@ function toText(key: string, value: unknown, translate: (word: string) => string
   if (value === undefined || value === null || value === "") return null;
   if (key === "priceTiers" && Array.isArray(value)) return tiersText(value);
   if (isListOfText(value)) return value.map(translate).join(", ") || null;
-  if (typeof value === "number") return formatNumber(value);
+  if (typeof value === "number") return key === "amount" ? formatMoney(value) : formatNumber(value);
   if (typeof value !== "string") return JSON.stringify(value);
   return key === "effectiveFrom" ? formatDateTime(value) : translate(value);
 }
+
+/** Mỗi mức phí một câu. Bảng phí lưu cả bảng, nên so hai bảng rồi chỉ nói mức nào thêm, mức nào bỏ. */
+const ratesText = (rates: unknown, translate: (word: string) => string) =>
+  (Array.isArray(rates) ? rates : [])
+    .filter(isData)
+    .map(({ provinceId, maxWeightGram, fee, minDays, maxDays }) => `${translate(provinceKey(provinceId))} tới ${formatNumber(Number(maxWeightGram))}g ${formatMoney(Number(fee))} (${String(minDays)}–${String(maxDays)} ngày)`);
+
+/** Nhật ký chỉ có số của tỉnh. Nơi gọi đưa tên tỉnh vào `extraWords` bằng khoá này. */
+export const provinceKey = (id: unknown) => (typeof id === "number" ? `tỉnh số ${id}` : "các tỉnh còn lại");
 
 const tiersText = (tiers: unknown[]) =>
   tiers

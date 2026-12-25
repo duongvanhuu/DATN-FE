@@ -7,11 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
 import { usePermissions } from "@/features/account/admin/hooks";
-import { useCan } from "@/features/account/hooks";
+import { useCan, useProvinces } from "@/features/account/hooks";
 import type { AuditLog } from "@/lib/api-types";
 import { formatDateTime } from "@/lib/format";
 
-import { ACTIONS, type Change, describeChanges, ENTITY_TYPES } from "../audit-changes";
+import { ACTIONS, type Change, describeChanges, ENTITY_TYPES, provinceKey } from "../audit-changes";
 import { useAuditLogs } from "../hooks";
 
 const params = { entityType: parseAsString, entityId: parseAsInteger, actorId: parseAsInteger };
@@ -25,7 +25,8 @@ export function AuditLogList() {
     actorId: filter.actorId ?? undefined,
   });
   const permissions = usePermissions(useCan("user.manage")).data ?? [];
-  const permissionNames = Object.fromEntries(permissions.map(({ code, name }) => [code, name]));
+  const provinces = useProvinces().data ?? [];
+  const words = Object.fromEntries([...permissions.map(({ code, name }) => [code, name]), ...provinces.map(({ id, name }) => [provinceKey(id), name])]);
   const isFiltered = Object.values(filter).some((value) => value !== null);
   if (error) return <FormError>{error.message}</FormError>;
   return (
@@ -71,7 +72,7 @@ export function AuditLogList() {
               <LogRow
                 key={log.id}
                 log={log}
-                words={permissionNames}
+                words={words}
                 onActor={() => void setFilter({ actorId: log.actorId })}
                 onEntity={() => void setFilter({ entityType: log.entityType, entityId: log.entityId })}
               />

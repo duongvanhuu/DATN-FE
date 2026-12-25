@@ -27,6 +27,20 @@ describe("describeChanges", () => {
     ]);
   });
 
+  it("only tells which shipping rates were added or removed", () => {
+    const rate = (provinceId: number | null, fee: number) => ({ provinceId, maxWeightGram: 2000, fee, minDays: 1, maxDays: 2 });
+    expect(describeChanges({ before: { rates: [rate(null, 30000), rate(1, 25000)] }, after: { rates: [rate(null, 30000), rate(1, 20000)] } }, { "tỉnh số 1": "Hà Nội" })).toEqual([
+      { label: "Bảng phí", before: null, after: "thêm Hà Nội tới 2.000g 20.000đ (1–2 ngày); bỏ Hà Nội tới 2.000g 25.000đ (1–2 ngày)" },
+    ]);
+  });
+
+  it("describes a confirmed payment in words", () => {
+    expect(describeChanges({ before: { status: "PENDING" }, after: { status: "SUCCEEDED", amount: 225000 } })).toEqual([
+      { label: "Trạng thái", before: "Đang chờ", after: "Đã nhận tiền" },
+      { label: "Số tiền", before: null, after: "225.000đ" },
+    ]);
+  });
+
   it("handles a record that only has one side", () => {
     expect(describeChanges({ before: { code: "THU-1" }, after: null })).toEqual([{ label: "Mã", before: "THU-1", after: null }]);
     expect(describeChanges({ before: null, after: null })).toEqual([]);
