@@ -32,6 +32,7 @@ const GROUPS: { title: string; links: AdminLink[] }[] = [
   {
     title: "Bán hàng",
     links: [
+      { href: "/admin/phi-giao-hang", label: "Phí giao hàng", permission: "order.read" },
       { href: "/admin/nhom-khach", label: "Nhóm khách", permission: "customer.write" },
     ],
   },
