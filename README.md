@@ -2,7 +2,7 @@
 
 Giao diện web bán linh kiện điện tử Bốn Vạch (đồ án tốt nghiệp): Next.js 16, TypeScript, Tailwind. Backend và **toàn bộ tài liệu** ở repo `datn-backend`, đặt cạnh thư mục này.
 
-**Trạng thái (25/12/2026):** xong cửa hàng, tài khoản, trang quản trị tổng quan, báo cáo doanh thu, sản phẩm, thông số, nhập và xuất Excel, kho, phí giao hàng, nhóm khách, thuế, nhân viên, cấu hình, chính sách, nhật ký. Trang giỏ hàng và đặt hàng đã nối với backend, trừ trả qua VNPAY và MoMo. Trang quản trị đơn hàng, khách hàng, khuyến mãi **chờ API**. Chi tiết ở `datn-backend/docs/24-ke-hoach-7.md`.
+**Trạng thái (26/12/2026):** xong cửa hàng, tài khoản, trang quản trị tổng quan, báo cáo doanh thu, sản phẩm, thông số, nhập và xuất Excel, kho, phí giao hàng, nhóm khách, thuế, nhân viên, cấu hình, chính sách, nhật ký. Giỏ hàng, đặt hàng, đơn hàng của khách, quản trị đơn hàng, vận đơn, thanh toán đã nối với backend; riêng VNPAY và MoMo chưa thử với cổng thật. Trang quản trị trả hàng, khách hàng, khuyến mãi, bài viết **chờ API**. Chi tiết ở `datn-backend/docs/24-ke-hoach-7.md`.
 
 ## Chạy
 
@@ -32,7 +32,7 @@ src/
 └── lib/          gọi API, kiểu dữ liệu, định dạng tiền và ngày
 ```
 
-Trong mỗi khối: `server.ts` đọc dữ liệu ở server, `hooks.ts` đọc và ghi ở trình duyệt, `schemas.ts` là luật kiểm tra form, `components/` là giao diện, `admin/` là phần quản trị. Lý do chọn thư viện và quy tắc viết code ở `datn-backend/docs/21-trien-khai-frontend.md`; giải thích từng luồng ở `datn-backend/docs/luong`, các file 09, 10, 12, 13, 14.
+Trong mỗi khối: `server.ts` đọc dữ liệu ở server, `hooks.ts` đọc và ghi ở trình duyệt, `schemas.ts` là luật kiểm tra form, `components/` là giao diện, `admin/` là phần quản trị. Lý do chọn thư viện và quy tắc viết code ở `datn-backend/docs/21-trien-khai-frontend.md`; giải thích từng luồng ở `datn-backend/docs/luong`, các file 09, 10, 12, 13, 14, 19.
 
 ## Gọi API
 
