@@ -11,6 +11,7 @@ import type { CreatePaymentRequest, Order, PaymentStatusResult } from "@/lib/api
 import { formatDateTime, formatMoney } from "@/lib/format";
 
 import { useCreatePayment, useOrder, usePaymentStatus } from "../hooks";
+import type { PaymentMethod } from "../checkout";
 import { type PaymentView, paymentView } from "../payment-view";
 import { type PlacedOrder, savePlacedOrder, usePlacedOrder } from "../placed-order";
 import { BankTransfer } from "./bank-transfer";
@@ -25,7 +26,8 @@ const SECOND = 1000;
 const PATIENCE = 30 * SECOND;
 
 /** Trang sau khi bấm Đặt hàng, cũng là nơi VNPAY, MoMo trả khách về. */
-export function PaymentResult() {
+/** @param methods các cách cửa hàng đang nhận, để không mời khách đổi sang cách không dùng được */
+export function PaymentResult({ methods }: { methods: PaymentMethod[] }) {
   const placed = usePlacedOrder();
   const code = useSearchParams().get("don") ?? placed?.code;
   if (placed === undefined) return <Skeleton />;
@@ -43,10 +45,10 @@ export function PaymentResult() {
       </Notice>
     );
   }
-  return <Result key={code} code={code} placed={placed?.code === code ? placed : null} />;
+  return <Result key={code} code={code} placed={placed?.code === code ? placed : null} methods={methods} />;
 }
 
-function Result({ code, placed }: { code: string; placed: PlacedOrder | null }) {
+function Result({ code, placed, methods }: { code: string; placed: PlacedOrder | null; methods: PaymentMethod[] }) {
   const orderKey = { code, token: placed?.accessToken ?? null };
   // Vào từ nút Thanh toán ở trang đơn thì khách chưa ở cổng nào về, không phải ngồi đợi
   const hasWaitedLong = useElapsed(PATIENCE) || placed?.payment.type === "NONE";
@@ -93,7 +95,7 @@ function Result({ code, placed }: { code: string; placed: PlacedOrder | null }) 
 
   return (
     <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-      <PaymentPanel view={paymentView(status.data, hasWaitedLong)} order={order.data} status={status.data} placed={placed} orderKey={orderKey} />
+      <PaymentPanel view={paymentView(status.data, hasWaitedLong)} order={order.data} status={status.data} placed={placed} orderKey={orderKey} methods={methods} />
       <OrderSummary order={order.data} />
     </div>
   );
@@ -101,9 +103,9 @@ function Result({ code, placed }: { code: string; placed: PlacedOrder | null }) 
 
 const ICONS = { good: <CircleCheck className="text-primary" />, wait: <Clock3 className="text-[#9a5b00]" />, bad: <CircleAlert className="text-buy" /> };
 
-type PanelProps = { view: PaymentView; order: Order; status: PaymentStatusResult; placed: PlacedOrder | null; orderKey: { code: string; token: string | null } };
+type PanelProps = { view: PaymentView; order: Order; status: PaymentStatusResult; placed: PlacedOrder | null; orderKey: { code: string; token: string | null }; methods: PaymentMethod[] };
 
-function PaymentPanel({ view, order, status, placed, orderKey }: PanelProps) {
+function PaymentPanel({ view, order, status, placed, orderKey, methods }: PanelProps) {
   const total = formatMoney(order.totals.grandTotal);
   const provider = METHODS[status.latest?.provider ?? order.paymentMethod].title;
   const mailed = order.customerEmail && ` Thông tin đơn đã gửi tới ${order.customerEmail}.`;
@@ -156,7 +158,7 @@ function PaymentPanel({ view, order, status, placed, orderKey }: PanelProps) {
         </div>
       </div>
       {view === "BANK_TRANSFER" && <TransferDetails placed={placed} orderKey={orderKey} />}
-      {status.canRetry && (view === "FAILED" || view === "UNKNOWN" || view === "BANK_TRANSFER") && <RetryPayment orderKey={orderKey} dueAt={order.paymentDueAt} current={view === "BANK_TRANSFER" ? "BANK_TRANSFER" : null} />}
+      {status.canRetry && (view === "FAILED" || view === "UNKNOWN" || view === "BANK_TRANSFER") && <RetryPayment orderKey={orderKey} methods={methods} dueAt={order.paymentDueAt} current={view === "BANK_TRANSFER" ? "BANK_TRANSFER" : null} />}
       {view !== "CANCELLED" && <OrderSteps status={status.orderStatus} isPickup={order.fulfillmentType === "PICKUP"} />}
       <Link href={orderKey.token ? `/don-hang/${order.code}#${orderKey.token}` : `/tai-khoan/don-hang/${order.code}`} className={buttonVariants({ variant: "link", size: "inline", className: "mt-4" })}>
         Xem chi tiết đơn
@@ -190,8 +192,10 @@ function TransferDetails({ placed, orderKey }: Pick<PanelProps, "placed" | "orde
 
 const RETRY_WITH: Provider[] = ["VNPAY", "MOMO", "BANK_TRANSFER"];
 
-function RetryPayment({ orderKey, dueAt, current }: Pick<PanelProps, "orderKey"> & { dueAt: string | null; current: Provider | null }) {
+function RetryPayment({ orderKey, methods, dueAt, current }: Pick<PanelProps, "orderKey" | "methods"> & { dueAt: string | null; current: Provider | null }) {
   const { start, isPending } = useStartPayment(orderKey);
+  const choices = RETRY_WITH.filter((provider) => provider !== current && methods.includes(provider));
+  if (choices.length === 0) return null;
   return (
     <div className="mt-4">
       <p className="mb-2 text-[13px] text-muted-foreground">
@@ -199,7 +203,7 @@ function RetryPayment({ orderKey, dueAt, current }: Pick<PanelProps, "orderKey">
         {dueAt && `, trước ${formatDateTime(dueAt)}`}:
       </p>
       <div className="flex flex-wrap gap-2">
-        {RETRY_WITH.filter((provider) => provider !== current).map((provider) => (
+        {choices.map((provider) => (
           <Button key={provider} variant="outline" disabled={isPending} onClick={() => start(provider)}>
             {METHODS[provider].title}
           </Button>
