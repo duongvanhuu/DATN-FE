@@ -1,7 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Base UI đánh dấu trạng thái bằng thuộc tính data-*, mã của shadcn/ui dùng các tên này. */
+/* Base UI đánh dấu trạng thái bằng thuộc tính data-*, khai ở đây để dùng như một biến thể của Tailwind. */
 @custom-variant data-open (&:where([data-open]));
 @custom-variant data-closed (&:where([data-closed]));
 @custom-variant data-checked (&:where([data-checked]));

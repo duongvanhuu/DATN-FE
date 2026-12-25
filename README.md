@@ -1,8 +1,8 @@
 # datn-frontend
 
-Giao diện web bán linh kiện điện tử: Next.js 16, TypeScript, Tailwind. Backend và **toàn bộ tài liệu** ở repo `datn-backend`, đặt cạnh thư mục này.
+Giao diện web bán linh kiện điện tử Bốn Vạch (đồ án tốt nghiệp): Next.js 16, TypeScript, Tailwind. Backend và **toàn bộ tài liệu** ở repo `datn-backend`, đặt cạnh thư mục này.
 
-**Trạng thái (25/12/2026):** mới có khung và phần gọi API. Giao diện đang tạm dừng.
+**Trạng thái (25/12/2026):** xong cửa hàng, tài khoản, trang quản trị sản phẩm, nhân viên, cấu hình, chính sách, nhật ký. Trang giỏ hàng và đặt hàng đã viết nhưng **backend chưa có API** (giai đoạn 3), nối với backend thật thì trang này báo "Chưa tải được giỏ hàng". Chưa có trang quản trị kho và nhập Excel. Chi tiết ở `datn-backend/docs/23-ke-hoach-6.md`.
 
 ## Chạy
 
@@ -13,12 +13,26 @@ npm install
 npm run dev        # http://localhost:3000, cần backend đang chạy ở cổng 8080
 ```
 
-Chưa có backend thì dùng server giả:
+Database mới tạo chưa có hàng. Nạp dữ liệu mẫu theo mục "Dữ liệu mẫu" trong README của `datn-backend`; ảnh của dữ liệu đó nằm sẵn ở `public/mau`. Trang quản trị ở `/admin`, cách tạo tài khoản đầu tiên cũng ở README đó.
+
+Chưa có backend thì dùng server giả. Mọi API trả về ví dụ trong `api/openapi.yaml`, nên xem được cả trang giỏ hàng, nhưng bấm sửa thì số không đổi theo:
 
 ```bash
 npm run api:mock                                  # cửa sổ 1
 BACKEND_URL=http://localhost:4010 npm run dev     # cửa sổ 2
 ```
+
+## Code nằm ở đâu
+
+```
+src/
+├── app/          đường dẫn: (shop) cửa hàng, (auth) đăng nhập, admin quản trị
+├── features/     account  catalog  content  order, trùng tên khối của backend
+├── components/   nút, ô nhập, bảng dùng chung
+└── lib/          gọi API, kiểu dữ liệu, định dạng tiền và ngày
+```
+
+Trong mỗi khối: `server.ts` đọc dữ liệu ở server, `hooks.ts` đọc và ghi ở trình duyệt, `schemas.ts` là luật kiểm tra form, `components/` là giao diện, `admin/` là phần quản trị. Lý do chọn thư viện và quy tắc viết code ở `datn-backend/docs/21-trien-khai-frontend.md`; giải thích từng luồng ở `datn-backend/docs/luong/09` và `10`.
 
 ## Gọi API
 
@@ -66,6 +80,10 @@ TypeScript báo đỏ ở chỗ nào không còn khớp thì sửa chỗ đó. H
 
 `npm test`, `npm run lint`, `npm run build`.
 
+`npm run build` cần gọi được API, vì trang chủ và menu được dựng sẵn lúc build: bật backend hoặc server giả trước.
+
 ## Khi đưa lên mạng
+
+Điền `BACKEND_URL` và `SITE_URL` theo [.env.example](.env.example).
 
 Phải có proxy (Nginx, Caddy) đứng trước Next.js và ghi IP thật của khách vào `X-Forwarded-For`. Next.js chuyển nguyên header này sang backend nếu khách tự gửi, nên thiếu proxy thì khách giả được IP.
