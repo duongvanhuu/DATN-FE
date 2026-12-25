@@ -6,10 +6,15 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
 
+import { ApiError } from "@/lib/api-client";
+
+/** Mất mạng hoặc backend hỏng thì thử lại. Lỗi 4xx như "không có quyền" thử lại vẫn vậy, chỉ làm người dùng chờ. */
+const shouldRetry = (count: number, error: Error) => count < 2 && !(error instanceof ApiError && error.status >= 400 && error.status < 500);
+
 let browserClient: QueryClient | undefined;
 
 function getQueryClient() {
-  const make = () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } });
+  const make = () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: shouldRetry } } });
   if (typeof window === "undefined") return make();
   return (browserClient ??= make());
 }
