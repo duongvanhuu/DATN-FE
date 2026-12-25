@@ -1,0 +1,21 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # api-types.ts phải sinh từ api/openapi.yaml, không sửa tay
+      - run: npm run api:types && git diff --exit-code src/lib/api-types.ts
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

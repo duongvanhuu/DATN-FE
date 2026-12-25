@@ -1,0 +1,36 @@
+{
+  "name": "datn-frontend",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "api:sync": "node -e \"fs.copyFileSync('../datn-backend/api/openapi.yaml','api/openapi.yaml')\" && npm run api:types",
+    "api:types": "openapi-typescript api/openapi.yaml -o src/lib/api-types.ts",
+    "api:mock": "npx --yes @stoplight/prism-cli@5 mock -p 4010 api/openapi.yaml"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "openapi-fetch": "^0.17.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "openapi-typescript": "^7.13.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
