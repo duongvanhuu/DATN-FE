@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, queryOptions, useMutation, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
@@ -16,12 +16,17 @@ import type {
   CategoryInput,
   CategorySpecInput,
   CustomerGroup,
+  ImportJob,
+  ImportRow,
   PageMeta,
   paths,
   SpecDef,
   TaxClass,
 } from "@/lib/api-types";
+import { toFormData } from "@/lib/files";
 import { useAfterSave } from "@/lib/use-after-save";
+
+import { isRunning } from "./import-job";
 
 export type ProductQuery = NonNullable<paths["/admin/products"]["get"]["parameters"]["query"]>;
 
@@ -135,3 +140,46 @@ export const useCustomerGroups = () =>
   });
 
 const showError = (error: ApiError) => void toast.error(error.message);
+
+/* Nhập Excel */
+
+const importsKey = ["admin", "imports"];
+
+export const useImports = (page: number) =>
+  useQuery<{ data: ImportJob[]; meta: PageMeta }, ApiError>({
+    queryKey: [...importsKey, "list", page],
+    queryFn: () => unwrap(api.GET("/admin/imports", { params: { query: { page, size: 20 } } })),
+    placeholderData: keepPreviousData,
+    // Danh sách có việc đang chạy thì trạng thái đổi liên tục
+    refetchInterval: ({ state }) => (state.data?.data.some(isRunning) ? 3000 : false),
+  });
+
+export const useImport = (importId: number) =>
+  useQuery<ImportJob, ApiError>({
+    queryKey: [...importsKey, importId],
+    queryFn: async () => (await unwrap(api.GET("/admin/imports/{importId}", { params: { path: { importId } } }))).data,
+    refetchInterval: ({ state }) => (state.data && isRunning(state.data) ? 1000 : false),
+  });
+
+export const useImportRows = (importId: number, status: ImportRow["status"] | undefined, page: number) =>
+  useQuery<{ data: ImportRow[]; meta: PageMeta }, ApiError>({
+    queryKey: [...importsKey, importId, "rows", status, page],
+    queryFn: () => unwrap(api.GET("/admin/imports/{importId}/rows", { params: { path: { importId }, query: { status, page, size: 50 } } })),
+    placeholderData: keepPreviousData,
+  });
+
+export const uploadImport = async (body: { file: File; mode: ImportJob["mode"]; warehouseId?: number }): Promise<ImportJob> =>
+  (await unwrap(api.POST("/admin/imports", { body: { ...body, type: "PRODUCT" }, bodySerializer: toFormData }))).data;
+
+/** Bắt đầu nhập, hoặc huỷ khi còn chưa nhập. Lỗi 409 là người khác vừa bấm trước, nên tải lại trạng thái. */
+export function useImportAction(importId: number) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, "confirm" | "cancel">({
+    mutationFn: (action) => {
+      const params = { params: { path: { importId } } };
+      return action === "confirm" ? unwrap(api.POST("/admin/imports/{importId}/confirmation", params)) : unwrap(api.DELETE("/admin/imports/{importId}", params));
+    },
+    onError: showError,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: importsKey }),
+  });
+}

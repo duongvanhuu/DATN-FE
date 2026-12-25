@@ -2,7 +2,7 @@
 
 Giao diện web bán linh kiện điện tử Bốn Vạch (đồ án tốt nghiệp): Next.js 16, TypeScript, Tailwind. Backend và **toàn bộ tài liệu** ở repo `datn-backend`, đặt cạnh thư mục này.
 
-**Trạng thái (25/12/2026):** xong cửa hàng, tài khoản, trang quản trị sản phẩm, nhân viên, cấu hình, chính sách, nhật ký. Trang giỏ hàng và đặt hàng đã viết nhưng **backend chưa có API** (giai đoạn 3), nối với backend thật thì trang này báo "Chưa tải được giỏ hàng". Chưa có trang quản trị kho và nhập Excel. Chi tiết ở `datn-backend/docs/23-ke-hoach-6.md`.
+**Trạng thái (25/12/2026):** xong cửa hàng, tài khoản, trang quản trị sản phẩm, nhập và xuất Excel, kho, nhân viên, cấu hình, chính sách, nhật ký. Trang giỏ hàng và đặt hàng đã viết nhưng **backend chưa có API** (giai đoạn 3), nối với backend thật thì trang này báo "Chưa tải được giỏ hàng". Chưa có trang tổng quan và báo cáo doanh thu. Chi tiết ở `datn-backend/docs/24-ke-hoach-7.md`.
 
 ## Chạy
 

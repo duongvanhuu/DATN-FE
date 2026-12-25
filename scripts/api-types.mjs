@@ -8,7 +8,10 @@ const f = ts.factory;
 const exported = [f.createModifier(ts.SyntaxKind.ExportKeyword)];
 const isNamed = (name) => (member) => member.name.text === name;
 
-const ast = await openapiTS(new URL("../api/openapi.yaml", import.meta.url));
+const ast = await openapiTS(new URL("../api/openapi.yaml", import.meta.url), {
+  // File gửi lên hoặc tải về: mặc định sinh ra `string`, mà trong code luôn là Blob hoặc File
+  transform: (schema) => (schema.contentMediaType ? f.createTypeReferenceNode("Blob") : undefined),
+});
 const components = ast.find((node) => ts.isInterfaceDeclaration(node) && node.name.text === "components");
 const schemas = components.members.find(isNamed("schemas")).type.members;
 

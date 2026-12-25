@@ -6306,7 +6306,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** @description File cần tải lên */
-                    file: string;
+                    file: Blob;
                 };
             };
         };
@@ -7935,7 +7935,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": Blob;
                 };
             };
             400: components["responses"]["E400"];
@@ -7992,7 +7992,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** @description File `.xlsx`, tối đa 5MB */
-                    file: string;
+                    file: Blob;
                     /**
                      * @description `PRODUCT` sản phẩm. Nhập phiếu mua hàng bằng Excel để sau
                      * @example PRODUCT
@@ -8200,7 +8200,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": Blob;
                 };
             };
             401: components["responses"]["E401"];
@@ -8264,7 +8264,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": Blob;
                 };
             };
             400: components["responses"]["E400"];
@@ -8283,7 +8283,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** @description Từ 1 tới 50 ảnh */
-                    files: string[];
+                    files: Blob[];
                 };
             };
         };
