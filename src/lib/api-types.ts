@@ -7293,7 +7293,7 @@ export interface components {
              *     }
              */
             fields: {
-                [key: string]: unknown;
+                [key: string]: string;
             };
             /**
              * Format: uri

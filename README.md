@@ -44,6 +44,16 @@ try {
 - Nút Google, Facebook phải **chuyển trang** (`window.location.href = "/api/v1/auth/oauth/google?returnTo=/gio-hang"`), không gọi bằng `fetch`.
 - Từng API có ví dụ ở `datn-backend/docs/api/`, danh sách ở `datn-backend/docs/13-danh-sach-api.md`.
 
+## Tải ảnh, tài liệu
+
+```ts
+import { uploadFile } from "@/lib/upload";
+
+const url = await uploadFile(file, "PRODUCT_IMAGE"); // file lấy từ <input type="file">
+```
+
+Hàm tự xin chữ ký ở backend, gửi thẳng file lên Cloudinary rồi trả về đường dẫn để lưu. Backend chưa điền mã Cloudinary thì ném `SERVICE_UNAVAILABLE`; Cloudinary không nhận file thì ném `UPLOAD_FAILED`, lý do nằm ở `error.details.reason`.
+
 ## Khi backend đổi API
 
 ```bash

@@ -16350,7 +16350,8 @@ components:
           example: https://api.cloudinary.com/v1_1/demo/image/upload
         fields:
           type: object
-          additionalProperties: true
+          additionalProperties:
+            type: string
           description: Các trường phải gửi kèm file, giữ nguyên không sửa
           example:
             api_key: '123456789012345'

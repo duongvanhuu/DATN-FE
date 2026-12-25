@@ -28,8 +28,11 @@ type ApiErrorBody = components["schemas"]["ApiError"];
 export class ApiError extends Error {
   constructor(
     readonly status: number,
-    /** NETWORK_ERROR: không gọi được backend, hoặc nhận về thứ không phải JSON theo khung. */
-    readonly code: ErrorCode | "NETWORK_ERROR",
+    /**
+     * NETWORK_ERROR: không gọi được backend, hoặc nhận về thứ không phải JSON theo khung.
+     * UPLOAD_FAILED: backend đã cấp chữ ký nhưng Cloudinary không nhận file.
+     */
+    readonly code: ErrorCode | "NETWORK_ERROR" | "UPLOAD_FAILED",
     message: string,
     readonly fields: ApiErrorBody["fields"] = [],
     readonly details: ApiErrorBody["details"] = null,
@@ -70,7 +73,7 @@ export async function unwrap<T>(
   throw new ApiError(result.response.status, code, message, fields, details, body.traceId);
 }
 
-function networkError(status: number) {
+export function networkError(status: number) {
   return new ApiError(status, "NETWORK_ERROR", "Không kết nối được máy chủ, vui lòng thử lại");
 }
 
