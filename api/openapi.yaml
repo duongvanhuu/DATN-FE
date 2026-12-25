@@ -597,6 +597,36 @@ paths:
         '404':
           $ref: '#/components/responses/E404'
       description: Mở được cả sản phẩm ngừng bán (`DISCONTINUED`), để đường dẫn trên Google không bị hỏng.
+  /sitemap/products:
+    get:
+      tags:
+      - Sản phẩm
+      operationId: listSitemapProducts
+      summary: Đường dẫn của mọi sản phẩm đang bán, để tạo sitemap cho Google
+      x-phase: 1
+      security: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/SitemapEntry'
+                  meta:
+                    type: 'null'
+      description: Next.js gọi khi dựng `/sitemap.xml`. Đường dẫn của danh mục lấy ở `GET /categories`.
   /variants/offers:
     get:
       tags:
@@ -5409,6 +5439,7 @@ paths:
       - 'Admin: Nhập Excel'
       operationId: downloadImportTemplate
       summary: File mẫu, cột thông số theo danh mục
+      description: Có `categoryId` thì thêm các cột thông số của danh mục đó, không có thì chỉ gồm các cột chung.
       x-phase: 2
       x-permission: product.import
       security:
@@ -5478,6 +5509,8 @@ paths:
       - 'Admin: Nhập Excel'
       operationId: createImport
       summary: Tải file lên, kiểm tra ở nền
+      description: Trả lời ngay. Hỏi lại `GET /admin/imports/{importId}` mỗi giây tới khi `VALIDATED` hoặc `FAILED`. Thiếu cột, cột lạ, quá 5.000
+        dòng thì `FAILED` kèm lý do.
       x-phase: 2
       x-permission: product.import
       security:
@@ -5496,25 +5529,24 @@ paths:
                 file:
                   type: string
                   contentMediaType: application/octet-stream
-                  description: File cần tải lên
+                  description: File `.xlsx`, tối đa 5MB
                 type:
                   type: string
                   enum:
                   - PRODUCT
-                  - PURCHASE
-                  description: '`PRODUCT` sản phẩm, `PURCHASE` phiếu nhập hàng'
+                  description: '`PRODUCT` sản phẩm. Nhập phiếu mua hàng bằng Excel để sau'
                   example: PRODUCT
                 mode:
                   type: string
                   enum:
                   - CREATE_ONLY
                   - UPSERT
-                  description: '`CREATE_ONLY` chỉ thêm mới, `UPSERT` có rồi thì cập nhật'
+                  description: '`CREATE_ONLY` chỉ thêm mới, SKU đã có thì bỏ qua. `UPSERT` có rồi thì cập nhật'
                   example: CREATE_ONLY
                 warehouseId:
                   type: integer
                   format: int64
-                  description: Kho nhận hàng, bắt buộc khi `type` là `PURCHASE`
+                  description: Kho nhận tồn đầu kỳ. Bắt buộc khi file có điền cột Tồn đầu kỳ
                   example: 1
       responses:
         '202':
@@ -5541,8 +5573,10 @@ paths:
                   id: 44
                   type: PRODUCT
                   mode: UPSERT
+                  warehouseId: 1
                   fileName: san-pham-thang-12.xlsx
                   status: UPLOADED
+                  failureReason: null
                   totalRows: 0
                   processedRows: 0
                   errorRows: 0
@@ -5610,6 +5644,7 @@ paths:
       - 'Admin: Nhập Excel'
       operationId: cancelImport
       summary: Huỷ job chưa nhập
+      description: Chỉ huỷ được trước khi xác nhận.
       x-phase: 2
       x-errors:
       - INVALID_TRANSITION
@@ -5719,6 +5754,8 @@ paths:
       - 'Admin: Nhập Excel'
       operationId: downloadImportErrors
       summary: File Excel gốc kèm cột lỗi
+      description: Ô sai được tô đỏ, thêm cột Lỗi ở cuối. Nhập xong rồi thì chỉ gồm các dòng chưa vào được, sửa xong tải lên lại. File không có
+        dòng lỗi thì 404.
       x-phase: 2
       x-permission: product.import
       security:
@@ -5752,6 +5789,7 @@ paths:
       - 'Admin: Nhập Excel'
       operationId: confirmImport
       summary: Bắt đầu nhập các dòng hợp lệ
+      description: Mỗi sản phẩm vào trọn vẹn hoặc không vào. Đóng trang vẫn chạy tiếp. Không có dòng nào nhập được thì 409.
       x-phase: 2
       x-errors:
       - INVALID_TRANSITION
@@ -5800,6 +5838,7 @@ paths:
       - 'Admin: Nhập Excel'
       operationId: exportProducts
       summary: Xuất đúng định dạng file mẫu
+      description: Sửa rồi nhập lại được với `UPSERT`. Hai cột tồn kho để trống. Quá 5.000 dòng thì 400, hãy chọn danh mục.
       x-phase: 2
       x-permission: product.import
       security:
@@ -5832,7 +5871,11 @@ paths:
       - 'Admin: Nhập Excel'
       operationId: bulkUploadImages
       summary: Gắn ảnh hàng loạt theo tên file là SKU
+      description: 'Tên file là SKU, thêm `_2`, `_3` nếu có nhiều ảnh: `DT-14W-1K.jpg`, `DT-14W-1K_2.jpg`. Ảnh JPG, PNG, WebP, mỗi ảnh tối đa
+        5MB, cả lần gửi tối đa 60MB. Gửi lại đúng ảnh cũ thì không bị thêm hai lần. SKU có dấu `/` thì gắn ở form sản phẩm.'
       x-phase: 2
+      x-errors:
+      - SERVICE_UNAVAILABLE
       x-permission: product.import
       security:
       - cookieAuth: []
@@ -5851,7 +5894,8 @@ paths:
                   items:
                     type: string
                     contentMediaType: application/octet-stream
-                  description: Tối đa 50 ảnh, tên file là SKU
+                  description: Từ 1 tới 50 ảnh
+                  minItems: 1
       responses:
         '207':
           description: Kết quả từng phần tử
@@ -5877,14 +5921,14 @@ paths:
                   succeeded: 1
                   failed: 1
                   results:
-                  - key: DH261225000001
+                  - key: DT-14W-1K.jpg
                     success: true
                     code: null
                     message: null
-                  - key: DH261225000002
+                  - key: DT-14W-2K.jpg
                     success: false
-                    code: INVALID_TRANSITION
-                    message: Đơn đã bị huỷ
+                    code: NOT_FOUND
+                    message: Không có SKU này
                 meta: null
         '400':
           $ref: '#/components/responses/E400'
@@ -5894,6 +5938,8 @@ paths:
           $ref: '#/components/responses/E403'
         '413':
           $ref: '#/components/responses/E413'
+        '503':
+          $ref: '#/components/responses/E503'
   /admin/warehouses:
     get:
       tags:
@@ -5979,9 +6025,11 @@ paths:
       - 'Admin: Kho'
       operationId: adminUpdateWarehouse
       summary: Sửa kho
+      description: 'Kho còn hàng, hoặc đang là kho mặc định, thì không tắt được: 409 `IN_USE`.'
       x-phase: 2
       x-errors:
       - DUPLICATE
+      - IN_USE
       x-permission: inventory.write
       security:
       - cookieAuth: []
@@ -6170,6 +6218,8 @@ paths:
       - 'Admin: Kho'
       operationId: adminListInventory
       summary: Tồn kho theo biến thể và kho
+      description: Mỗi dòng là một biến thể ở một kho, gồm cả hàng đang về mà chưa từng có trong kho. `lowStock=true` chỉ lấy hàng đang bán, ở
+        kho đang dùng, tồn đã xuống tới ngưỡng.
       x-phase: 2
       x-permission: inventory.read
       security:
@@ -6229,6 +6279,7 @@ paths:
       - 'Admin: Kho'
       operationId: adminUpdateInventory
       summary: Sửa ngưỡng cảnh báo, vị trí kệ. Không sửa được số tồn
+      description: Kho chưa từng có biến thể này thì tạo dòng tồn bằng 0, để đặt được ngưỡng trước khi hàng về.
       x-phase: 2
       x-permission: inventory.write
       security:
@@ -6289,6 +6340,7 @@ paths:
       - 'Admin: Kho'
       operationId: adminListMovements
       summary: Thẻ kho
+      description: Mới nhất trước.
       x-phase: 2
       x-permission: inventory.read
       security:
@@ -6407,6 +6459,7 @@ paths:
       - 'Admin: Kho'
       operationId: adminCreateStockDoc
       summary: Tạo phiếu nháp
+      description: Phiếu nháp chưa đổi tồn. Không lập được phiếu tồn đầu kỳ ở đây, nó tự có khi thêm sản phẩm.
       x-phase: 2
       x-permission: inventory.write
       security:
@@ -6464,12 +6517,16 @@ paths:
                 success: true
                 data:
                   id: 71
-                  code: PN261225001
+                  code: PN-000071
                   type: PURCHASE
                   status: DRAFT
                   warehouseId: 1
+                  warehouseCode: HN01
                   toWarehouseId: null
+                  toWarehouseCode: null
                   supplierId: 1
+                  supplierName: Nhà cung cấp A
+                  supplierInvoice: HD-0098
                   totalAmount: 400000
                   expectedAt: '2026-12-30'
                   note: Hàng về đợt 12
@@ -6477,10 +6534,12 @@ paths:
                   - variantId: 15
                     sku: TR-2N2222
                     productName: Transistor 2N2222 NPN
+                    variantName: TO-92
                     quantity: 500
                     systemQty: null
                     unitCost: 800
                   createdBy: Trần Thị B
+                  completedBy: null
                   createdAt: '2026-12-25T03:00:00Z'
                   completedAt: null
                 meta: null
@@ -6539,6 +6598,7 @@ paths:
       - 'Admin: Kho'
       operationId: adminUpdateStockDoc
       summary: Sửa phiếu nháp
+      description: 'Chỉ sửa được phiếu nháp. Phiếu kiểm kho: dòng nào đổi số đếm thì ghi lại tồn hệ thống tại lúc đó, dòng không đổi thì giữ nguyên.'
       x-phase: 2
       x-errors:
       - INVALID_TRANSITION
@@ -6594,12 +6654,16 @@ paths:
                 success: true
                 data:
                   id: 71
-                  code: PN261225001
+                  code: PN-000071
                   type: PURCHASE
                   status: DRAFT
                   warehouseId: 1
+                  warehouseCode: HN01
                   toWarehouseId: null
+                  toWarehouseCode: null
                   supplierId: 1
+                  supplierName: Nhà cung cấp A
+                  supplierInvoice: HD-0098
                   totalAmount: 400000
                   expectedAt: '2026-12-30'
                   note: Hàng về đợt 12
@@ -6607,10 +6671,12 @@ paths:
                   - variantId: 15
                     sku: TR-2N2222
                     productName: Transistor 2N2222 NPN
+                    variantName: TO-92
                     quantity: 500
                     systemQty: null
                     unitCost: 800
                   createdBy: Trần Thị B
+                  completedBy: null
                   createdAt: '2026-12-25T03:00:00Z'
                   completedAt: null
                 meta: null
@@ -6630,6 +6696,8 @@ paths:
       - 'Admin: Kho'
       operationId: adminCompleteStockDoc
       summary: 'Hoàn tất: ghi sổ kho, đổi tồn, tính lại giá vốn'
+      description: Không làm lại được. Chuyển, huỷ hay kiểm kho làm tồn xuống dưới số khách đang đặt thì trả 409 `OUT_OF_STOCK`, không ghi gì
+        cả. Nhập sai thì lập phiếu kiểm kho để chỉnh.
       x-phase: 2
       x-errors:
       - INVALID_TRANSITION
@@ -10117,8 +10185,8 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminPublishPolicy
       summary: Đăng phiên bản mới, không sửa bản cũ
-      description: >-
-        Số phiên bản tự tăng theo từng loại. Muốn huỷ một bản đã hẹn giờ thì đăng bản khác với đúng thời điểm đó, bản có số lớn hơn được dùng.
+      description: Số phiên bản tự tăng theo từng loại. Muốn huỷ một bản đã hẹn giờ thì đăng bản khác với đúng thời điểm đó, bản có số lớn hơn
+        được dùng.
       x-phase: 1
       x-permission: content.write
       security:
@@ -10255,9 +10323,8 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminUpdateStaff
       summary: Đổi vai trò, khoá tài khoản
-      description: >-
-        Có tác dụng ngay. Khoá thì đăng xuất mọi thiết bị. Khoá hoặc bỏ vai trò của quản trị viên cuối cùng thì trả 409
-        `LAST_ADMIN`; người chưa đặt mật khẩu không được tính là còn quản trị viên.
+      description: Có tác dụng ngay. Khoá thì đăng xuất mọi thiết bị. Khoá hoặc bỏ vai trò của quản trị viên cuối cùng thì trả 409 `LAST_ADMIN`;
+        người chưa đặt mật khẩu không được tính là còn quản trị viên.
       x-phase: 1
       x-errors:
       - LAST_ADMIN
@@ -10394,9 +10461,8 @@ paths:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminSetRolePermissions
       summary: Đặt quyền cho vai trò
-      description: >-
-        Có tác dụng ngay với mọi nhân viên đang giữ vai trò. Vai trò `ADMIN` luôn có đủ quyền, không sửa được (403).
-        Quyền `user.manage` chỉ dành cho `ADMIN`, gửi cho vai trò khác thì trả 400.
+      description: Có tác dụng ngay với mọi nhân viên đang giữ vai trò. Vai trò `ADMIN` luôn có đủ quyền, không sửa được (403). Quyền `user.manage`
+        chỉ dành cho `ADMIN`, gửi cho vai trò khác thì trả 400.
       x-phase: 1
       x-permission: user.manage
       security:
@@ -10840,7 +10906,7 @@ components:
                 retryAfterSeconds: 60
             traceId: 9f1c2a
     E503:
-      description: Cổng thanh toán, hãng vận chuyển hoặc Redis không phản hồi
+      description: Cổng thanh toán, hãng vận chuyển, Redis hoặc nơi lưu ảnh không phản hồi
       content:
         application/json:
           schema:
@@ -10935,7 +11001,8 @@ components:
           action: Bỏ mã, báo lý do
         POLICY_OUTDATED:
           status: 409
-          action: 'Chính sách vừa đổi, cho khách đọc và đồng ý lại. Đọc lại `/policies/{type}` bằng `cache: "reload"`, vì trình duyệt giữ bản cũ tối đa 5 phút'
+          action: 'Chính sách vừa đổi, cho khách đọc và đồng ý lại. Đọc lại `/policies/{type}` bằng `cache: "reload"`, vì trình duyệt giữ bản
+            cũ tối đa 5 phút'
         ORDER_NOT_PAYABLE:
           status: 409
           action: 'Đơn đã trả, đã huỷ hoặc quá hạn: tải lại đơn'
@@ -11295,10 +11362,14 @@ components:
       - brandName
       - sku
       - mpn
+      - variantId
+      - minOrderQty
       - priceFrom
       - priceTo
       - compareAtPrice
+      - firstTier
       - inStock
+      - available
       - variantCount
       - ratingAvg
       - ratingCount
@@ -11343,6 +11414,20 @@ components:
           - 'null'
           description: Mã của nhà sản xuất
           example: 2N2222ATA
+        variantId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Mã để thêm thẳng vào giỏ, `null` nếu sản phẩm có nhiều biến thể vì khách phải chọn trước
+          example: 15
+        minOrderQty:
+          type:
+          - integer
+          - 'null'
+          format: int32
+          description: Số lượng mua tối thiểu, `null` nếu sản phẩm có nhiều biến thể
+          example: 10
         priceFrom:
           type: integer
           format: int64
@@ -11363,10 +11448,20 @@ components:
           minimum: 0
           description: Giá gạch ngang, `null` nếu không giảm giá. Đồng, số nguyên
           example: 2000
+        firstTier:
+          oneOf:
+          - $ref: '#/components/schemas/PriceTier'
+          - type: 'null'
+          description: Mốc giá sỉ đầu tiên của biến thể rẻ nhất, theo giá chung cho mọi khách. `null` nếu không có giá sỉ
         inStock:
           type: boolean
           description: Còn hàng không
           example: true
+        available:
+          type: integer
+          format: int64
+          description: Số lượng bán được ngay, cộng mọi biến thể
+          example: 860
         variantCount:
           type: integer
           format: int32
@@ -11657,6 +11752,8 @@ components:
       - breadcrumbs
       - shortDescription
       - descriptionHtml
+      - metaTitle
+      - metaDescription
       - originCountry
       - isRohs
       - lifecycleStatus
@@ -11718,6 +11815,18 @@ components:
           - 'null'
           description: Mô tả chi tiết, HTML đã lọc mã độc
           example: <p>Transistor NPN dùng cho mạch khuếch đại và đóng cắt.</p>
+        metaTitle:
+          type:
+          - string
+          - 'null'
+          description: Tiêu đề trên Google do admin tự viết, `null` thì frontend ghép từ tên và mã
+          example: Transistor 2N2222 NPN TO-92 giá sỉ
+        metaDescription:
+          type:
+          - string
+          - 'null'
+          description: Mô tả trên Google do admin tự viết, `null` thì frontend dùng `shortDescription`
+          example: Transistor 2N2222 vỏ TO-92, 40V 600mA. Có sẵn datasheet, giá sỉ từ 100 con.
         originCountry:
           type:
           - string
@@ -11795,6 +11904,21 @@ components:
           items:
             $ref: '#/components/schemas/Document'
           description: Datasheet, sơ đồ mạch, mã nguồn, video
+    SitemapEntry:
+      type: object
+      required:
+      - slug
+      - updatedAt
+      properties:
+        slug:
+          type: string
+          description: Phần cuối của đường dẫn trang
+          example: transistor-2n2222-npn
+        updatedAt:
+          type: string
+          format: date-time
+          description: Lần sửa gần nhất
+          example: '2026-12-25T03:00:00Z'
     VariantOffer:
       type: object
       description: Giá và tồn kho của đúng khách đang xem, không cache
@@ -15325,19 +15449,22 @@ components:
         warehouseId:
           type: integer
           format: int64
-          description: Mã kho
+          description: Mã kho, phải đang dùng
           example: 1
         quantity:
           type: integer
           format: int32
           description: Số lượng
           example: 100
+          minimum: 1
+          maximum: 1000000
         unitCost:
           type: integer
           format: int64
           minimum: 0
-          description: Giá nhập một cái. Đồng, số nguyên
+          description: Giá vốn một cái. Đồng, số nguyên
           example: 800
+          maximum: 1000000000
     AdminPriceTier:
       type: object
       required:
@@ -15366,8 +15493,8 @@ components:
           example: 1370
     AdminVariantInput:
       type: object
-      description: '`id` để trống là biến thể mới. `openingStock` chỉ nhận khi tạo biến thể mới, và chưa dùng được trước khi có phần kho (giai
-        đoạn 2).'
+      description: '`id` để trống là biến thể mới. `openingStock` chỉ nhận khi tạo biến thể mới, hệ thống tự lập một phiếu tồn đầu kỳ đã hoàn
+        tất.'
       required:
       - sku
       - price
@@ -16502,8 +16629,10 @@ components:
       - id
       - type
       - mode
+      - warehouseId
       - fileName
       - status
+      - failureReason
       - totalRows
       - processedRows
       - errorRows
@@ -16523,8 +16652,7 @@ components:
           type: string
           enum:
           - PRODUCT
-          - PURCHASE
-          description: '`PRODUCT` sản phẩm, `PURCHASE` phiếu nhập hàng'
+          description: '`PRODUCT` sản phẩm. Nhập phiếu mua hàng bằng Excel để sau'
           example: PRODUCT
         mode:
           type: string
@@ -16533,6 +16661,13 @@ components:
           - UPSERT
           description: '`CREATE_ONLY` chỉ thêm mới, `UPSERT` có rồi thì cập nhật'
           example: UPSERT
+        warehouseId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Kho nhận tồn đầu kỳ, `null` nếu không chọn
+          example: 1
         fileName:
           type: string
           description: Tên file đã tải lên
@@ -16548,8 +16683,14 @@ components:
           - FAILED
           - CANCELLED
           description: '`UPLOADED` đã tải, `VALIDATING` đang kiểm tra, `VALIDATED` chờ xác nhận, `IMPORTING` đang nhập, `COMPLETED` xong, `FAILED`
-            lỗi, `CANCELLED` đã huỷ'
+            cả file không dùng được, `CANCELLED` đã huỷ'
           example: VALIDATED
+        failureReason:
+          type:
+          - string
+          - 'null'
+          description: Vì sao cả file bị từ chối, chỉ có khi `FAILED`
+          example: null
         totalRows:
           type: integer
           format: int32
@@ -16558,29 +16699,29 @@ components:
         processedRows:
           type: integer
           format: int32
-          description: Đã xử lý
+          description: Trước khi xác nhận là số dòng đã kiểm tra, sau đó là số dòng đã nhập xong hoặc bị loại
           example: 120
         errorRows:
           type: integer
           format: int32
-          description: Số dòng lỗi
+          description: Số dòng không nhập được, gồm cả dòng đúng nhưng cùng sản phẩm với dòng sai
           example: 2
         createdCount:
           type: integer
           format: int32
-          description: Số dòng thêm mới
+          description: Số dòng thêm mới. Trước khi xác nhận là số dự kiến
           example: 100
         updatedCount:
           type: integer
           format: int32
-          description: Số dòng cập nhật
+          description: Số dòng cập nhật. Trước khi xác nhận là số dự kiến
           example: 18
         duplicateOfJobId:
           type:
           - integer
           - 'null'
           format: int64
-          description: Trùng nội dung với lần nhập nào, `null` nếu không trùng
+          description: Trùng nội dung với lần đã nhập nào, `null` nếu không trùng. Chỉ để cảnh báo
           example: null
         createdBy:
           type: string
@@ -16606,12 +16747,12 @@ components:
       properties:
         column:
           type: string
-          description: Tên cột bị lỗi
-          example: Gia_Ban
+          description: Tên cột bị lỗi, đúng như trong file
+          example: Giá bán
         message:
           type: string
           description: Lỗi của ô này
-          example: Giá phải là số nguyên lớn hơn 0
+          example: '"2,5k" không phải số nguyên'
     ImportRow:
       type: object
       required:
@@ -16673,7 +16814,7 @@ components:
         code:
           type: string
           maxLength: 20
-          description: Mã kho, không trùng
+          description: Mã kho, không trùng, tự viết hoa
           example: HN01
         name:
           type: string
@@ -16692,7 +16833,7 @@ components:
           - integer
           - 'null'
           format: int32
-          description: Mã tỉnh/thành
+          description: Mã tỉnh/thành. Có thì phải có cả `wardId`
           example: 1
         wardId:
           type:
@@ -16717,15 +16858,15 @@ components:
           example: 885
         isDefaultOnline:
           type: boolean
-          description: Kho xuất hàng cho đơn online
+          description: 'Kho xuất hàng cho đơn online. Luôn có đúng một kho: kho đầu tiên tự được chọn, chọn kho khác thì kho cũ thôi'
           example: true
         allowPickup:
           type: boolean
-          description: Cho khách tới lấy
+          description: Cho khách tới lấy. Mặc định là không
           example: true
         isActive:
           type: boolean
-          description: Đang dùng hay đã tắt
+          description: Đang dùng hay đã tắt. Mặc định là đang dùng
           example: true
     Warehouse:
       allOf:
@@ -16781,7 +16922,7 @@ components:
           example: TR-2N2222
         productName:
           type: string
-          description: Tên sản phẩm lúc mua
+          description: Tên sản phẩm
           example: Transistor 2N2222 NPN
         variantName:
           type:
@@ -16811,7 +16952,7 @@ components:
         incoming:
           type: integer
           format: int32
-          description: Đang về, theo phiếu nhập nháp
+          description: Đang về, theo các phiếu nhập còn nháp
           example: 500
         reorderPoint:
           type: integer
@@ -16834,19 +16975,27 @@ components:
       type: object
       properties:
         reorderPoint:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int32
+          minimum: 0
+          maximum: 1000000
           description: Tồn xuống tới mức này thì báo sắp hết
           example: 100
         binLocation:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 30
-          description: Vị trí trên kệ
+          description: Vị trí trên kệ. Gửi chuỗi rỗng là xoá
           example: A-03-12
+      description: Bỏ trống hoặc gửi `null` là giữ nguyên.
     Movement:
       type: object
       required:
       - id
+      - warehouseCode
       - type
       - quantity
       - balanceAfter
@@ -16861,6 +17010,10 @@ components:
           format: int64
           description: Mã nội bộ
           example: 15
+        warehouseCode:
+          type: string
+          description: Mã kho
+          example: HN01
         type:
           type: string
           enum:
@@ -16906,7 +17059,7 @@ components:
           type:
           - string
           - 'null'
-          description: Người tạo
+          description: Người làm, `null` nếu hệ thống tự làm
           example: Trần Thị B
         createdAt:
           type: string
@@ -16922,7 +17075,7 @@ components:
         code:
           type: string
           maxLength: 20
-          description: Mã nhà cung cấp, không trùng
+          description: Mã nhà cung cấp, không trùng, tự viết hoa
           example: NCC01
         name:
           type: string
@@ -16943,6 +17096,7 @@ components:
           format: email
           description: Email
           example: a@example.com
+          maxLength: 254
         address:
           type:
           - string
@@ -16959,7 +17113,7 @@ components:
           example: '0100000000'
         isActive:
           type: boolean
-          description: Đang dùng hay đã tắt
+          description: Đang dùng hay đã tắt. Mặc định là đang dùng
           example: true
     Supplier:
       allOf:
@@ -16993,13 +17147,18 @@ components:
         quantity:
           type: integer
           format: int32
-          description: Số lượng. Kiểm kho thì là số đếm được
+          description: Số lượng, lớn hơn 0. Riêng kiểm kho là số đếm được, có thể bằng 0
           example: 500
+          minimum: 0
+          maximum: 1000000
         unitCost:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
           minimum: 0
-          description: Giá nhập một cái. Đồng, số nguyên
+          maximum: 1000000000
+          description: Giá nhập một cái, bắt buộc với phiếu nhập, loại khác bỏ qua. Đồng, số nguyên
           example: 800
     StockDocInput:
       type: object
@@ -17023,27 +17182,37 @@ components:
           description: Kho nhập. Với chuyển kho là kho gửi đi, với kiểm kho là kho được kiểm
           example: 1
         toWarehouseId:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
-          description: Kho nhận, chỉ dùng khi chuyển kho
+          description: Kho nhận, bắt buộc và chỉ dùng khi chuyển kho
           example: 2
         supplierId:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
-          description: Nhà cung cấp, chỉ dùng khi nhập hàng
+          description: Nhà cung cấp, bắt buộc và chỉ dùng khi nhập hàng
           example: 1
         supplierInvoice:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 50
-          description: Số hoá đơn của nhà cung cấp
+          description: Số hoá đơn của nhà cung cấp, chỉ dùng khi nhập hàng
           example: HD-0098
         expectedAt:
-          type: string
+          type:
+          - string
+          - 'null'
           format: date
-          description: Dự kiến hàng về
+          description: Dự kiến hàng về, chỉ dùng khi nhập hàng
           example: '2026-12-30'
         note:
-          type: string
+          type:
+          - string
+          - 'null'
           maxLength: 500
           description: Ghi chú
           example: Hàng về đợt 12
@@ -17051,13 +17220,17 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/StockDocItem'
-          description: Các dòng hàng
+          description: Các dòng hàng, mỗi biến thể một dòng
+          minItems: 1
+          maxItems: 1000
+      description: Trường không dùng cho loại phiếu đang lập thì bỏ trống. Khi sửa không đổi được `type`.
     StockDocLine:
       type: object
       required:
       - variantId
       - sku
       - productName
+      - variantName
       - quantity
       - systemQty
       - unitCost
@@ -17073,8 +17246,14 @@ components:
           example: TR-2N2222
         productName:
           type: string
-          description: Tên sản phẩm lúc mua
+          description: Tên sản phẩm
           example: Transistor 2N2222 NPN
+        variantName:
+          type:
+          - string
+          - 'null'
+          description: Tên biến thể, `null` nếu chỉ có một biến thể
+          example: TO-92
         quantity:
           type: integer
           format: int32
@@ -17085,13 +17264,15 @@ components:
           - integer
           - 'null'
           format: int32
-          description: Tồn trên hệ thống lúc kiểm kho, `null` với loại phiếu khác
+          description: Tồn trên hệ thống lúc ghi số đếm, `null` với loại phiếu khác. Hoàn tất thì tồn đổi đúng bằng `quantity - systemQty`
           example: null
         unitCost:
-          type: integer
+          type:
+          - integer
+          - 'null'
           format: int64
           minimum: 0
-          description: Giá nhập một cái. Đồng, số nguyên
+          description: Giá nhập một cái, `null` với phiếu chuyển, kiểm và huỷ. Đồng, số nguyên
           example: 800
     StockDoc:
       type: object
@@ -17101,13 +17282,18 @@ components:
       - type
       - status
       - warehouseId
+      - warehouseCode
       - toWarehouseId
+      - toWarehouseCode
       - supplierId
+      - supplierName
+      - supplierInvoice
       - totalAmount
       - expectedAt
       - note
       - items
       - createdBy
+      - completedBy
       - createdAt
       - completedAt
       properties:
@@ -17118,8 +17304,8 @@ components:
           example: 71
         code:
           type: string
-          description: Mã phiếu
-          example: PN261225001
+          description: Mã phiếu. `DK` tồn đầu kỳ, `PN` nhập, `CK` chuyển, `KK` kiểm, `XH` huỷ
+          example: PN-000071
         type:
           type: string
           enum:
@@ -17143,6 +17329,10 @@ components:
           format: int64
           description: Mã kho
           example: 1
+        warehouseCode:
+          type: string
+          description: Mã kho, để hiện
+          example: HN01
         toWarehouseId:
           type:
           - integer
@@ -17150,18 +17340,36 @@ components:
           format: int64
           description: Kho nhận, `null` nếu không phải chuyển kho
           example: null
+        toWarehouseCode:
+          type:
+          - string
+          - 'null'
+          description: Mã kho nhận, `null` nếu không phải chuyển kho
+          example: null
         supplierId:
           type:
           - integer
           - 'null'
           format: int64
-          description: Mã nhà cung cấp
+          description: Mã nhà cung cấp, `null` nếu không phải phiếu nhập
           example: 1
+        supplierName:
+          type:
+          - string
+          - 'null'
+          description: Tên nhà cung cấp
+          example: Nhà cung cấp A
+        supplierInvoice:
+          type:
+          - string
+          - 'null'
+          description: Số hoá đơn của nhà cung cấp
+          example: HD-0098
         totalAmount:
           type: integer
           format: int64
           minimum: 0
-          description: Tổng tiền phiếu. Đồng, số nguyên
+          description: Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0. Đồng, số nguyên
           example: 400000
         expectedAt:
           type:
@@ -17184,6 +17392,12 @@ components:
         createdBy:
           type: string
           description: Người tạo
+          example: Trần Thị B
+        completedBy:
+          type:
+          - string
+          - 'null'
+          description: Người hoàn tất, `null` nếu chưa hoàn tất
           example: Trần Thị B
         createdAt:
           type: string
@@ -17217,7 +17431,7 @@ components:
         code:
           type: string
           description: Mã phiếu
-          example: PN261225001
+          example: PN-000071
         type:
           type: string
           enum:
@@ -17250,7 +17464,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: Tổng tiền phiếu. Đồng, số nguyên
+          description: Tổng tiền phiếu nhập hoặc tồn đầu kỳ, loại khác là 0. Đồng, số nguyên
           example: 400000
         createdAt:
           type: string

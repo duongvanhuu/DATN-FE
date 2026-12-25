@@ -12,7 +12,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "api:sync": "node -e \"fs.copyFileSync('../datn-backend/api/openapi.yaml','api/openapi.yaml')\" && npm run api:types",
-    "api:types": "openapi-typescript api/openapi.yaml -o src/lib/api-types.ts",
+    "api:types": "node scripts/api-types.mjs",
     "api:mock": "npx --yes @stoplight/prism-cli@5 mock -p 4010 api/openapi.yaml"
   },
   "dependencies": {
