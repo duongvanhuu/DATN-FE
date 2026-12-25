@@ -1,24 +1,16 @@
 "use client";
 
 import { cn } from "cn";
-import useEmblaCarousel from "embla-carousel-react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import type { ReactNode } from "react";
+
+import { useCarousel } from "@/components/use-carousel";
 
 export type Slide = { id: string; title: string; note: string; content: ReactNode };
 
 /** Banner vuốt được, có mục lục ở dưới. Không tự chạy, vì banner tự chạy hay bị bỏ qua và làm khách bấm nhầm. */
 export function Banner({ slides }: { slides: Slide[] }) {
-  const [ref, embla] = useEmblaCarousel({ loop: true });
-  const [selected, setSelected] = useState(0);
-
-  useEffect(() => {
-    if (!embla) return;
-    const update = () => setSelected(embla.selectedScrollSnap());
-    embla.on("select", update);
-    return () => void embla.off("select", update);
-  }, [embla]);
-
+  const { ref, embla, selected } = useCarousel();
   return (
     <section aria-label="Nổi bật" aria-roledescription="băng chuyền" className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-card">
       <div className="relative flex-1">

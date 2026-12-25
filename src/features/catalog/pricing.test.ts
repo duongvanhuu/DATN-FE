@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toValidQuantity, unitPriceFor } from "./pricing";
+import { priceSteps, toValidQuantity, unitPriceFor } from "./pricing";
 
 const tiers = [
   { minQuantity: 100, unitPrice: 150 },
@@ -38,5 +38,19 @@ describe("toValidQuantity", () => {
 
   it("bán lẻ từng món thì giữ nguyên số khách gõ", () => {
     expect(toValidQuantity(7, { minOrderQty: 1, orderMultiple: 1 })).toBe(7);
+  });
+});
+
+describe("priceSteps", () => {
+  it("mốc trước dừng ngay dưới mốc sau, mốc cuối không có điểm dừng", () => {
+    expect(priceSteps(200, tiers, 10)).toEqual([
+      { from: 10, to: 99, unitPrice: 200 },
+      { from: 100, to: 999, unitPrice: 150 },
+      { from: 1000, to: null, unitPrice: 90 },
+    ]);
+  });
+
+  it("không có giá sỉ thì chỉ có một mốc", () => {
+    expect(priceSteps(200, [], 1)).toEqual([{ from: 1, to: null, unitPrice: 200 }]);
   });
 });

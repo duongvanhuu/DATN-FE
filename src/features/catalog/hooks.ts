@@ -25,15 +25,16 @@ export function useBestSellers(category: string) {
   });
 }
 
-/** Giá và số còn lại lúc này. Trang được lưu sẵn một phút nên hai số đó phải hỏi lại khi khách mở. */
-export function useOffers(variantIds: number[]) {
+/**
+ * Giá và số còn lại lúc này. Trang được lưu sẵn một phút nên hai số đó phải hỏi lại khi khách mở.
+ * `initial` là số server đã đưa vào HTML, để trang không trống trong lúc chờ.
+ */
+export function useOffers(variantIds: number[], initial?: VariantOffer[]) {
   const ids = variantIds.join(",");
-  return useQuery<Map<number, VariantOffer>, ApiError>({
+  return useQuery<VariantOffer[], ApiError>({
     queryKey: ["offers", ids],
-    queryFn: async () => {
-      const { data } = await unwrap(api.GET("/variants/offers", { params: { query: { ids } } }));
-      return new Map(data.map((offer) => [offer.variantId, offer]));
-    },
+    queryFn: async () => (await unwrap(api.GET("/variants/offers", { params: { query: { ids } } }))).data,
     enabled: variantIds.length > 0,
+    placeholderData: initial,
   });
 }

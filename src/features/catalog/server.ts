@@ -3,7 +3,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { api, unwrap } from "@/lib/api-client";
-import type { CategoryDetail, CategoryNode, Facet, operations, PageMeta, ProductCard, ProductDetail, SitemapEntry } from "@/lib/api-types";
+import type { CategoryDetail, CategoryNode, Facet, operations, PageMeta, ProductCard, ProductDetail, SitemapEntry, VariantOffer } from "@/lib/api-types";
 import { nullIfNotFound } from "@/lib/not-found";
 
 export type ProductQuery = NonNullable<operations["listProducts"]["parameters"]["query"]>;
@@ -42,6 +42,14 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
   cacheLife("minutes");
   cacheTag("products");
   return nullIfNotFound(async () => (await unwrap(api.GET("/products/{slug}", { params: { path: { slug } } }))).data);
+}
+
+/** Giá và tồn để có sẵn trong HTML. Trình duyệt hỏi lại bằng useOffers để ra số mới nhất. */
+export async function getOffers(variantIds: number[]): Promise<VariantOffer[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+  return (await unwrap(api.GET("/variants/offers", { params: { query: { ids: variantIds.join(",") } } }))).data;
 }
 
 export async function getSitemapProducts(): Promise<SitemapEntry[]> {

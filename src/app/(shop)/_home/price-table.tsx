@@ -85,7 +85,7 @@ function Rows({ tab }: { tab: PriceTab }) {
         <tbody>
           {tab.rows.map((variant) => {
             const name = `${tab.label} ${variant.optionValues[0]}`;
-            const offer = offers?.get(variant.id);
+            const offer = offers?.find((o) => o.variantId === variant.id);
             return (
               <tr key={variant.id} className="h-[38px] border-t text-right max-sm:h-12">
                 <td className="text-left">

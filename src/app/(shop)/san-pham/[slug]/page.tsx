@@ -1,0 +1,125 @@
+import { Star } from "lucide-react";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+
+import { Breadcrumbs } from "@/components/breadcrumbs";
+import { JsonLd } from "@/components/json-ld";
+import { BuyBox } from "@/features/catalog/components/buy-box";
+import { ProductGallery } from "@/features/catalog/components/product-gallery";
+import { productJsonLd } from "@/features/catalog/product-json-ld";
+import { getOffers, getProduct } from "@/features/catalog/server";
+import { getStore } from "@/features/content/server";
+import type { ProductDetail } from "@/lib/api-types";
+import { formatCompact, formatMoney, formatNumber, formatRating } from "@/lib/format";
+
+import { DeliveryInfo, Promises } from "./_components/delivery-info";
+import { Documents, Specs } from "./_components/product-info";
+import { BestInGroup, SimilarProducts } from "./_components/similar-products";
+
+type Props = PageProps<"/san-pham/[slug]">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const product = await getProduct((await params).slug);
+  if (!product) return { title: "Không tìm thấy trang", robots: { index: false } };
+  const image = product.images[0]?.url;
+  return {
+    title: product.metaTitle ?? defaultTitle(product),
+    description: product.metaDescription ?? defaultDescription(product),
+    // Các link ?sku=... là cùng một trang, Google chỉ nên lưu trang gốc
+    alternates: { canonical: `/san-pham/${product.slug}` },
+    openGraph: { images: image ? [image] : undefined },
+  };
+}
+
+function defaultTitle({ name, variants }: ProductDetail) {
+  const mpn = variants.length === 1 ? variants[0]?.mpn : null;
+  return mpn && !name.includes(mpn) ? `${name} ${mpn}` : name;
+}
+
+function defaultDescription({ name, specs, unit, variants }: ProductDetail) {
+  const cheapest = variants.toSorted((a, b) => a.price - b.price)[0];
+  const tier = cheapest?.tiers[0];
+  return [
+    `${name}${specs.length > 0 ? `: ${specs.slice(0, 3).map((spec) => `${spec.name.toLowerCase()} ${spec.text}`).join(", ")}` : ""}.`,
+    cheapest && `Giá từ ${formatMoney(cheapest.price)}/${unit.toLowerCase()}${tier ? `, mua từ ${formatNumber(tier.minQuantity)} còn ${formatMoney(tier.unitPrice)}` : ""}.`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+export default function ProductPage({ params }: Props) {
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <ProductContent params={params} />
+    </Suspense>
+  );
+}
+
+async function ProductContent({ params }: Pick<Props, "params">) {
+  const { slug } = await params;
+  const product = (await getProduct(slug)) ?? notFound();
+  const [offers, store] = await Promise.all([getOffers(product.variants.map((v) => v.id)), getStore()]);
+  const group = product.breadcrumbs.at(-1);
+  const root = product.breadcrumbs[0];
+
+  return (
+    <>
+      <Breadcrumbs steps={[...product.breadcrumbs.map((crumb) => ({ name: crumb.name, href: `/danh-muc/${crumb.slug}` })), { name: product.name }]} />
+      {/* Điện thoại: ảnh, tên, khối mua, rồi thông tin. Máy tính: tên ở trên, khối mua là cột phải. */}
+      <div className="mx-auto grid max-w-[1200px] gap-2.5 lg:grid-cols-[minmax(0,1fr)_410px] lg:grid-rows-[auto_auto_1fr] lg:px-2.5">
+        <header className="max-lg:order-2 max-lg:-mb-2.5 max-lg:bg-card max-lg:px-4 max-lg:pt-3 lg:col-span-2">
+          <h1 className="text-lg leading-snug font-bold lg:text-[21px]">{product.name}</h1>
+          <Facts product={product} />
+        </header>
+        <div className="max-lg:order-1">
+          <ProductGallery name={product.name} images={product.images} variants={product.variants} />
+        </div>
+        <aside className="flex flex-col gap-2.5 max-lg:order-3 lg:row-span-2">
+          <BuyBox product={product} initialOffers={offers} hotline={store.hotline} />
+          <DeliveryInfo store={store} />
+          {group && <SimilarProducts category={group.slug} name={group.name} exclude={product.id} />}
+        </aside>
+        <div className="flex min-w-0 flex-col gap-2.5 max-lg:order-4">
+          <Promises warrantyMonths={product.warrantyMonths} />
+          {product.specs.length > 0 && <Specs specs={product.specs} />}
+          {product.documents.length > 0 && <Documents documents={product.documents} />}
+          {product.descriptionHtml && (
+            <section className="bg-card px-4 py-3.5 lg:rounded-lg">
+              <h2 className="text-[17px] font-bold">Mô tả</h2>
+              {/* Backend đã lọc mã độc trước khi lưu, xem HtmlCleaner */}
+              <div className="rich-text" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+            </section>
+          )}
+        </div>
+      </div>
+      {root && <BestInGroup category={root.slug} name={root.name} exclude={product.id} />}
+      <JsonLd data={productJsonLd(product, offers)} />
+    </>
+  );
+}
+
+function Facts({ product }: { product: ProductDetail }) {
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] text-muted-foreground">
+      {product.ratingCount > 0 && (
+        <span className="inline-flex items-center gap-1">
+          <b className="text-foreground">{formatRating(product.ratingAvg)}</b>
+          <Star size={13} className="fill-[#f5a300] text-[#f5a300]" aria-label="sao" />
+          {formatNumber(product.ratingCount)} đánh giá
+        </span>
+      )}
+      {product.soldCount > 0 && <span>Đã bán {formatCompact(product.soldCount)}</span>}
+      {product.brand && <span>Hãng {product.brand.name}</span>}
+    </p>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="wrap grid gap-2.5 pt-10 lg:grid-cols-[minmax(0,1fr)_410px]" aria-hidden="true">
+      <div className="h-[560px] animate-pulse rounded-lg bg-card" />
+      <div className="h-[420px] animate-pulse rounded-lg bg-card" />
+    </div>
+  );
+}

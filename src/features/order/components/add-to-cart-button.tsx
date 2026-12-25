@@ -6,7 +6,7 @@ import { toast } from "sonner";
 
 import { useAddCartItem } from "../hooks";
 
-/** Thêm vào giỏ rồi báo cho khách. Dùng chung cho thẻ hàng, bảng giá và trang sản phẩm. */
+/** Thêm vào giỏ rồi báo cho khách. Có `onAdded` thì gọi hàm đó thay cho lời báo, ví dụ chuyển thẳng sang giỏ hàng. */
 export function useAddToCart() {
   const add = useAddCartItem();
   return {
@@ -16,6 +16,7 @@ export function useAddToCart() {
         { variantId: item.variantId, quantity: item.quantity },
         {
           onSuccess: () => {
+            if (onAdded) return onAdded();
             toast.success(`Đã thêm vào giỏ: ${item.name}`, {
               action: (
                 <Link href="/gio-hang" className="ml-auto shrink-0 text-link underline">
@@ -23,7 +24,6 @@ export function useAddToCart() {
                 </Link>
               ),
             });
-            onAdded?.();
           },
           onError: (error) => toast.error(error.message),
         },
