@@ -6,10 +6,11 @@ import { type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useOffers } from "@/features/catalog/hooks";
-import { toValidQuantity, unitPriceFor } from "@/features/catalog/pricing";
+import { unitPriceFor } from "@/features/catalog/pricing";
 import { useAddToCart } from "@/features/order/components/add-to-cart-button";
 import type { Variant } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { toValidQuantity } from "@/lib/quantity";
 
 /** `rows` là các loại hiện trong bảng, `all` là mọi trị số để khách bấm thẳng tới. */
 export type PriceTab = { label: string; slug: string; rows: Variant[]; all: { label: string; sku: string }[] };

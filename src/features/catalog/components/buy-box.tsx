@@ -7,15 +7,16 @@ import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { QuantityField } from "@/components/ui/quantity-field";
 import { useAddToCart } from "@/features/order/components/add-to-cart-button";
 import type { ProductDetail, Variant, VariantOffer } from "@/lib/api-types";
 import { discountPercent, formatMoney, formatNumber } from "@/lib/format";
+import { toValidQuantity } from "@/lib/quantity";
 
 import { useOffers } from "../hooks";
-import { priceSteps, type PriceStep, toValidQuantity, unitPriceFor } from "../pricing";
+import { priceSteps, type PriceStep, unitPriceFor } from "../pricing";
 import { useVariant } from "../use-variant";
 import { switchOption } from "../variants";
-import { QuantityField } from "./quantity-field";
 
 /** Khối mua hàng: giá theo số lượng, chọn loại, số lượng, hai nút mua. */
 export function BuyBox({ product, initialOffers, hotline }: { product: ProductDetail; initialOffers: VariantOffer[]; hotline: string }) {

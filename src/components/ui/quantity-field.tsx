@@ -3,15 +3,16 @@
 import { NumberField } from "@base-ui/react/number-field";
 import { Minus, Plus } from "lucide-react";
 
-import { toValidQuantity } from "../pricing";
+import { type QuantityRule, toValidQuantity } from "@/lib/quantity";
 
 /** Ô số lượng theo quy định bán của từng loại: tối thiểu bao nhiêu, mỗi lần tăng bao nhiêu. Gõ số lẻ thì tự làm tròn lên. */
-export function QuantityField({ value, onChange, rule, label }: { value: number; onChange: (quantity: number) => void; rule: { minOrderQty: number; orderMultiple: number }; label: string }) {
+export function QuantityField({ value, onChange, rule, label, max }: { value: number; onChange: (quantity: number) => void; rule: QuantityRule; label: string; max?: number }) {
   const button = "inline-flex w-10 items-center justify-center hover:bg-primary-soft disabled:opacity-40";
   return (
     <NumberField.Root
       value={value}
       min={rule.minOrderQty}
+      max={max}
       step={rule.orderMultiple}
       locale="vi-VN"
       // Chờ khách gõ xong mới làm tròn, không thì đang gõ "25" đã bị đổi thành "10"
@@ -20,7 +21,7 @@ export function QuantityField({ value, onChange, rule, label }: { value: number;
         if (reason === "increment-press" || reason === "decrement-press") onChange(toValidQuantity(typed ?? 0, rule));
       }}
     >
-      <NumberField.Group className="flex h-[42px] overflow-hidden rounded-md border border-input bg-card">
+      <NumberField.Group className="flex h-[42px] w-fit overflow-hidden rounded-md border border-input bg-card">
         <NumberField.Decrement aria-label="Bớt" className={button}>
           <Minus size={16} />
         </NumberField.Decrement>

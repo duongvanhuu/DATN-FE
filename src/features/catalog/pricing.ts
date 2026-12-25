@@ -5,11 +5,6 @@ export function unitPriceFor(quantity: number, price: number, tiers: PriceTier[]
   return tiers.reduce((best, tier) => (quantity >= tier.minQuantity ? Math.min(best, tier.unitPrice) : best), price);
 }
 
-/** Đưa số khách gõ về số bán được: không dưới mức tối thiểu, đúng bội số, làm tròn lên. */
-export function toValidQuantity(quantity: number, { minOrderQty, orderMultiple }: { minOrderQty: number; orderMultiple: number }) {
-  return Math.ceil(Math.max(quantity || 0, minOrderQty) / orderMultiple) * orderMultiple;
-}
-
 export type PriceStep = { from: number; to: number | null; unitPrice: number };
 
 /** Các mốc giá để hiện cho khách: "1 - 4 cái", "5 - 19 cái", "từ 20 cái". Mốc cuối không có điểm dừng. */
