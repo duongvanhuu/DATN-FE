@@ -32,8 +32,15 @@ export default function RootNotFound() {
             </>
           }
         >
-          Địa chỉ có thể đã đổi, hoặc gõ thiếu vài chữ.
+          Địa chỉ có thể đã đổi, hoặc gõ thiếu vài chữ. Tìm món bạn cần ở ô dưới đây.
         </Notice>
+        {/* Form thường, không cần JavaScript: trang này hiện cả khi phần còn lại của web hỏng */}
+        <form action="/tim-kiem" role="search" className="mx-auto mt-3 flex max-w-xl gap-2 rounded-lg bg-card p-3">
+          <input name="q" type="search" required aria-label="Tìm linh kiện" placeholder="Mã linh kiện, trị số, tên hàng" className="h-11 min-w-0 flex-1 rounded-md border border-input px-3 text-base md:text-sm" />
+          <button type="submit" className={buttonVariants()}>
+            Tìm
+          </button>
+        </form>
       </main>
     </>
   );
