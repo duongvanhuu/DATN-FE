@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Coupon } from "@/lib/api-types";
 
-import { couponSchema, couponState, type CouponValues, toInput, toValues } from "./coupon-form-values";
+import { couponSchema, couponState, type CouponValues, keepSeconds, toInput, toValues } from "./coupon-form-values";
 
 const NOW = new Date("2026-12-26T03:00:00Z");
 const COUPON: Coupon = {
@@ -34,6 +34,14 @@ const problems = (patch: Partial<CouponValues>) => {
 describe("couponSchema", () => {
   it("sends an unchanged coupon back exactly as it came", () => {
     expect(couponSchema.parse(toValues(COUPON, NOW))).toEqual(toInput(COUPON));
+  });
+
+  it("keeps the seconds of a time nobody changed", () => {
+    const coupon = { ...COUPON, startsAt: "2026-12-01T00:00:41.250Z", endsAt: "2026-12-31T16:59:59Z" };
+    const untouched = couponSchema.parse(toValues(coupon, NOW));
+    expect(keepSeconds(untouched, coupon)).toEqual(toInput(coupon));
+    expect(keepSeconds({ ...untouched, endsAt: "2027-01-05T16:59:00.000Z" }, coupon)).toMatchObject({ startsAt: coupon.startsAt, endsAt: "2027-01-05T16:59:00.000Z" });
+    expect(keepSeconds(untouched, null)).toEqual(untouched);
   });
 
   it("starts now and runs thirty days for a new coupon", () => {

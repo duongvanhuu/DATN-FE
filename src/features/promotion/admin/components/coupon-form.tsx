@@ -14,7 +14,7 @@ import { formatNumber } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
 
-import { couponSchema, type CouponValues, toValues } from "../coupon-form-values";
+import { couponSchema, type CouponValues, keepSeconds, toValues } from "../coupon-form-values";
 import { saveCoupon, useRefreshCoupons } from "../hooks";
 import { TargetPicker } from "./target-picker";
 
@@ -31,7 +31,7 @@ export function CouponForm({ coupon, onDone }: { coupon: Coupon | null; onDone: 
   const used = coupon?.usedCount ?? 0;
   const onSubmit = handleSubmit((body) =>
     submit(async () => {
-      const saved = await saveCoupon(body, coupon?.id);
+      const saved = await saveCoupon(keepSeconds(body, coupon), coupon?.id);
       toast.success(coupon ? `Đã lưu mã ${saved.code}` : `Đã tạo mã ${saved.code}`);
       await refresh();
       onDone();

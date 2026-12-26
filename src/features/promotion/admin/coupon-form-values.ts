@@ -106,6 +106,13 @@ export function toInput(coupon: Coupon): CouponInput {
   return input;
 }
 
+/** Ô giờ chỉ có tới phút. Giờ không ai sửa thì gửi lại đúng giờ cũ, không thì mã lệch vài giây và nhật ký ghi là có đổi. */
+export function keepSeconds(input: CouponInput, coupon: Coupon | null): CouponInput {
+  if (!coupon) return input;
+  const keep = (typed: string, saved: string) => (toVietnamTime(new Date(typed)) === toVietnamTime(new Date(saved)) ? saved : typed);
+  return { ...input, startsAt: keep(input.startsAt, coupon.startsAt), endsAt: keep(input.endsAt, coupon.endsAt) };
+}
+
 export type CouponState = "OFF" | "ENDED" | "UPCOMING" | "USED_UP" | "RUNNING";
 
 export const COUPON_STATE: Record<CouponState, string> = { OFF: "Đã tắt", ENDED: "Hết hạn", UPCOMING: "Chưa tới ngày", USED_UP: "Hết lượt", RUNNING: "Đang chạy" };
