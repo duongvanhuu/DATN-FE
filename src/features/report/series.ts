@@ -96,7 +96,8 @@ export function conclusion(key: MetricKey, summary: DashboardSummary, than: stri
   const byValue = (average.value - average.previous) * orders.value * direction;
   const count = `${orders.value > orders.previous ? "thêm" : "bớt"} ${formatNumber(Math.abs(orders.value - orders.previous))} đơn`;
   const size = `mỗi đơn ${average.value > average.previous ? "lớn" : "nhỏ"} hơn ${formatMoney(Math.abs(average.value - average.previous))}`;
-  if (byOrders > 0 && byValue > 0 && Math.min(byOrders, byValue) >= 0.6 * Math.max(byOrders, byValue)) return `${head}, do cả hai: ${count} và ${size}.`;
+  // Nguyên nhân phụ góp từ một phần tư mức thay đổi trở lên thì không được bỏ qua
+  if (Math.min(byOrders, byValue) >= Math.abs(revenue.value - revenue.previous) / 4) return `${head}, do cả hai: ${count} và ${size}.`;
   const [main, other, otherEffect] = byOrders >= byValue ? [count, size, byValue] : [size, count, byOrders];
   return `${head}, chủ yếu do ${main}${otherEffect < 0 ? `, dù ${other}` : ""}.`;
 }
