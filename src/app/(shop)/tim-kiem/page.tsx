@@ -8,7 +8,14 @@ import { getTagName } from "@/features/catalog/server";
 
 type Props = PageProps<"/tim-kiem">;
 
-export const metadata: Metadata = { title: "Tìm kiếm", robots: { index: false, follow: true } };
+/** ?q=a&q=b thì lấy cái đầu. Backend nhận tối đa 100 ký tự. */
+const first = (value: string | string[] | undefined) => String([value].flat()[0] ?? "").trim().slice(0, 100);
+
+/** Tên thẻ trình duyệt có từ khoá, để mở nhiều thẻ tìm kiếm vẫn biết thẻ nào tìm gì. */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const q = first((await searchParams).q);
+  return { title: q ? `Tìm “${q}”` : "Tìm kiếm", robots: { index: false, follow: true } };
+}
 
 export default function SearchPage({ searchParams }: Props) {
   return (
@@ -32,8 +39,6 @@ export default function SearchPage({ searchParams }: Props) {
 
 async function Results({ searchParams }: Pick<Props, "searchParams">) {
   const [params, filter] = await Promise.all([searchParams, loadFilter(searchParams)]);
-  // ?q=a&q=b thì lấy cái đầu. Backend nhận tối đa 100 ký tự
-  const first = (value: string | string[] | undefined) => String([value].flat()[0] ?? "").trim().slice(0, 100);
   const [q, tag] = [first(params.q), first(params.tag)];
   return (
     <>

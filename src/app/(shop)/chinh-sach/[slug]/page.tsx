@@ -15,11 +15,19 @@ async function findPolicy(slug: string) {
   return type ? getPolicy(type) : null;
 }
 
+/** Mô tả cho Google lấy từ chính nội dung chính sách: bỏ thẻ HTML, cắt ở ranh giới từ. Không có thì trang nào cũng mang mô tả của trang chủ. */
+function summaryOf(html: string, max = 155) {
+  // Tiêu đề mục nối với đoạn dưới bằng dấu hai chấm, không thì thành "Khi nhận hàng Bạn được mở hộp"
+  const text = html.replace(/<\/h[1-6]>/g, ": ").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  if (text.length <= max) return text;
+  return `${text.slice(0, text.lastIndexOf(" ", max))}…`;
+}
+
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
   const path = `/chinh-sach/${slug}`;
   const policy = (await findPolicy(slug)) ?? (await movedOrNotFound(path, searchParams));
-  return { title: policy.title, alternates: { canonical: path } };
+  return { title: policy.title, description: summaryOf(policy.contentHtml), alternates: { canonical: path } };
 }
 
 export default function PolicyPage({ params, searchParams }: Props) {
