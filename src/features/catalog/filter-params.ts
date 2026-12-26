@@ -37,8 +37,11 @@ export const NO_FILTER = { brand: null, minPrice: null, maxPrice: null, inStock:
 
 export const PAGE_SIZE = 20;
 
+/** Danh sách đang xem lấy từ đâu: một danh mục, một từ khoá, một nhãn. Bỏ hết bộ lọc thì phần này vẫn giữ. */
+export type Scope = { category?: string; q?: string; tag?: string };
+
 /** Đổi bộ lọc trên URL thành tham số gọi API, bỏ những mục khách không chọn. */
-export function toProductQuery(filter: Filter, scope: { category?: string; q?: string }): ProductQuery {
+export function toProductQuery(filter: Filter, scope: Scope): ProductQuery {
   return {
     ...scope,
     ...(filter.brand.length > 0 && { brand: filter.brand.join(",") }),

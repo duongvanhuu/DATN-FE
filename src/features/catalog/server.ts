@@ -44,6 +44,21 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
   return nullIfNotFound(async () => (await unwrap(api.GET("/products/{slug}", { params: { path: { slug } } }))).data);
 }
 
+/** Hàng thay thế hoặc phụ kiện còn đang bán. */
+export async function getRelated(slug: string, type: "ALTERNATIVE" | "ACCESSORY"): Promise<ProductCard[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products");
+  return (await unwrap(api.GET("/products/{slug}/related", { params: { path: { slug }, query: { type } } }))).data;
+}
+
+/** Trên đường dẫn chỉ có slug của nhãn. Tên thật nằm ở chi tiết của một món mang nhãn đó, không món nào thì trả lại slug. */
+export async function getTagName(tag: string): Promise<string> {
+  const { data } = await listProducts({ tag, size: 1 });
+  const product = data[0] && (await getProduct(data[0].slug));
+  return product?.tags.find(({ slug }) => slug === tag)?.name ?? tag;
+}
+
 /** Giá và tồn để có sẵn trong HTML. Trình duyệt hỏi lại bằng useOffers để ra số mới nhất. */
 export async function getOffers(variantIds: number[]): Promise<VariantOffer[]> {
   "use cache";

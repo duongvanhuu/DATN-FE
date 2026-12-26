@@ -4,7 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
 import { formatNumber } from "@/lib/format";
 
-import { type Filter, isRefined, toProductQuery } from "../filter-params";
+import { type Filter, isRefined, type Scope, toProductQuery } from "../filter-params";
 import { getFacets, listProducts } from "../server";
 import { FilterBar } from "./filter-bar";
 import { FilterPanel } from "./filter-panel";
@@ -12,10 +12,11 @@ import { Pagination } from "./pagination";
 import { ProductGrid } from "./product-card";
 
 /** Cột lọc, thanh sắp xếp, lưới hàng, số trang. Dùng chung cho trang danh mục và trang tìm kiếm. */
-export async function ProductListing({ path, scope, filter }: { path: string; scope: { category?: string; q?: string }; filter: Filter }) {
+export async function ProductListing({ path, scope, filter }: { path: string; scope: Scope; filter: Filter }) {
   const query = toProductQuery(filter, scope);
   const [{ data: products, meta }, facets] = await Promise.all([listProducts(query), getFacets(query)]);
-  const params = scope.q ? { q: scope.q } : undefined;
+  const { category, ...params } = scope; // danh mục đã nằm trong `path`
+  const firstPage = Object.keys(params).length > 0 ? `${path}?${new URLSearchParams(params)}` : path;
   return (
     <div className="group/listing wrap flex items-start gap-2.5 pt-2.5">
       <aside aria-label="Bộ lọc" className="hidden w-[222px] shrink-0 rounded-lg bg-card lg:block">
@@ -30,10 +31,10 @@ export async function ProductListing({ path, scope, filter }: { path: string; sc
           {products.length > 0 ? (
             <>
               <ProductGrid products={products} eagerCount={5} className="lg:grid-cols-5" />
-              <Pagination path={path} filter={filter} meta={meta} params={params} />
+              <Pagination path={firstPage} filter={filter} meta={meta} />
             </>
           ) : (
-            <EmptyListing filter={filter} q={scope.q} firstPage={params ? `${path}?${new URLSearchParams(params)}` : path} />
+            <EmptyListing filter={filter} scope={scope} firstPage={firstPage} />
           )}
         </div>
       </div>
@@ -42,7 +43,7 @@ export async function ProductListing({ path, scope, filter }: { path: string; sc
 }
 
 /** Không có hàng để hiện vì một trong ba lý do: lọc quá kỹ, mở số trang không có, hoặc không có hàng thật. */
-function EmptyListing({ filter, q, firstPage }: { filter: Filter; q?: string; firstPage: string }) {
+function EmptyListing({ filter, scope: { q, tag }, firstPage }: { filter: Filter; scope: Scope; firstPage: string }) {
   if (isRefined(filter) || filter.page > 1) {
     const refined = isRefined(filter);
     return (
@@ -62,7 +63,7 @@ function EmptyListing({ filter, q, firstPage }: { filter: Filter; q?: string; fi
   return (
     <Notice
       heading="h2"
-      title={q ? `Không tìm thấy “${q}”` : "Nhóm này chưa có hàng"}
+      title={q ? `Không tìm thấy “${q}”` : tag ? "Nhãn này chưa có hàng" : "Nhóm này chưa có hàng"}
       action={
         <Link href="/danh-muc" className={buttonVariants()}>
           Xem tất cả danh mục

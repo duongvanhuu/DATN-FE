@@ -5,13 +5,14 @@ import type { PageMeta } from "@/lib/api-types";
 
 import { type Filter, linkTo } from "../filter-params";
 
-/** Số trang là thẻ `<a>` thật để Google đi theo được. */
-export function Pagination({ path, filter, meta, params }: { path: string; filter: Filter; meta: PageMeta; params?: Record<string, string> }) {
+/**
+ * Số trang là thẻ `<a>` thật để Google đi theo được.
+ *
+ * @param path trang đầu khi chưa lọc gì, có thể kèm sẵn tham số như `/tim-kiem?q=led`
+ */
+export function Pagination({ path, filter, meta }: { path: string; filter: Filter; meta: PageMeta }) {
   if (meta.totalPages <= 1) return null;
-  const href = (page: number) => {
-    const base = params ? `${path}?${new URLSearchParams(params)}` : path;
-    return linkTo(base, { ...filter, page });
-  };
+  const href = (page: number) => linkTo(path, { ...filter, page });
   const item = "inline-flex h-9 min-w-9 items-center justify-center rounded-md bg-card px-2 hover:text-primary";
   return (
     <nav aria-label="Trang" className="flex flex-wrap justify-center gap-1.5 pt-2.5 pb-1">

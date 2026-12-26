@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ListingSkeleton, ProductListing } from "@/features/catalog/components/product-listing";
 import { loadFilter } from "@/features/catalog/filter-params";
+import { getTagName } from "@/features/catalog/server";
 
 type Props = PageProps<"/tim-kiem">;
 
@@ -23,12 +24,13 @@ export default function SearchPage({ searchParams }: Props) {
 async function Results({ searchParams }: Pick<Props, "searchParams">) {
   const [params, filter] = await Promise.all([searchParams, loadFilter(searchParams)]);
   // ?q=a&q=b thì lấy cái đầu. Backend nhận tối đa 100 ký tự
-  const q = String([params.q].flat()[0] ?? "").trim().slice(0, 100);
+  const first = (value: string | string[] | undefined) => String([value].flat()[0] ?? "").trim().slice(0, 100);
+  const [q, tag] = [first(params.q), first(params.tag)];
   return (
     <>
-      <h1 className="wrap text-xl font-bold">{q ? `Kết quả cho “${q}”` : "Tất cả sản phẩm"}</h1>
+      <h1 className="wrap text-xl font-bold">{q ? `Kết quả cho “${q}”` : tag ? await getTagName(tag) : "Tất cả sản phẩm"}</h1>
       <Suspense fallback={<ListingSkeleton />}>
-        <ProductListing path="/tim-kiem" scope={q ? { q } : {}} filter={filter} />
+        <ProductListing path="/tim-kiem" scope={{ ...(q && { q }), ...(tag && { tag }) }} filter={filter} />
       </Suspense>
     </>
   );

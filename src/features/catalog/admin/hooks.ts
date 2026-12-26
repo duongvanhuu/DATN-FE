@@ -20,6 +20,7 @@ import type {
   ImportRow,
   PageMeta,
   paths,
+  ProductRelation,
   SpecDef,
   SpecDefInput,
   TaxClass,
@@ -55,6 +56,33 @@ export const useAdminProduct = (productId: number | undefined) =>
 
 export const saveProduct = async (body: AdminProductInput, productId?: number): Promise<AdminProduct> =>
   (await unwrap(productId ? api.PUT("/admin/products/{productId}", { params: { path: { productId } }, body }) : api.POST("/admin/products", { body }))).data;
+
+/**
+ * Nhãn, hàng liên quan, bộ kit có API riêng và không làm `version` tăng. Chỉ ghi đúng phần vừa lưu vào bản đang mở:
+ * tải lại cả sản phẩm thì `version` nhảy theo người khác, mà form bên trên có thể đang sửa dở.
+ */
+function useSaveProductPart<T>(productId: number, save: (value: T) => Promise<Partial<AdminProduct>>) {
+  const queryClient = useQueryClient();
+  const refresh = useAfterSave(["admin", "products"]);
+  return useMutation<Partial<AdminProduct>, ApiError, T>({
+    mutationFn: save,
+    onSuccess: (part) => {
+      queryClient.setQueryData<AdminProduct>(["admin", "product", productId], (product) => product && { ...product, ...part });
+      void refresh();
+    },
+    onError: showError,
+  });
+}
+
+const partOf = (productId: number) => ({ params: { path: { productId } } });
+
+export const useSaveTags = (productId: number) =>
+  useSaveProductPart<string[]>(productId, async (tags) => ({ tags: (await unwrap(api.PUT("/admin/products/{productId}/tags", { ...partOf(productId), body: { tags } }))).data }));
+
+export const useSaveRelations = (productId: number) =>
+  useSaveProductPart<ProductRelation[]>(productId, async (relations) => ({
+    relations: (await unwrap(api.PUT("/admin/products/{productId}/relations", { ...partOf(productId), body: { relations } }))).data,
+  }));
 
 export function useBulkPatchProducts() {
   const refresh = useAfterSave(["admin", "products"]);

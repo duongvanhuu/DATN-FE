@@ -29,9 +29,9 @@ export const emptyProduct = (): ProductFormValues => ({
   documents: [],
 });
 
-/** Bỏ các trường chỉ để xem như tồn kho, giá vốn, ngày tạo. */
+/** Bỏ các trường chỉ để xem như tồn kho, giá vốn, ngày tạo, và các phần có API riêng như nhãn, bộ kit. */
 export function toFormValues(product: AdminProduct): ProductFormValues {
-  const { id, createdAt, updatedAt, variants, ...rest } = product;
+  const { id, createdAt, updatedAt, variants, tags, relations, productType, bundleItems, ...rest } = product;
   return {
     ...rest,
     variants: editableVariants(product).map((v) => ({

@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -16,6 +17,7 @@ import { formatCompact, formatMoney, formatNumber, formatRating } from "@/lib/fo
 
 import { DeliveryInfo, Promises } from "./_components/delivery-info";
 import { Documents, Specs } from "./_components/product-info";
+import { RelatedProducts } from "./_components/related-products";
 import { BestInGroup, SimilarProducts } from "./_components/similar-products";
 
 type Props = PageProps<"/san-pham/[slug]">;
@@ -63,6 +65,9 @@ async function ProductContent({ params }: Pick<Props, "params">) {
   const [offers, store] = await Promise.all([getOffers(product.variants.map((v) => v.id)), getStore()]);
   const group = product.breadcrumbs.at(-1);
   const root = product.breadcrumbs[0];
+  // Hết sạch mọi loại thì hàng thay thế là thứ khách cần nhất, đưa lên ngay dưới khối mua
+  const isSoldOut = product.status === "DISCONTINUED" || !offers.some((offer) => offer.isSellable);
+  const alternatives = <RelatedProducts slug={slug} type="ALTERNATIVE" title="Hàng thay thế" note="So kỹ kiểu chân và dòng chịu trước khi thay." />;
 
   return (
     <>
@@ -78,7 +83,10 @@ async function ProductContent({ params }: Pick<Props, "params">) {
         </div>
         <aside className="flex flex-col gap-2.5 max-lg:order-3 lg:row-span-2">
           <BuyBox product={product} initialOffers={offers} hotline={store.hotline} />
+          {isSoldOut && alternatives}
           <DeliveryInfo store={store} />
+          <RelatedProducts slug={slug} type="ACCESSORY" title="Phụ kiện đi kèm" />
+          {!isSoldOut && alternatives}
           {group && <SimilarProducts category={group.slug} name={group.name} exclude={product.id} />}
         </aside>
         <div className="flex min-w-0 flex-col gap-2.5 max-lg:order-4">
@@ -111,6 +119,11 @@ function Facts({ product }: { product: ProductDetail }) {
         </span>
       )}
       {product.soldCount > 0 && <span>Đã bán {formatCompact(product.soldCount)}</span>}
+      {product.tags.map((tag) => (
+        <Link key={tag.slug} href={`/tim-kiem?tag=${tag.slug}`} className="rounded-sm bg-primary-soft px-1.5 py-0.5 text-primary-dark hover:underline">
+          {tag.name}
+        </Link>
+      ))}
       {product.brand && <span>Hãng {product.brand.name}</span>}
       <WishlistText productId={product.id} name={product.name} />
     </p>
