@@ -48,6 +48,11 @@ export const FLAGS: Record<AdminOrderRow["flags"][number], string> = {
   NEEDS_INVOICE: "Thiếu hoá đơn",
 };
 
+const LEFT_WAREHOUSE: AdminOrder["status"][] = ["SHIPPING", "DELIVERED", "COMPLETED"];
+
+/** Trùng với bộ lọc "Thiếu hoá đơn" ở danh sách đơn. Hàng chưa đi thì chưa nhắc, vì đơn còn có thể huỷ. */
+export const isInvoiceDue = ({ status, invoice }: Pick<AdminOrder, "status" | "invoice">) => invoice !== null && invoice.invoiceNo === null && LEFT_WAREHOUSE.includes(status);
+
 /** Làm được cho nhiều đơn một lúc, và đơn nào đang ở bước nào thì làm được. */
 export const BULK_STEPS: { from: AdminOrderRow["status"]; to: BulkTransitionRequest["to"]; label: string; done: string }[] = [
   { from: "PENDING", to: "CONFIRMED", label: "Xác nhận", done: "Đã xác nhận" },

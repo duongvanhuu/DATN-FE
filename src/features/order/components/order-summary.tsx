@@ -2,8 +2,8 @@ import { cn } from "cn";
 import Image from "next/image";
 
 import { Section } from "@/features/account/components/section";
-import type { Order, Totals } from "@/lib/api-types";
-import { formatMoney, formatNumber } from "@/lib/format";
+import type { InvoiceInfo, Order, Totals } from "@/lib/api-types";
+import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 
 /** Tóm tắt đơn đã đặt: món gì, giao tới đâu, bao nhiêu tiền. Giá là giá lúc đặt, không đổi theo sản phẩm. */
 export function OrderSummary({ order, title = `Đơn ${order.code}` }: { order: Order; title?: string }) {
@@ -34,7 +34,21 @@ export function OrderSummary({ order, title = `Đơn ${order.code}` }: { order: 
         <br />
         {order.shipAddressText ?? (order.pickupLocation ? `Tới lấy tại ${order.pickupLocation.name}, ${order.pickupLocation.address}` : "Tới cửa hàng lấy")}
       </p>
+      {order.invoice && <OrderInvoice invoice={order.invoice} isCancelled={order.status === "CANCELLED"} />}
     </Section>
+  );
+}
+
+function OrderInvoice({ invoice, isCancelled }: { invoice: InvoiceInfo; isCancelled: boolean }) {
+  const { companyName, taxCode, address, email, invoiceNo, issuedAt } = invoice;
+  return (
+    <div className="mt-3 border-t pt-3 text-[13px] break-words text-muted-foreground">
+      <b className="block text-sm font-medium text-foreground">{invoiceNo ? `Hoá đơn số ${invoiceNo}${issuedAt ? `, ngày ${formatDate(issuedAt)}` : ""}` : "Hoá đơn công ty"}</b>
+      {companyName}, mã số thuế {taxCode}
+      <br />
+      {address}
+      {(invoiceNo || !isCancelled) && <span className="block">{invoiceNo ? `Hoá đơn gửi tới ${email}` : `Cửa hàng xuất sau khi giao hàng và gửi tới ${email}`}</span>}
+    </div>
   );
 }
 

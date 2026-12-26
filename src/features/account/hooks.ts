@@ -6,7 +6,8 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { Address, Me, Province, Session, Ward } from "@/lib/api-types";
+import type { Address, CompanyInput, Me, Province, Session, Ward } from "@/lib/api-types";
+import { nullIfNotFound } from "@/lib/not-found";
 import { withReturnTo } from "@/lib/return-to";
 import { useSharedQuery } from "@/lib/use-shared-query";
 
@@ -80,6 +81,18 @@ export const useWards = (provinceId: number) =>
     queryFn: async () => (await unwrap(api.GET("/locations/provinces/{provinceId}/wards", { params: { path: { provinceId } } }))).data,
     enabled: provinceId > 0,
     staleTime: HOUR,
+  });
+
+/* Thông tin xuất hoá đơn */
+
+export const companyKey = ["company"];
+
+/** Chưa lưu lần nào thì là null. @param enabled biết chắc đã đăng nhập thì mới tải */
+export const useCompany = (enabled = true) =>
+  useQuery<CompanyInput | null, ApiError>({
+    queryKey: companyKey,
+    queryFn: () => nullIfNotFound(async () => (await unwrap(api.GET("/me/company"))).data),
+    enabled,
   });
 
 /* Thiết bị đang đăng nhập */

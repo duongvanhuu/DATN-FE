@@ -1,7 +1,7 @@
 import { REFUND_METHOD, REFUND_STATUS } from "@/features/order/admin/refund-work";
 import { ATTEMPT_STATUS } from "@/features/order/labels";
 import type { AuditLog } from "@/lib/api-types";
-import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 
 import { POLICIES } from "../policies";
 import { METHODS_KEY, SETTING_GROUPS } from "./setting-fields";
@@ -13,6 +13,7 @@ export const ACTIONS: Record<string, string> = {
   STOCK_DOCUMENT_COMPLETED: "Hoàn tất phiếu kho",
   STOCK_DOCUMENT_CANCELLED: "Huỷ phiếu kho",
   ORDER_EDITED: "Sửa đơn hàng",
+  INVOICE_ISSUED: "Ghi số hoá đơn",
   PAYMENT_CONFIRMED: "Ghi nhận đã nhận tiền",
   PAYMENT_REJECTED: "Đóng khoản không có tiền",
   REFUND_CREATED: "Tạo lệnh hoàn tiền",
@@ -71,6 +72,8 @@ const WORDS: Record<string, string> = {
   totalAmount: "Tổng tiền",
   shippingAddress: "Địa chỉ giao",
   internalNote: "Ghi chú nội bộ",
+  invoiceNo: "Số hoá đơn",
+  issuedAt: "Ngày hoá đơn",
   orderCode: "Đơn hàng",
   amount: "Số tiền",
   reference: "Mã giao dịch",
@@ -166,6 +169,7 @@ function toText(key: string, value: unknown, translate: (word: string) => string
   if (typeof value === "number") return MONEY.includes(key) ? formatMoney(value) : formatNumber(value);
   if (typeof value === "boolean") return value ? "có" : "không";
   if (typeof value !== "string") return JSON.stringify(value);
+  if (key === "issuedAt") return formatDate(value);
   return TIMES.includes(key) ? formatDateTime(value) : translate(value);
 }
 

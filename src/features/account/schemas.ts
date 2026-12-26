@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { AddressInput, EmailChangeRequest, LoginRequest, MeUpdate, MfaDisableRequest, MfaVerificationRequest, PasswordChangeRequest, PasswordResetRequest } from "@/lib/api-types";
+import type { AddressInput, CompanyInput, EmailChangeRequest, InvoiceInput, LoginRequest, MeUpdate, MfaDisableRequest, MfaVerificationRequest, PasswordChangeRequest, PasswordResetRequest } from "@/lib/api-types";
 
 // `satisfies` báo đỏ ngay khi backend đổi tên hoặc kiểu của một trường.
 // Độ dài ở đây giống backend để khách thấy lỗi sớm; backend vẫn là nơi quyết định cuối cùng.
@@ -81,3 +81,15 @@ export const addressSchema = z.object({
   street: z.string().trim().min(1, "Nhập số nhà, tên đường").max(255, "Địa chỉ dài quá 255 ký tự"),
   isDefault: z.boolean().optional(),
 }) satisfies z.ZodType<AddressInput>;
+
+/** Thông tin in trên hoá đơn. Dùng cả khi lưu sẵn ở hồ sơ lẫn khi đặt hàng. */
+export const invoiceSchema = z.object({
+  companyName: z.string().trim().min(1, "Nhập tên công ty").max(255, "Tên dài quá 255 ký tự"),
+  taxCode: z.string().trim().min(1, "Nhập mã số thuế").regex(/^(\d{10}(-\d{3})?|\d{12})$/, "Mã số thuế gồm 10 hoặc 12 số, chi nhánh thêm gạch ngang và 3 số"),
+  address: z.string().trim().min(1, "Nhập địa chỉ công ty").max(300, "Địa chỉ dài quá 300 ký tự"),
+  email,
+}) satisfies z.ZodType<InvoiceInput>;
+
+export const companySchema = invoiceSchema.extend({
+  phone: z.literal("").transform(() => null).or(phone),
+}) satisfies z.ZodType<CompanyInput>;

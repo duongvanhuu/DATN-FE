@@ -16,6 +16,7 @@ import { useApiSubmit } from "@/lib/use-api-submit";
 import { meQuery, useRequiredMe } from "../hooks";
 import { accountDeletionSchema, emailChangeSchema, profileSchema } from "../schemas";
 import { CodeField } from "./code-field";
+import { CompanySection } from "./company-section";
 import { Section, SectionSkeleton } from "./section";
 
 export function ProfilePanel() {
@@ -27,6 +28,7 @@ export function ProfilePanel() {
         <ProfileForm me={me} />
       </Section>
       <EmailSection me={me} />
+      <CompanySection />
       {me.userType === "CUSTOMER" && me.email && <DeletionSection email={me.email} />}
     </div>
   );

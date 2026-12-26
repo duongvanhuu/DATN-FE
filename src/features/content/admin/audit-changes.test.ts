@@ -34,6 +34,14 @@ describe("describeChanges", () => {
     ]);
   });
 
+  it("shows the invoice number and its date, not the hour", () => {
+    expect(ACTIONS.INVOICE_ISSUED).toBe("Ghi số hoá đơn");
+    expect(describeChanges({ before: null, after: { invoiceNo: "1C26TBV-15", issuedAt: "2026-12-25T17:00:00Z" } })).toEqual([
+      { label: "Số hoá đơn", before: null, after: "1C26TBV-15" },
+      { label: "Ngày hoá đơn", before: null, after: "26/12/2026" },
+    ]);
+  });
+
   it("labels the hidden question", () => {
     expect(ACTIONS.QUESTION_HIDDEN).toBe("Ẩn câu hỏi, trả lời");
     expect(describeChanges({ before: null, after: { content: "Mua ở shop khác rẻ hơn" } })).toEqual([{ label: "Nội dung", before: null, after: "Mua ở shop khác rẻ hơn" }]);

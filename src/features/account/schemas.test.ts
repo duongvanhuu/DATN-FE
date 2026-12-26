@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { mfaCodeSchema, phone, profileSchema } from "./schemas";
+import { companySchema, mfaCodeSchema, phone, profileSchema } from "./schemas";
 
 it.each(["0912345678", "0912 345 678", "+84 912.345.678", "02838123456"])("nhận số điện thoại %s", (value) => {
   expect(phone.safeParse(value).success).toBe(true);
@@ -17,4 +17,19 @@ it("ô để trống trong hồ sơ thì không gửi lên, không gửi chuỗi
 it("mã trong ứng dụng phải là 6 số, mã dự phòng có cả chữ", () => {
   expect(mfaCodeSchema.safeParse({ method: "TOTP", code: "ABCD-1234" }).success).toBe(false);
   expect(mfaCodeSchema.safeParse({ method: "RECOVERY_CODE", code: "ABCD-1234" }).success).toBe(true);
+});
+
+it.each([
+  ["0100000000", true],
+  ["0100000000-001", true],
+  ["001099012345", true],
+  ["010000000", false],
+  ["01000000001", false],
+  ["001099012345-001", false],
+])("mã số thuế %s: %s", (taxCode, isValid) => {
+  expect(companySchema.shape.taxCode.safeParse(taxCode).success).toBe(isValid);
+});
+
+it("số điện thoại công ty để trống thì gửi null", () => {
+  expect(companySchema.parse({ companyName: "Công ty A", taxCode: "0100000000", address: "1 Đường A", email: "a@example.com", phone: "" }).phone).toBeNull();
 });

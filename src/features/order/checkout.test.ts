@@ -13,8 +13,11 @@ const values: CheckoutValues = {
   shippingAddress: { provinceId: 1, wardId: 11, street: "1 Đường A" },
   warehouseId: 0,
   customerNote: "",
+  wantsInvoice: false,
+  invoice: { companyName: "", taxCode: "", address: "", email: "" },
   accepted: true,
 };
+const invoice = { companyName: " Công ty TNHH A ", taxCode: "0100000000-001", address: "1 Đường A, Hà Nội", email: "ketoan@example.com" };
 const items = [{ variantId: 15, quantity: 100 }];
 const quote: Quote = {
   lines: [],
@@ -37,6 +40,12 @@ describe("checkoutSchema", () => {
     const noPlace = { ...values, shippingAddress: { provinceId: 0, wardId: 0, street: "" } };
     expect(errorsOf(noPlace)).toEqual(["shippingAddress.provinceId", "shippingAddress.wardId", "shippingAddress.street"]);
     expect(errorsOf({ ...noPlace, fulfillmentType: "PICKUP" })).toEqual(["warehouseId"]);
+  });
+
+  it("checks the company only when an invoice is wanted", () => {
+    expect(errorsOf(values)).toEqual([]);
+    expect(errorsOf({ ...values, wantsInvoice: true })).toEqual(expect.arrayContaining(["invoice.companyName", "invoice.taxCode", "invoice.address", "invoice.email"]));
+    expect(errorsOf({ ...values, wantsInvoice: true, invoice })).toEqual([]);
   });
 
   it("requires accepting the policies", () => {
@@ -80,6 +89,11 @@ describe("toOrderRequest", () => {
   it("sends the points the store agreed to, not the number first asked for", () => {
     expect(order(values, { ...quote, points: { balance: 2000, usable: 500, used: 500, toEarn: 5 } })).toMatchObject({ pointsToUse: 500 });
     expect(order(values, { ...quote, points: { balance: 2000, usable: 500, used: 0, toEarn: 5 } })).not.toHaveProperty("pointsToUse");
+  });
+
+  it("sends the company only while the box is ticked, even if the fields are still filled", () => {
+    expect(order({ ...values, wantsInvoice: true, invoice }).invoice).toEqual({ ...invoice, companyName: "Công ty TNHH A" });
+    expect(order({ ...values, wantsInvoice: false, invoice })).not.toHaveProperty("invoice");
   });
 
   it("leaves out the address when picking up, and a coupon that was refused", () => {
@@ -127,6 +141,10 @@ describe("withFormFields", () => {
 
   it("puts recipient errors on the single name and phone inputs", () => {
     expect(withFormFields(error("shippingAddress.phone"))).toMatchObject({ fields: [{ field: "customerPhone", message: "Sai rồi" }] });
+  });
+
+  it("keeps company errors on the company inputs", () => {
+    expect(withFormFields(error("invoice.taxCode"))).toMatchObject({ fields: [{ field: "invoice.taxCode", message: "Sai rồi" }] });
   });
 
   it("turns errors without an input into the general message", () => {

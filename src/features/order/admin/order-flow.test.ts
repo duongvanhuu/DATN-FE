@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { AdminOrder } from "@/lib/api-types";
 
 import { amountToCollect, amountToRefund } from "../money";
-import { handOverQuestion, mainStep, slipMoney } from "./order-flow";
+import { handOverQuestion, isInvoiceDue, mainStep, slipMoney } from "./order-flow";
 
 const totals = { subtotal: 137000, couponDiscount: 0, pointsDiscount: 0, shippingFee: 20000, shippingDiscount: 0, grandTotal: 157000, taxIncluded: 0 };
 const shipment = { carrier: "Shop tự giao", trackingCode: null, status: "CREATED", expectedDeliveryAt: null, events: [] } satisfies AdminOrder["shipment"];
@@ -66,5 +66,17 @@ describe("money to collect and to refund", () => {
   it("refunds only the excess while the order is still going", () => {
     expect(amountToRefund(order({ status: "CONFIRMED", paidAmount: 157000 }))).toBe(0);
     expect(amountToRefund(order({ status: "CONFIRMED", paidAmount: 160000 }))).toBe(3000);
+  });
+});
+
+describe("isInvoiceDue", () => {
+  const invoice = { companyName: "Công ty TNHH A", taxCode: "0100000000", address: "1 Đường A", email: "a@example.com", invoiceNo: null, issuedAt: null };
+
+  it("reminds only after the goods have left, and only until the number is recorded", () => {
+    expect(isInvoiceDue({ status: "DELIVERED", invoice })).toBe(true);
+    expect(isInvoiceDue({ status: "PACKED", invoice })).toBe(false);
+    expect(isInvoiceDue({ status: "RETURNED", invoice })).toBe(false);
+    expect(isInvoiceDue({ status: "DELIVERED", invoice: { ...invoice, invoiceNo: "1C26TBV-15" } })).toBe(false);
+    expect(isInvoiceDue({ status: "DELIVERED", invoice: null })).toBe(false);
   });
 });

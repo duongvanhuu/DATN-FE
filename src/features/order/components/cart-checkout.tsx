@@ -11,9 +11,9 @@ import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/components/ui/text-field";
 import { ConsentField } from "@/features/account/components/consent-field";
-import { useAddresses, useMe } from "@/features/account/hooks";
+import { useAddresses, useCompany, useMe } from "@/features/account/hooks";
 import { PointBox } from "@/features/promotion/components/point-box";
-import type { Address, Cart, Me, StoreInfo } from "@/lib/api-types";
+import type { Address, Cart, CompanyInput, Me, StoreInfo } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
@@ -23,6 +23,7 @@ import { cartQuery, placeOrder, useCart, useIsCartChanging, useQuote } from "../
 import { savePlacedOrder, toPlacedOrder } from "../placed-order";
 import { CartLines } from "./cart-lines";
 import { CouponBox } from "./coupon-box";
+import { InvoiceSection } from "./invoice-section";
 import { OrderTotal } from "./order-total";
 import { PaymentSection } from "./payment-section";
 import { ReceiverSection } from "./receiver-section";
@@ -35,6 +36,7 @@ export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: St
   const { data: cart, error, refetch } = useCart({ refetchOnMount: "always" });
   const me = useMe(signedIn);
   const addresses = useAddresses(signedIn);
+  const company = useCompany(signedIn);
 
   if (error && !cart) {
     return (
@@ -43,8 +45,8 @@ export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: St
       </Notice>
     );
   }
-  // Form chỉ nhận giá trị ban đầu một lần, nên đợi có hồ sơ và địa chỉ rồi mới mở. Tải hỏng thì cho khách tự điền
-  if (!cart || me.isLoading || addresses.isLoading) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
+  // Form chỉ nhận giá trị ban đầu một lần, nên đợi có hồ sơ, địa chỉ, công ty rồi mới mở. Tải hỏng thì cho khách tự điền
+  if (!cart || me.isLoading || addresses.isLoading || company.isLoading) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
   if (cart.items.length === 0) {
     return (
       <Notice
@@ -60,10 +62,10 @@ export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: St
       </Notice>
     );
   }
-  return <CheckoutForm cart={cart} me={me.data} addresses={addresses.data ?? []} store={store} />;
+  return <CheckoutForm cart={cart} me={me.data} addresses={addresses.data ?? []} company={company.data ?? null} store={store} />;
 }
 
-function initialValues(me: Me | undefined, addresses: Address[]): CheckoutValues {
+function initialValues(me: Me | undefined, addresses: Address[], company: CompanyInput | null): CheckoutValues {
   const saved = addresses.find((address) => address.isDefault) ?? addresses.at(0);
   return {
     fulfillmentType: "DELIVERY",
@@ -73,14 +75,18 @@ function initialValues(me: Me | undefined, addresses: Address[]): CheckoutValues
     shippingAddress: { provinceId: saved?.provinceId ?? 0, wardId: saved?.wardId ?? 0, street: saved?.street ?? "" },
     warehouseId: 0,
     customerNote: "",
+    wantsInvoice: false,
+    invoice: { companyName: company?.companyName ?? "", taxCode: company?.taxCode ?? "", address: company?.address ?? "", email: company?.email ?? me?.email ?? "" },
     accepted: false,
   };
 }
 
-function CheckoutForm({ cart, me, addresses, store }: { cart: Cart; me: Me | undefined; addresses: Address[]; store: Store }) {
+type CheckoutFormProps = { cart: Cart; me: Me | undefined; addresses: Address[]; company: CompanyInput | null; store: Store };
+
+function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const form = useForm<CheckoutValues, unknown, Checkout>({ resolver: zodResolver(checkoutSchema), defaultValues: initialValues(me, addresses) });
+  const form = useForm<CheckoutValues, unknown, Checkout>({ resolver: zodResolver(checkoutSchema), defaultValues: initialValues(me, addresses, company) });
   const { handleSubmit, setError, setValue, control, formState } = form;
   const { isSubmitting } = formState;
   const { formError, submit } = useApiSubmit(setError);
@@ -150,6 +156,7 @@ function CheckoutForm({ cart, me, addresses, store }: { cart: Cart; me: Me | und
           <form id="dat-hang" onSubmit={onSubmit} noValidate className="flex flex-col gap-2.5">
             <ReceiverSection signedIn={me !== undefined} addresses={addresses} freeShippingThreshold={store.freeShippingThreshold} />
             <PaymentSection options={options} value={method} onChange={setChosenMethod} />
+            <InvoiceSection />
           </form>
         </div>
         <aside className="flex flex-col gap-2.5 lg:sticky lg:top-2.5">

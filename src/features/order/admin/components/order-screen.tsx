@@ -26,6 +26,7 @@ import { adminOrderQuery, cancelShipment, useAdminReturns, useOrderAction } from
 import { amountWithoutCommand } from "../refund-work";
 import { OrderActions } from "./order-actions";
 import { OrderNote, OrderReceiver } from "./order-edit";
+import { OrderInvoice } from "./order-invoice";
 import { type OpenPayment, PaymentButtons, PaymentForm } from "./payment-tools";
 import { RefundStatus } from "./refund-list";
 import { type OpenRefund, RefundButtons, refundDetails, RefundForm, refundMethod, RefundWorkForm } from "./refund-tools";
@@ -59,6 +60,7 @@ export function OrderScreen({ code }: { code: string }) {
         </div>
         <aside className="flex min-w-0 flex-col gap-3">
           <OrderReceiver order={order} canProcess={canProcess} />
+          <OrderInvoice order={order} canProcess={canProcess} />
           <Delivery order={order} canProcess={canProcess} />
           <OrderNote key={order.internalNote} order={order} canProcess={canProcess} />
           <Section title="Lịch sử đơn">

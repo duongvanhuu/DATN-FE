@@ -4,7 +4,7 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { AdminCreateOrder, AdminOrder, AdminOrderPatch, AdminOrderRow, AdminPayment, BulkResult, BulkTransitionRequest, CreateRefundRequest, CreateShipmentRequest, ManualPaymentConfirm, ManualRefundConfirm, PageMeta, paths, Refund, Return, ReturnDecision, ReturnReceipt, Shipment, ShippingRate, TransitionRequest } from "@/lib/api-types";
+import type { AdminCreateOrder, AdminOrder, AdminOrderPatch, AdminOrderRow, AdminPayment, BulkResult, BulkTransitionRequest, CreateRefundRequest, CreateShipmentRequest, InvoiceIssued, ManualPaymentConfirm, ManualRefundConfirm, PageMeta, paths, Refund, Return, ReturnDecision, ReturnReceipt, Shipment, ShippingRate, TransitionRequest } from "@/lib/api-types";
 
 import { RECONCILED } from "./payment-work";
 import { REFUND_RESULT } from "./refund-work";
@@ -41,6 +41,8 @@ export const moveOrders = async (body: BulkTransitionRequest): Promise<BulkResul
 export const editOrder = (code: string, body: AdminOrderPatch) => unwrap(api.PATCH("/admin/orders/{code}", { params: { path: { code } }, body }));
 
 export const refuseCancellation = (code: string) => unwrap(api.DELETE("/admin/orders/{code}/cancellation-request", { params: { path: { code } } }));
+
+export const saveInvoiceNumber = (code: string, body: InvoiceIssued) => unwrap(api.PUT("/admin/orders/{code}/invoice", { params: { path: { code } }, body }));
 
 /** Đổi một đơn là đổi cả tồn kho, số việc cần làm, doanh thu, nên tải lại mọi thứ của trang quản trị đang mở. */
 export function useRefreshAdmin() {

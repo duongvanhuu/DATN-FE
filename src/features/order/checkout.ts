@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { email, fullName, phone } from "@/features/account/schemas";
+import { email, fullName, invoiceSchema, phone } from "@/features/account/schemas";
 import { ApiError } from "@/lib/api-client";
-import type { CartItemInput, CreateOrderRequest, PaymentOption, Quote, QuoteRequest, StoreInfo } from "@/lib/api-types";
+import type { CartItemInput, CreateOrderRequest, InvoiceInput, PaymentOption, Quote, QuoteRequest, StoreInfo } from "@/lib/api-types";
 
 /** Tên các ô trùng với `CreateOrderRequest`, nên lỗi backend trả về tự rơi vào đúng ô. */
 export type CheckoutValues = {
@@ -13,6 +13,8 @@ export type CheckoutValues = {
   shippingAddress: { provinceId: number; wardId: number; street: string };
   warehouseId: number;
   customerNote: string;
+  wantsInvoice: boolean;
+  invoice: InvoiceInput;
   accepted: boolean;
 };
 
@@ -23,6 +25,7 @@ const common = {
   customerPhone: phone,
   customerEmail: email,
   customerNote: z.string().trim().max(500, "Lời nhắn dài quá 500 ký tự"),
+  invoice: invoiceSchema.nullable(),
   accepted: z.literal(true, "Cần đồng ý để đặt hàng"),
 };
 
@@ -39,10 +42,13 @@ const delivery = z.object({
 const pickup = z.object({ ...common, fulfillmentType: z.literal("PICKUP"), warehouseId: z.number().min(1, "Chọn cửa hàng tới lấy") });
 
 /**
- * Tới lấy thì không bắt điền địa chỉ, và ngược lại.
- * `preprocess` không đổi gì, chỉ để khai kiểu đầu vào là cả form: form luôn giữ đủ hai phần cho khách đổi qua đổi lại.
+ * Tới lấy thì không bắt điền địa chỉ, và ngược lại. Không tích xuất hoá đơn thì không xét các ô của công ty.
+ * Form luôn giữ đủ mọi phần để khách đổi qua đổi lại không mất chữ đã gõ, nên phần không dùng được bỏ ở đây.
  */
-export const checkoutSchema = z.preprocess((values: CheckoutValues) => values, z.discriminatedUnion("fulfillmentType", [delivery, pickup]));
+export const checkoutSchema = z.preprocess(
+  ({ wantsInvoice, ...values }: CheckoutValues) => ({ ...values, invoice: wantsInvoice ? values.invoice : null }),
+  z.discriminatedUnion("fulfillmentType", [delivery, pickup]),
+);
 
 export type Checkout = z.infer<typeof checkoutSchema>;
 
@@ -58,7 +64,7 @@ export function toQuoteRequest(items: CartItemInput[], place: Place, { couponCod
 }
 
 export function toOrderRequest(checkout: Checkout, items: CartItemInput[], quote: Quote, paymentMethod: PaymentMethod): CreateOrderRequest {
-  const { customerName, customerPhone, customerEmail, customerNote } = checkout;
+  const { customerName, customerPhone, customerEmail, customerNote, invoice } = checkout;
   return {
     items,
     customerName,
@@ -71,6 +77,7 @@ export function toOrderRequest(checkout: Checkout, items: CartItemInput[], quote
     ...(quote.coupon?.applied && { couponCode: quote.coupon.code }),
     ...(quote.points && quote.points.used > 0 && { pointsToUse: quote.points.used }),
     ...(customerNote && { customerNote }),
+    ...(invoice && { invoice }),
     ...(checkout.fulfillmentType === "DELIVERY"
       ? { fulfillmentType: "DELIVERY", shippingAddress: { recipientName: customerName, phone: customerPhone, ...checkout.shippingAddress } }
       : { fulfillmentType: "PICKUP", warehouseId: checkout.warehouseId }),
@@ -137,6 +144,10 @@ const FORM_FIELDS: Record<string, string> = {
   "shippingAddress.provinceId": "shippingAddress.provinceId",
   "shippingAddress.wardId": "shippingAddress.wardId",
   "shippingAddress.street": "shippingAddress.street",
+  "invoice.companyName": "invoice.companyName",
+  "invoice.taxCode": "invoice.taxCode",
+  "invoice.address": "invoice.address",
+  "invoice.email": "invoice.email",
 };
 
 /** Form chỉ có một ô tên, một ô điện thoại dùng cho cả người đặt lẫn người nhận. Lỗi không thuộc ô nào thì thành câu báo chung. */
