@@ -17,7 +17,9 @@ const withChildren = (tree: CategoryNode[]): CategoryNode[] => tree.flatMap((cat
 
 /** Dựng sẵn phần đầu của mọi danh mục, để mở thẳng link là thấy ngay tên nhóm. */
 export async function generateStaticParams() {
-  return withChildren(await getCategories()).map(({ slug }) => ({ slug }));
+  const slugs = withChildren(await getCategories()).map(({ slug }) => ({ slug }));
+  // Next không cho trả về mảng rỗng. Cửa hàng mới chưa có danh mục thì dựng tạm một trang 404 để vẫn build được
+  return slugs.length > 0 ? slugs : [{ slug: "chua-co-danh-muc" }];
 }
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
