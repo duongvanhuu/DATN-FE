@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -36,31 +36,55 @@ export function QuestionList() {
       />
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
-      {data?.data.length === 0 && (
-        <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={view === null ? "Không còn câu nào chờ trả lời" : "Chưa có khách nào hỏi"}>
-          {view === null && "Câu hỏi ở sản phẩm đã ngừng bán không nằm ở đây."}
-        </EmptyList>
-      )}
-      {data && data.data.length > 0 && (
+      {data && (
         <div className={cn(isPlaceholderData && "opacity-60")}>
-          {view === null && <p className="mb-2 text-[13px] text-muted-foreground">Câu chờ lâu nhất đứng đầu. Khách khác trả lời rồi thì vẫn nằm ở đây, cho tới khi cửa hàng xác nhận.</p>}
-          <ul className="flex flex-col gap-3">
-            {data.data.map((question) => (
-              <li key={question.id} className="rounded-lg bg-card p-4">
-                <QuestionCard question={question} />
-              </li>
-            ))}
-          </ul>
-          <Pager meta={data.meta} onPage={(next) => void setFilter({ page: next })} />
+          <Questions
+            key={`${view} ${page}`}
+            listed={data.data}
+            hint={view === null && "Câu chờ lâu nhất đứng đầu. Khách khác trả lời rồi thì vẫn nằm ở đây, cho tới khi cửa hàng xác nhận."}
+            empty={
+              <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={view === null ? "Không còn câu nào chờ trả lời" : "Chưa có khách nào hỏi"}>
+                {view === null && "Câu hỏi ở sản phẩm đã ngừng bán không nằm ở đây."}
+              </EmptyList>
+            }
+          />
+          {data.data.length > 0 && <Pager meta={data.meta} onPage={(next) => void setFilter({ page: next })} />}
         </div>
       )}
     </>
   );
 }
 
-function QuestionCard({ question }: { question: AdminQuestion }) {
+function Questions({ listed, hint, empty }: { listed: AdminQuestion[]; hint: ReactNode; empty: ReactNode }) {
+  // Danh sách tự tải lại mỗi phút. Câu đang trả lời dở mà người khác vừa trả lời thì rời danh sách, chữ đang gõ không được mất theo
+  const [opened, setOpened] = useState<AdminQuestion[]>([]);
+  const isIn = (list: AdminQuestion[], { id }: AdminQuestion) => list.some((question) => question.id === id);
+  const questions = [...opened.filter((question) => !isIn(listed, question)), ...listed];
+  if (questions.length === 0) return empty;
+  return (
+    <>
+      {hint && <p className="mb-2 text-[13px] text-muted-foreground">{hint}</p>}
+      <ul className="flex flex-col gap-3">
+        {questions.map((question) => (
+          <li key={question.id} className="rounded-lg bg-card p-4">
+            <QuestionCard
+              question={question}
+              isListed={isIn(listed, question)}
+              isOpen={isIn(opened, question)}
+              onOpen={() => setOpened((list) => [...list, question])}
+              onClose={() => setOpened((list) => list.filter(({ id }) => id !== question.id))}
+            />
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+type CardProps = { question: AdminQuestion; isListed: boolean; isOpen: boolean; onOpen: () => void; onClose: () => void };
+
+function QuestionCard({ question, isListed, isOpen, onOpen, onClose }: CardProps) {
   const answer = useAnswerQuestion();
-  const [isOpen, setOpen] = useState(false);
   const { productSlug, productName, isHidden, answers } = question;
   return (
     <>
@@ -79,26 +103,27 @@ function QuestionCard({ question }: { question: AdminQuestion }) {
           ))}
         </ul>
       )}
-      {!isHidden &&
-        (isOpen ? (
-          <div className="mt-3">
-            <QuestionForm
-              label={`Trả lời ${question.authorName}`}
-              placeholder="Khách nào xem sản phẩm cũng đọc được câu này"
-              submitLabel="Gửi trả lời"
-              onSend={async (content) => {
-                await answer(question, content);
-                setOpen(false);
-                toast.success(question.isStaff ? "Đã trả lời" : "Đã trả lời, khách nhận được thông báo");
-              }}
-              onCancel={() => setOpen(false)}
-            />
-          </div>
-        ) : (
-          <Button size="sm" variant="outline" className="mt-3" onClick={() => setOpen(true)}>
-            Trả lời
-          </Button>
-        ))}
+      {isOpen && (
+        <div className="mt-3">
+          {!isListed && <p className="mb-2 text-buy">Câu này vừa rời danh sách, có thể người khác đã trả lời. Chữ bạn đang gõ vẫn còn đây.</p>}
+          <QuestionForm
+            label={`Trả lời ${question.authorName}`}
+            placeholder="Khách nào xem sản phẩm cũng đọc được câu này"
+            submitLabel="Gửi trả lời"
+            onSend={async (content) => {
+              await answer(question, content);
+              onClose();
+              toast.success(question.isStaff ? "Đã trả lời" : "Đã trả lời, khách nhận được thông báo");
+            }}
+            onCancel={onClose}
+          />
+        </div>
+      )}
+      {!isOpen && !isHidden && (
+        <Button size="sm" variant="outline" className="mt-3" onClick={onOpen}>
+          Trả lời
+        </Button>
+      )}
     </>
   );
 }

@@ -35,7 +35,7 @@ export function useAnswerQuestion() {
       if (error instanceof ApiError && error.code === "NOT_FOUND") throw new ApiError(error.status, error.code, "Sản phẩm này đã ngừng bán nên không trả lời được nữa");
       throw error;
     }
-    await refresh();
+    void refresh();
   };
 }
 
