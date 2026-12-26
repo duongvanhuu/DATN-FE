@@ -76,7 +76,8 @@ export function RevenueReport() {
 }
 
 /** Cột đầu đứng yên khi cuộn ngang, để trên điện thoại vẫn biết số đang đọc là của dòng nào. */
-const FIRST = "sticky left-0 bg-inherit max-w-64 min-w-28";
+// Cột đầu dính lại khi cuộn ngang nên phải có nền riêng. Các ô còn lại để trong, cho bóng báo "còn cột bị khuất" của khung bảng lộ ra
+const FIRST = "sticky left-0 max-w-64 min-w-28";
 
 function ReportTable({ report, groupBy }: { report: Report; groupBy: GroupBy }) {
   const columns = columnsOf(report);
@@ -99,8 +100,10 @@ function ReportTable({ report, groupBy }: { report: Report; groupBy: GroupBy }) 
   return (
     <Table>
       <thead>
-        <tr className="bg-card">
-          <th scope="col" className={FIRST}>{GROUPS[groupBy]}</th>
+        <tr>
+          <th scope="col" className={cn(FIRST, "bg-card")}>
+            {GROUPS[groupBy]}
+          </th>
           {columns.map(({ key, label }) => (
             <th scope="col" key={key} className="text-right">
               {label}
@@ -111,12 +114,12 @@ function ReportTable({ report, groupBy }: { report: Report; groupBy: GroupBy }) 
       <tbody className="tabular-nums">
         {/* Dòng tổng nằm trên: danh sách sản phẩm dài thì khỏi cuộn xuống cuối mới thấy */}
         <tr className="bg-primary-soft font-medium">
-          <td className={FIRST}>{rowLabel(report.total, groupBy)}</td>
+          <td className={cn(FIRST, "bg-primary-soft")}>{rowLabel(report.total, groupBy)}</td>
           {cells(report.total)}
         </tr>
         {report.rows.map((row) => (
-          <tr key={row.key} className="bg-card">
-            <td className={FIRST}>
+          <tr key={row.key}>
+            <td className={cn(FIRST, "bg-card")}>
               {canOpen ? (
                 <Link href={`/admin/san-pham/${row.key}`} className="hover:text-primary">
                   {rowLabel(row, groupBy)}
