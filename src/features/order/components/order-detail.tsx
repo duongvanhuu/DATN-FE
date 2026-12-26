@@ -105,11 +105,13 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
   const router = useRouter();
   const cancel = useCancelOrder(orderKey);
   const reorder = useReorder(orderKey);
-  const [openForm, setOpenForm] = useState<"cancel" | "return" | null>(null);
+  const [chosenForm, setOpenForm] = useState<"cancel" | "return" | null>(null);
   const { code, status, allowedActions } = order;
   const isRequest = allowedActions.includes("REQUEST_CANCEL");
   const canCancel = isRequest || allowedActions.includes("CANCEL");
   const canReturn = allowedActions.includes("RETURN");
+  // Đơn vừa đổi nên việc đang mở không làm được nữa thì coi như đã đóng, để các nút khác hiện lại
+  const openForm = (chosenForm === "return" && !canReturn) || (chosenForm === "cancel" && !canCancel) ? null : chosenForm;
 
   const pay = () => {
     // Trang kết quả đặt hàng lo việc trả tiền: hiện mã QR, mở cổng, đổi cách trả. Khách vãng lai cần mã xem đơn ở đó
@@ -151,7 +153,7 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
           )}
         </div>
       )}
-      {openForm === "cancel" && canCancel && (
+      {openForm === "cancel" && (
         <div className="mt-4">
           <ReasonForm
             title={isRequest ? "Xin huỷ đơn" : "Huỷ đơn này?"}
@@ -164,7 +166,7 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
           />
         </div>
       )}
-      {openForm === "return" && canReturn && (
+      {openForm === "return" && (
         <div className="mt-4">
           <ReturnForm order={order} orderKey={orderKey} onClose={() => setOpenForm(null)} />
         </div>

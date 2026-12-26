@@ -6,7 +6,7 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { PhotoPicker } from "@/components/ui/photo-picker";
 import { QuantityField } from "@/components/ui/quantity-field";
-import { FormError, SelectField, TextAreaField } from "@/components/ui/text-field";
+import { SelectField, TextAreaField } from "@/components/ui/text-field";
 import type { Order } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 
@@ -127,7 +127,6 @@ export function ReturnForm({ order, orderKey, onClose }: { order: Order; orderKe
           </span>
         </p>
       )}
-      <FormError>{create.error?.message}</FormError>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={create.isPending || isUploading}>
           {create.isPending ? "Đang gửi" : "Gửi yêu cầu"}

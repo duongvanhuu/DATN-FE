@@ -178,6 +178,8 @@ export function useCreateReturn({ code, token }: OrderKey) {
   return useMutation<Return, ApiError, CreateReturnRequest>({
     mutationFn: async (body) => (await unwrap(api.POST("/orders/{code}/returns", { params: { path: { code } }, body, headers: tokenHeader(token) }))).data,
     onSuccess: (created) => void toast.success(`Đã gửi yêu cầu ${created.code}, cửa hàng sẽ trả lời bạn`),
+    // Không ghi lỗi trong form: tải lại đơn xong mà hết trả được thì form đóng, câu báo lỗi mất theo
+    onError: (error) => void toast.error(error.message),
     // Lỗi cũng tải lại: thường là đơn vừa hết hạn trả, hoặc món đó đã nằm trong yêu cầu khác
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["order", code] }),
   });
