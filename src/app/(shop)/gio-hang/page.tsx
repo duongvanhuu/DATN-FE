@@ -24,6 +24,6 @@ export default function CartPage() {
 
 /** Đọc cookie ở server để khách vãng lai khỏi phải gọi `/me`, vì chắc chắn nhận 401. */
 async function VisitorCheckout() {
-  const [jar, { paymentMethods, freeShippingThreshold }] = await Promise.all([cookies(), getStore()]);
-  return <CartCheckout signedIn={jar.has("access_token")} store={{ paymentMethods, freeShippingThreshold }} />;
+  const [jar, { paymentMethods, freeShippingThreshold, loyalty }] = await Promise.all([cookies(), getStore()]);
+  return <CartCheckout signedIn={jar.has("access_token")} store={{ paymentMethods, freeShippingThreshold, loyalty }} />;
 }

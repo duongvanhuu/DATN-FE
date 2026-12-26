@@ -3,10 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { buttonVariants } from "@/components/ui/button";
-import { CustomerScreen } from "@/features/account/admin/components/customer-screen";
-import { CustomerOrders } from "@/features/order/admin/components/customer-orders";
 
 import { AdminHeading } from "../../_components/admin-heading";
+import { Customer } from "./_components/customer";
 
 export const metadata: Metadata = { title: "Khách hàng" };
 export const instant = false;
@@ -21,7 +20,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/khach-h
           Về danh sách
         </Link>
       </AdminHeading>
-      <CustomerScreen key={id} id={id} orders={<CustomerOrders customerId={id} />} />
+      <Customer key={id} id={id} />
     </>
   );
 }

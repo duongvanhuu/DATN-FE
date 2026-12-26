@@ -10,6 +10,7 @@ import { useUnreadCount } from "@/features/content/hooks";
 const LINKS = [
   { href: "/tai-khoan", label: "Hồ sơ" },
   { href: "/tai-khoan/don-hang", label: "Đơn hàng" },
+  { href: "/tai-khoan/diem", label: "Điểm tích luỹ" },
   { href: "/tai-khoan/yeu-thich", label: "Yêu thích" },
   { href: "/tai-khoan/bom", label: "Danh sách linh kiện" },
   { href: "/tai-khoan/thong-bao", label: "Thông báo" },

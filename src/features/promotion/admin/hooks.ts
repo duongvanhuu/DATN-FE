@@ -4,8 +4,10 @@ import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } f
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { Coupon, CouponInput, PageMeta, paths } from "@/lib/api-types";
+import type { Coupon, CouponInput, PageMeta, paths, PointAdjustment } from "@/lib/api-types";
+import { formatNumber } from "@/lib/format";
 
+import { signedPoints } from "../point-rules";
 import { toInput } from "./coupon-form-values";
 
 const couponsKey = ["admin", "coupons"];
@@ -48,3 +50,13 @@ export const useProductNames = (ids: number[]): Map<number, string> =>
     })),
     combine: (results) => new Map(results.flatMap(({ data }, i) => (data ? [[ids[i], data]] : []))),
   });
+
+/** Trừ quá số đang có thì backend từ chối, không trừ phần nào. */
+export function useAdjustPoints(id: number) {
+  const queryClient = useQueryClient();
+  return async (body: PointAdjustment) => {
+    const { data } = await unwrap(api.POST("/admin/customers/{id}/point-adjustments", { params: { path: { id } }, body }));
+    toast.success(`${signedPoints(data.points)} điểm, khách còn ${formatNumber(data.balanceAfter)}`);
+    await queryClient.invalidateQueries({ queryKey: ["admin"] });
+  };
+}

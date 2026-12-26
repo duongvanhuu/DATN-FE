@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/components/ui/text-field";
 import { ConsentField } from "@/features/account/components/consent-field";
 import { useAddresses, useMe } from "@/features/account/hooks";
+import { PointBox } from "@/features/promotion/components/point-box";
 import type { Address, Cart, Me, StoreInfo } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
@@ -26,7 +27,7 @@ import { OrderTotal } from "./order-total";
 import { PaymentSection } from "./payment-section";
 import { ReceiverSection } from "./receiver-section";
 
-type Store = Pick<StoreInfo, "paymentMethods" | "freeShippingThreshold">;
+type Store = Pick<StoreInfo, "paymentMethods" | "freeShippingThreshold" | "loyalty">;
 
 /** Giỏ hàng và đặt hàng trên cùng một trang. */
 export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: Store }) {
@@ -84,6 +85,7 @@ function CheckoutForm({ cart, me, addresses, store }: { cart: Cart; me: Me | und
   const { isSubmitting } = formState;
   const { formError, submit } = useApiSubmit(setError);
   const [couponCode, setCouponCode] = useState("");
+  const [pointsToUse, setPointsToUse] = useState(0);
   const [chosenMethod, setChosenMethod] = useState<PaymentMethod>("COD");
   const [orderKeys] = useState(createOrderKeys);
 
@@ -91,7 +93,7 @@ function CheckoutForm({ cart, me, addresses, store }: { cart: Cart; me: Me | und
   const isPickup = fulfillmentType === "PICKUP";
   const lines = linesToOrder(cart.items);
   const items = toItems(lines);
-  const quoteRequest = toQuoteRequest(items, { fulfillmentType, shippingAddress, warehouseId }, couponCode);
+  const quoteRequest = toQuoteRequest(items, { fulfillmentType, shippingAddress, warehouseId }, { couponCode, pointsToUse });
   const isCartChanging = useIsCartChanging();
   const quoteQuery = useQuote(quoteRequest, !isCartChanging);
   // Vừa bỏ chọn địa chỉ thì câu trả lời cũ không còn đúng nữa
@@ -152,6 +154,7 @@ function CheckoutForm({ cart, me, addresses, store }: { cart: Cart; me: Me | und
         </div>
         <aside className="flex flex-col gap-2.5 lg:sticky lg:top-2.5">
           <CouponBox code={couponCode} onChange={setCouponCode} result={quote?.coupon} subtotal={cart.subtotal} />
+          {quote?.points && <PointBox points={quote.points} wanted={pointsToUse} discount={quote.totals.pointsDiscount} rules={store.loyalty} onChange={setPointsToUse} />}
           <section aria-label="Tổng tiền" className="flex flex-col gap-3 rounded-lg bg-card p-4">
             <OrderTotal lines={lines} subtotal={cart.subtotal} quote={quote} isPickup={isPickup} isStale={isCalculating} />
             <Consent />

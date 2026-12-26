@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useState } from "react";
+import { type ComponentType, type ReactNode, useState } from "react";
 
 import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -14,8 +14,15 @@ import { Section } from "../../components/section";
 import { useCan } from "../../hooks";
 import { useCustomer, useCustomerGroups, useResetCustomerMfa, useUpdateCustomer } from "../hooks";
 
-/** @param orders danh sách đơn của khách, do trang đưa vào vì nó thuộc khối đơn hàng */
-export function CustomerScreen({ id, orders }: { id: number; orders: ReactNode }) {
+type Props = {
+  id: number;
+  /** Danh sách đơn của khách, do trang đưa vào vì nó thuộc khối đơn hàng */
+  orders: ReactNode;
+  /** Mục điểm tích luỹ, thuộc khối khuyến mãi */
+  Points: ComponentType<{ customerId: number; balance: number }>;
+};
+
+export function CustomerScreen({ id, orders, Points }: Props) {
   const { data: customer, error } = useCustomer(id);
   const canProcess = useCan("order.process");
   if (error?.code === "NOT_FOUND") {
@@ -57,6 +64,7 @@ export function CustomerScreen({ id, orders }: { id: number; orders: ReactNode }
             </p>
           </Section>
           <Group key={customer.customerGroupId} customer={customer} />
+          <Points customerId={id} balance={customer.pointBalance} />
           <Access customer={customer} />
         </aside>
       </div>

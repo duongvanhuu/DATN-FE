@@ -45,15 +45,17 @@ describe("checkoutSchema", () => {
 });
 
 describe("toQuoteRequest", () => {
+  const none = { couponCode: "", pointsToUse: 0 };
+
   it("waits until there is something to buy and somewhere to send it", () => {
-    expect(toQuoteRequest([], values, "")).toBeNull();
-    expect(toQuoteRequest(items, { ...values, shippingAddress: { provinceId: 1, wardId: 0 } }, "")).toBeNull();
-    expect(toQuoteRequest(items, { ...values, fulfillmentType: "PICKUP" }, "")).toBeNull();
+    expect(toQuoteRequest([], values, none)).toBeNull();
+    expect(toQuoteRequest(items, { ...values, shippingAddress: { provinceId: 1, wardId: 0 } }, none)).toBeNull();
+    expect(toQuoteRequest(items, { ...values, fulfillmentType: "PICKUP" }, none)).toBeNull();
   });
 
   it("sends only the fields of the chosen way to receive", () => {
-    expect(toQuoteRequest(items, { ...values, warehouseId: 3 }, "CHAO10K")).toEqual({ items, fulfillmentType: "DELIVERY", provinceId: 1, wardId: 11, couponCode: "CHAO10K" });
-    expect(toQuoteRequest(items, { ...values, warehouseId: 3, fulfillmentType: "PICKUP" }, "")).toEqual({ items, fulfillmentType: "PICKUP", warehouseId: 3 });
+    expect(toQuoteRequest(items, { ...values, warehouseId: 3 }, { couponCode: "CHAO10K", pointsToUse: 500 })).toEqual({ items, fulfillmentType: "DELIVERY", provinceId: 1, wardId: 11, couponCode: "CHAO10K", pointsToUse: 500 });
+    expect(toQuoteRequest(items, { ...values, warehouseId: 3, fulfillmentType: "PICKUP" }, none)).toEqual({ items, fulfillmentType: "PICKUP", warehouseId: 3 });
   });
 });
 
@@ -73,6 +75,11 @@ describe("toOrderRequest", () => {
       expectedGrandTotal: 157000,
       acceptedPolicyIds: [1, 4],
     });
+  });
+
+  it("sends the points the store agreed to, not the number first asked for", () => {
+    expect(order(values, { ...quote, points: { balance: 2000, usable: 500, used: 500, toEarn: 5 } })).toMatchObject({ pointsToUse: 500 });
+    expect(order(values, { ...quote, points: { balance: 2000, usable: 500, used: 0, toEarn: 5 } })).not.toHaveProperty("pointsToUse");
   });
 
   it("leaves out the address when picking up, and a coupon that was refused", () => {

@@ -34,6 +34,15 @@ export const SETTING_GROUPS: { title: string; description?: string; fields: Sett
     ],
   },
   {
+    title: "Tích điểm",
+    description: "Khách đọc được cách tính ở trang điểm của họ. Điểm đã cộng thì giữ nguyên, đổi ở đây chỉ tính cho đơn sau.",
+    fields: [
+      { key: "loyalty.earn_amount", label: "Bao nhiêu tiền hàng được 1 điểm (đồng)", hint: "1.000 tới 100.000.000. Để trống là ngừng tích điểm", isNumber: true, isOptional: true },
+      { key: "loyalty.point_value", label: "1 điểm giảm bao nhiêu (đồng)", hint: "1 tới 1.000.000", isNumber: true },
+      { key: "loyalty.max_percent", label: "Điểm giảm tối đa (% tiền hàng)", hint: "0 tới 100. Đặt 0 là ngừng dùng điểm", isNumber: true },
+    ],
+  },
+  {
     title: "Nhập Excel",
     fields: [
       { key: "import.max_rows", label: "Số dòng tối đa mỗi tệp", hint: "1 tới 5.000", isNumber: true },

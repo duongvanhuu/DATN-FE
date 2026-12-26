@@ -1,7 +1,7 @@
 import { cn } from "cn";
 
 import type { CartLine, Quote } from "@/lib/api-types";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber } from "@/lib/format";
 
 import { savedOnLines } from "../cart";
 
@@ -28,6 +28,11 @@ export function OrderTotal({ lines, subtotal, quote, isPickup, isStale }: Props)
             −{formatMoney(totals.couponDiscount)}
           </Row>
         )}
+        {totals && totals.pointsDiscount > 0 && (
+          <Row label={`Dùng ${formatNumber(quote?.points?.used ?? 0)} điểm`} className="text-primary">
+            −{formatMoney(totals.pointsDiscount)}
+          </Row>
+        )}
         {!isPickup && (
           <Row label="Phí giao hàng">{!totals ? <span className="text-muted-foreground">Chọn địa chỉ để tính</span> : totals.shippingFee === 0 ? "Miễn phí" : formatMoney(totals.shippingFee)}</Row>
         )}
@@ -47,6 +52,7 @@ export function OrderTotal({ lines, subtotal, quote, isPickup, isStale }: Props)
           {saved > 0 && <span className="text-[13px] text-primary">Rẻ hơn giá niêm yết {formatMoney(saved)}</span>}
         </span>
       </div>
+      {quote?.points && quote.points.toEarn > 0 && <p className="mt-2 text-[13px] text-primary">Đơn hoàn thành thì bạn được cộng {formatNumber(quote.points.toEarn)} điểm</p>}
       {quote?.estimatedDeliveryFrom && quote.estimatedDeliveryTo && (
         <p className="mt-2 text-[13px] text-muted-foreground">
           Dự kiến {isPickup ? "có hàng" : "nhận hàng"} từ {formatDate(quote.estimatedDeliveryFrom)} tới {formatDate(quote.estimatedDeliveryTo)}

@@ -49,12 +49,12 @@ export type Checkout = z.infer<typeof checkoutSchema>;
 type Place = Pick<CheckoutValues, "fulfillmentType" | "warehouseId"> & { shippingAddress: { provinceId: number; wardId: number } };
 
 /** Chưa chọn xong nơi nhận thì backend chưa tính được phí ship, trả về null để khỏi hỏi. */
-export function toQuoteRequest(items: CartItemInput[], place: Place, couponCode: string): QuoteRequest | null {
+export function toQuoteRequest(items: CartItemInput[], place: Place, { couponCode, pointsToUse = 0 }: { couponCode: string; pointsToUse?: number }): QuoteRequest | null {
   if (items.length === 0) return null;
   const { provinceId, wardId } = place.shippingAddress;
-  const coupon = couponCode ? { couponCode } : {};
-  if (place.fulfillmentType === "PICKUP") return place.warehouseId ? { items, fulfillmentType: "PICKUP", warehouseId: place.warehouseId, ...coupon } : null;
-  return provinceId && wardId ? { items, fulfillmentType: "DELIVERY", provinceId, wardId, ...coupon } : null;
+  const discounts = { ...(couponCode && { couponCode }), ...(pointsToUse > 0 && { pointsToUse }) };
+  if (place.fulfillmentType === "PICKUP") return place.warehouseId ? { items, fulfillmentType: "PICKUP", warehouseId: place.warehouseId, ...discounts } : null;
+  return provinceId && wardId ? { items, fulfillmentType: "DELIVERY", provinceId, wardId, ...discounts } : null;
 }
 
 export function toOrderRequest(checkout: Checkout, items: CartItemInput[], quote: Quote, paymentMethod: PaymentMethod): CreateOrderRequest {
@@ -69,6 +69,7 @@ export function toOrderRequest(checkout: Checkout, items: CartItemInput[], quote
     expectedGrandTotal: quote.totals.grandTotal,
     acceptedPolicyIds: quote.requiredPolicyIds,
     ...(quote.coupon?.applied && { couponCode: quote.coupon.code }),
+    ...(quote.points && quote.points.used > 0 && { pointsToUse: quote.points.used }),
     ...(customerNote && { customerNote }),
     ...(checkout.fulfillmentType === "DELIVERY"
       ? { fulfillmentType: "DELIVERY", shippingAddress: { recipientName: customerName, phone: customerPhone, ...checkout.shippingAddress } }

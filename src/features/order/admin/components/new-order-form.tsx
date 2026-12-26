@@ -95,7 +95,7 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
   useLeaveWarning(lines.length > 0 && !isSubmitting);
 
   const [fulfillmentType, shippingAddress, warehouseId, couponCode] = useWatch({ control, name: ["fulfillmentType", "shippingAddress", "warehouseId", "couponCode"] });
-  const quoteRequest = toQuoteRequest(itemsOf(lines), { fulfillmentType, shippingAddress, warehouseId }, couponCode.trim());
+  const quoteRequest = toQuoteRequest(itemsOf(lines), { fulfillmentType, shippingAddress, warehouseId }, { couponCode: couponCode.trim() });
   const quoteQuery = useQuote(quoteRequest, true, 400);
   const quote = quoteRequest ? quoteQuery.data : null;
   const couponProblem = quote?.coupon && !quote.coupon.applied ? (quote.coupon.reason ?? "không đủ điều kiện") : undefined;
