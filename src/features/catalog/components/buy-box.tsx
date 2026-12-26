@@ -77,7 +77,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
       </div>
 
       {product.options.map((option, index) => (
-        <OptionPicker key={option.name} productName={product.name} option={option} index={index} variants={product.variants} current={variant} onPick={select} />
+        <OptionPicker key={option.name} productName={product.name} option={option} index={index} variants={product.variants} offers={offers} current={variant} onPick={select} />
       ))}
 
       {isSellable ? (
@@ -200,7 +200,9 @@ function TierHint({ next, quantity, unit, saved, onPick }: { next: CheaperStep |
   );
 }
 
-function OptionPicker({ productName, option, index, variants, current, onPick }: { productName: string; option: ProductDetail["options"][number]; index: number; variants: Variant[]; current: Variant; onPick: (variant: Variant) => void }) {
+type OptionPickerProps = { productName: string; option: ProductDetail["options"][number]; index: number; variants: Variant[]; offers: VariantOffer[]; current: Variant; onPick: (variant: Variant) => void };
+
+function OptionPicker({ productName, option, index, variants, offers, current, onPick }: OptionPickerProps) {
   return (
     <div role="group" aria-label={option.name}>
       <b className="mb-1.5 block">{option.name}</b>
@@ -210,6 +212,8 @@ function OptionPicker({ productName, option, index, variants, current, onPick }:
           if (!variant) return null;
           const isCurrent = current.optionValues[index] === value;
           const colors = bandColors(productName, value);
+          // Vẫn bấm được để đăng ký báo khi có hàng, nhưng khách phải thấy là hết trước khi bấm thử từng loại
+          const isSoldOut = offers.find((offer) => offer.variantId === variant.id)?.isSellable === false;
           return (
             <a
               key={value}
@@ -222,10 +226,12 @@ function OptionPicker({ productName, option, index, variants, current, onPick }:
                 "inline-flex min-h-[38px] min-w-14 items-center justify-center gap-2 rounded-md border border-[#c9d1cd] px-3 text-[13px] hover:border-primary max-md:min-h-10",
                 isCurrent && "border-primary bg-[#f3faf6] font-medium shadow-[inset_0_0_0_1px_var(--primary)]",
                 !isExact && "border-dashed text-muted-foreground",
+                isSoldOut && "bg-muted text-muted-foreground",
               )}
             >
               {colors && <ResistorIcon colors={colors} />}
-              {value}
+              <span className={cn(isSoldOut && "line-through")}>{value}</span>
+              {isSoldOut && <span className="text-xs">hết hàng</span>}
             </a>
           );
         })}
