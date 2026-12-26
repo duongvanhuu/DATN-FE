@@ -11,15 +11,17 @@ type Props = {
   subtotal: number;
   quote: Quote | null | undefined;
   isPickup: boolean;
+  /** Tiền hàng đã qua ngưỡng miễn phí giao. Backend xét ngưỡng trước khi trừ mã giảm giá, nên biết chắc từ lúc chưa có địa chỉ. */
+  isFreeShipping: boolean;
   /** Đang tính lại, số trên màn hình là số cũ. */
   isStale: boolean;
 };
 
 /** Bảng tính tiền. Mọi con số đều do backend tính, ở đây chỉ hiện. */
-export function OrderTotal({ lines, subtotal, quote, isPickup, isStale }: Props) {
+export function OrderTotal({ lines, subtotal, quote, isPickup, isFreeShipping, isStale }: Props) {
   const totals = quote?.totals;
   // Chưa chọn địa chỉ thì chưa biết phí giao. Gọi số này là "Tổng tiền" thì lát nữa tổng tự nhiên tăng lên
-  const isMissingFee = !totals && !isPickup;
+  const isMissingFee = !totals && !isPickup && !isFreeShipping;
   const saved = savedOnLines(lines) + (totals ? totals.couponDiscount + totals.shippingDiscount : 0);
   return (
     <div aria-live="polite" aria-busy={isStale} className={cn("transition-opacity", isStale && "opacity-50")}>
@@ -36,7 +38,7 @@ export function OrderTotal({ lines, subtotal, quote, isPickup, isStale }: Props)
           </Row>
         )}
         {!isPickup && (
-          <Row label="Phí giao hàng">{!totals ? <span className="text-muted-foreground">Chọn địa chỉ để tính</span> : totals.shippingFee === 0 ? "Miễn phí" : formatMoney(totals.shippingFee)}</Row>
+          <Row label="Phí giao hàng">{isMissingFee ? <span className="text-muted-foreground">Chọn địa chỉ để tính</span> : !totals || totals.shippingFee === 0 ? "Miễn phí" : formatMoney(totals.shippingFee)}</Row>
         )}
         {totals && totals.shippingDiscount > 0 && (
           <Row label="Giảm phí giao hàng" className="text-primary">

@@ -137,6 +137,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
   // Đổi cách nhận hàng hoặc tăng tiền có thể làm cách đang chọn không dùng được nữa
   const method = usable.includes(chosenMethod) ? chosenMethod : usable.at(0);
 
+  const isFreeShipping = lines.length > 0 && cart.amountToFreeShipping === 0;
   const hasBadLine = lines.some(needsFixing);
   const blocked = lines.length === 0 ? "Chọn ít nhất một món để đặt hàng" : hasBadLine ? "Có món chưa đúng số lượng, sửa trong giỏ rồi đặt tiếp" : null;
 
@@ -194,7 +195,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
           <CouponBox code={couponCode} onChange={setCouponCode} result={quote?.coupon} subtotal={cart.subtotal} />
           {quote?.points && <PointBox points={quote.points} wanted={pointsToUse} discount={quote.totals.pointsDiscount} rules={store.loyalty} onChange={setPointsToUse} />}
           <section aria-label="Tổng tiền" className="flex flex-col gap-3 rounded-lg bg-card p-4">
-            <OrderTotal lines={lines} subtotal={cart.subtotal} quote={quote} isPickup={isPickup} isStale={isCalculating} />
+            <OrderTotal lines={lines} subtotal={cart.subtotal} quote={quote} isPickup={isPickup} isFreeShipping={isFreeShipping} isStale={isCalculating} />
             <Consent />
             <FormError>{formError ?? quoteQuery.error?.message}</FormError>
             {blocked && <p className="text-[13px] text-buy">{blocked}</p>}
@@ -205,7 +206,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-card px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden">
         <p className="flex-1 leading-tight">
-          <span className="block text-xs text-muted-foreground">{quote || isPickup ? `Tổng ${lines.length} món` : "Tạm tính, chưa gồm phí giao"}</span>
+          <span className="block text-xs text-muted-foreground">{quote || isPickup || isFreeShipping ? `Tổng ${lines.length} món` : "Tạm tính, chưa gồm phí giao"}</span>
           <b className="text-lg text-buy tabular-nums">{formatMoney(quote?.totals.grandTotal ?? cart.subtotal)}</b>
         </p>
         {submitButton("min-w-40")}
