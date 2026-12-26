@@ -8,6 +8,8 @@ export function menuCounts(todo: DashboardTodo): Partial<Record<string, number>>
   return {
     "/admin/don-hang": todo.toConfirm + todo.toPack + todo.cancelRequests,
     "/admin/tra-hang": todo.returns,
+    // Đếm đơn đang giữ tiền phải hoàn, cùng số với dải nhắc ở trang Hoàn tiền
+    "/admin/hoan-tien": todo.toRefund,
     "/admin/ho-tro": todo.openTickets,
     "/admin/ton-kho": todo.lowStock,
   };
