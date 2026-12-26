@@ -12,7 +12,8 @@ export default function CartPage() {
   return (
     <>
       <Breadcrumbs steps={[{ name: "Giỏ hàng" }]} />
-      <div className="wrap pb-4">
+      {/* Cao ít nhất một màn hình: giỏ tải xong dài ra thì chân trang vốn đã nằm dưới mép màn hình, không nhảy trước mắt khách */}
+      <div className="wrap min-h-dvh pb-4">
         <h1 className="mb-3 text-xl font-bold">Giỏ hàng</h1>
         <Suspense fallback={<div className="h-[70dvh] animate-pulse rounded-lg bg-card" />}>
           <VisitorCheckout />
