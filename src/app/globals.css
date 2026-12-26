@@ -130,6 +130,10 @@
   select {
     cursor: pointer;
   }
+  /* Mặc định của Tailwind là màu chữ pha 50%, chỉ đạt 3,1:1 trên nền trắng. Màu này đạt 6:1 mà vẫn nhạt hơn chữ đã gõ */
+  ::placeholder {
+    color: var(--muted-foreground);
+  }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
