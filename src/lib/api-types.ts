@@ -1095,7 +1095,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Mua lại: cho các món của đơn vào giỏ, món nào hết hàng thì báo ở issues */
+        /**
+         * Mua lại: cho các món của đơn vào giỏ, món nào hết hàng thì báo ở issues
+         * @description Món đã có trong giỏ thì lấy số lớn hơn, không cộng. Giỏ vượt 100 món khác nhau thì trả 400.
+         */
         post: operations["reorder"];
         delete?: never;
         options?: never;
@@ -1113,7 +1116,10 @@ export interface paths {
         /** Yêu cầu trả hàng của đơn */
         get: operations["listOrderReturns"];
         put?: never;
-        /** Yêu cầu trả hàng hoặc bảo hành */
+        /**
+         * Yêu cầu trả hàng hoặc bảo hành
+         * @description Chỉ với đơn ở bước "Đã giao". Đơn tự sang "Hoàn thành" sau `order.auto_complete_days` ngày, trừ khi còn yêu cầu trả hàng chưa xong.
+         */
         post: operations["createReturn"];
         delete?: never;
         options?: never;
@@ -1209,6 +1215,26 @@ export interface paths {
         put?: never;
         /** Cho các dòng đã khớp vào giỏ */
         post: operations["addBomToCart"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mã giảm giá đang mở cho mọi người
+         * @description Các mã có `isPublic`, đang chạy, còn lượt và không dành riêng cho nhóm khách nào. Mã sắp hết hạn xếp trước, tối đa 20 mã.
+         */
+        get: operations["listPublicCoupons"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2293,6 +2319,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/payments/{id}/rejection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đã kiểm tra khoản REVIEW, không có tiền
+         * @description Lần thanh toán thành `FAILED`, khách trả lại được nếu đơn còn hạn.
+         */
+        post: operations["adminRejectPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/payments/{id}/reconciliation": {
         parameters: {
             query?: never;
@@ -2405,8 +2451,31 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Xác nhận đã chuyển khoản tay (method MANUAL) */
+        /**
+         * Xác nhận đã hoàn xong
+         * @description Lệnh `MANUAL` thì sau khi chuyển khoản. Lệnh `GATEWAY` đang `PROCESSING` thì sau khi đã thấy tiền hoàn trên trang quản lý của cổng.
+         */
         post: operations["adminConfirmRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/refunds/{id}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bỏ lệnh hoàn chưa xong
+         * @description Lệnh `MANUAL` tạo nhầm, hoặc lệnh `GATEWAY` đang `PROCESSING` mà trang quản lý của cổng cho thấy không được thực hiện. Lệnh thành `FAILED`, tạo lại được lệnh khác.
+         */
+        post: operations["adminCancelRefund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2490,7 +2559,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Kho nhận hàng trả, tách hàng tốt và hỏng */
+        /**
+         * Kho nhận hàng trả, tách hàng tốt và hỏng
+         * @description Hàng tốt vào lại kho của đơn, số tiền phải hoàn được tính ở bước này. Hoàn đủ tiền thì yêu cầu tự đóng.
+         */
         post: operations["adminReceiveReturn"];
         delete?: never;
         options?: never;
@@ -2507,7 +2579,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Đóng yêu cầu sau khi đã hoàn tiền, đổi hoặc sửa */
+        /**
+         * Đóng yêu cầu sau khi đã đổi hoặc sửa
+         * @description Để dành cho đổi hàng và bảo hành. Trả hàng lấy lại tiền thì yêu cầu tự đóng khi hoàn đủ.
+         */
         post: operations["adminCompleteReturn"];
         delete?: never;
         options?: never;
@@ -2748,7 +2823,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Sửa mã. Đã có người dùng thì không đổi được loại và giá trị */
+        /** Sửa mã. Đã có người dùng thì không đổi được mã, loại và giá trị */
         put: operations["adminUpdateCoupon"];
         post?: never;
         delete?: never;
@@ -3377,6 +3452,8 @@ export interface components {
         Shipment: Shipment;
         CodSettlementRequest: CodSettlementRequest;
         ManualRefundConfirm: ManualRefundConfirm;
+        CancelRefundRequest: CancelRefundRequest;
+        PaymentRejection: PaymentRejection;
         ManualPaymentConfirm: ManualPaymentConfirm;
         BankTransaction: BankTransaction;
         BankMatchRequest: BankMatchRequest;
@@ -3388,6 +3465,7 @@ export interface components {
         ReturnReceipt: ReturnReceipt;
         CouponInput: CouponInput;
         Coupon: Coupon;
+        PublicCoupon: PublicCoupon;
         CustomerRow: CustomerRow;
         CustomerPatch: CustomerPatch;
         StaffInput: StaffInput;
@@ -3398,6 +3476,8 @@ export interface components {
         RolePermissionsRequest: RolePermissionsRequest;
         PolicyInput: PolicyInput;
         AuditLog: AuditLog;
+        AdminTicketRow: AdminTicketRow;
+        AdminTicket: AdminTicket;
         TicketPatch: TicketPatch;
         DashboardTodo: DashboardTodo;
         Metric: Metric;
@@ -6120,8 +6200,10 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["E400"];
             401: components["responses"]["E401"];
             404: components["responses"]["E404"];
+            429: components["responses"]["E429"];
         };
     };
     listOrderReturns: {
@@ -6188,6 +6270,8 @@ export interface operations {
                      *       "data": {
                      *         "code": "TH261228001",
                      *         "orderCode": "DH261225000001",
+                     *         "customerName": "Trần Bình",
+                     *         "customerPhone": "0901234567",
                      *         "type": "RETURN",
                      *         "status": "REQUESTED",
                      *         "resolution": null,
@@ -6199,7 +6283,10 @@ export interface operations {
                      *         "items": [
                      *           {
                      *             "orderItemId": 301,
+                     *             "sku": "TRA-2N2222",
                      *             "productName": "Transistor 2N2222 NPN",
+                     *             "variantName": null,
+                     *             "imageUrl": null,
                      *             "quantity": 10,
                      *             "receivedQuantity": 0,
                      *             "damagedQuantity": 0
@@ -6476,6 +6563,31 @@ export interface operations {
             404: components["responses"]["E404"];
         };
     };
+    listPublicCoupons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: PublicCoupon[];
+                        meta: null;
+                    };
+                };
+            };
+        };
+    };
     createTicket: {
         parameters: {
             query?: never;
@@ -6504,6 +6616,7 @@ export interface operations {
                 };
             };
             400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
             429: components["responses"]["E429"];
         };
     };
@@ -6614,6 +6727,7 @@ export interface operations {
             401: components["responses"]["E401"];
             404: components["responses"]["E404"];
             409: components["responses"]["E409"];
+            429: components["responses"]["E429"];
         };
     };
     listArticles: {
@@ -9134,6 +9248,11 @@ export interface operations {
                  */
                 flag?: "NEEDS_REFUND" | "PAYMENT_REVIEW" | "DELIVERY_PROBLEM" | "CANCEL_REQUESTED";
                 /**
+                 * @description Chỉ lấy đơn của khách này
+                 * @example 7
+                 */
+                customerId?: number;
+                /**
                  * @description Từ ngày, giờ Việt Nam
                  * @example 2026-12-01
                  */
@@ -9761,6 +9880,67 @@ export interface operations {
             409: components["responses"]["E409"];
         };
     };
+    adminRejectPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã lần thanh toán
+                 * @example 501
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": PaymentRejection;
+            };
+        };
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "data": {
+                     *         "id": 501,
+                     *         "orderCode": "DH261225000001",
+                     *         "attemptNo": 1,
+                     *         "provider": "VNPAY",
+                     *         "status": "FAILED",
+                     *         "amount": 157000,
+                     *         "merchantRef": "DH261225000001P1",
+                     *         "providerTxnId": "14226112",
+                     *         "responseCode": null,
+                     *         "responseMessage": "Trang quản lý VNPAY báo giao dịch đã bị đảo",
+                     *         "bankCode": null,
+                     *         "createdAt": "2026-12-25T03:00:00Z",
+                     *         "paidAt": null
+                     *       },
+                     *       "meta": null
+                     *     }
+                     */
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: AdminPayment;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+            404: components["responses"]["E404"];
+            409: components["responses"]["E409"];
+        };
+    };
     adminReconcilePayment: {
         parameters: {
             query?: never;
@@ -10087,6 +10267,46 @@ export interface operations {
             409: components["responses"]["E409"];
         };
     };
+    adminCancelRefund: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã lệnh hoàn
+                 * @example 91
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": CancelRefundRequest;
+            };
+        };
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: Refund;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+            404: components["responses"]["E404"];
+            409: components["responses"]["E409"];
+        };
+    };
     adminReconcileRefund: {
         parameters: {
             query?: never;
@@ -10126,6 +10346,11 @@ export interface operations {
     adminListReturns: {
         parameters: {
             query?: {
+                /**
+                 * @description Mã yêu cầu, mã đơn hoặc số điện thoại người đặt
+                 * @example TH261228001
+                 */
+                q?: string;
                 /**
                  * @description Lọc theo trạng thái
                  * @example REQUESTED
@@ -11158,7 +11383,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         success: true;
-                        data: TicketSummary[];
+                        data: AdminTicketRow[];
                         meta: PageMeta;
                     };
                 };
@@ -11192,7 +11417,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         success: true;
-                        data: Ticket;
+                        data: AdminTicket;
                         meta: null;
                     };
                 };
@@ -11230,7 +11455,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         success: true;
-                        data: Ticket;
+                        data: AdminTicket;
                         meta: null;
                     };
                 };
@@ -11239,6 +11464,7 @@ export interface operations {
             401: components["responses"]["E401"];
             403: components["responses"]["E403"];
             404: components["responses"]["E404"];
+            409: components["responses"]["E409"];
         };
     };
     adminReplyTicket: {
@@ -13688,7 +13914,7 @@ export interface Notification {
      */
     id: number;
     /**
-     * @description Loại thông báo
+     * @description Loại thông báo, như `ORDER_PAID`, `ORDER_READY`, `ORDER_SHIPPED`, `ORDER_CANCELLED`, `ORDER_KEPT`, `SUPPORT_REPLIED`. Có thể thêm loại mới, gặp loại lạ thì hiện như bình thường
      * @example ORDER_SHIPPED
      */
     type: string;
@@ -13722,7 +13948,7 @@ export interface Notification {
 }
 export interface NotificationReadRequest {
     /**
-     * @description Mã các thông báo cần đánh dấu
+     * @description Mã các thông báo cần đánh dấu. Mã không phải của mình thì bỏ qua
      * @example [
      *       801
      *     ]
@@ -14562,6 +14788,8 @@ export interface Order {
     fulfillmentType: "DELIVERY" | "PICKUP";
     /** @description Cửa hàng khách tới lấy, `null` nếu giao tận nơi hoặc cửa hàng chưa ghi địa chỉ */
     pickupLocation: PickupLocation | null;
+    /** @description Nơi khách gửi hàng trả về, chỉ có khi đơn ở bước Đã giao. `null` nếu cửa hàng chưa ghi địa chỉ */
+    returnLocation: PickupLocation | null;
     /**
      * @description Tên khách
      * @example Nguyễn Văn A
@@ -14599,6 +14827,12 @@ export interface Order {
      * @example 0
      */
     refundedAmount: number;
+    /**
+     * Format: int64
+     * @description Giá trị hàng khách đã trả lại, không còn phải thu. Số phải thu của đơn là `totals.grandTotal - returnedAmount`, đơn đã huỷ thì là 0. Đồng, số nguyên
+     * @example 0
+     */
+    returnedAmount: number;
     /** @description Các lần thanh toán */
     payments: PaymentInfo[];
     /**
@@ -14865,13 +15099,13 @@ export interface CreateReturnRequest {
      */
     description?: string;
     /**
-     * @description Ảnh kèm theo, lấy từ API tải ảnh
+     * @description Ảnh kèm theo, lấy từ API tải ảnh, tối đa 5 ảnh
      * @example [
      *       "https://res.cloudinary.com/demo/image/upload/returns/1.jpg"
      *     ]
      */
     imageUrls?: string[];
-    /** @description Các dòng hàng */
+    /** @description Các món muốn trả, mỗi món một dòng */
     items: ReturnItemInput[];
 }
 export interface ReturnItem {
@@ -14882,10 +15116,25 @@ export interface ReturnItem {
      */
     orderItemId: number;
     /**
+     * @description Mã hàng lúc mua
+     * @example TRA-2N2222
+     */
+    sku: string;
+    /**
      * @description Tên sản phẩm lúc mua
      * @example Transistor 2N2222 NPN
      */
     productName: string;
+    /**
+     * @description Tên biến thể, `null` nếu không có
+     * @example null
+     */
+    variantName: string | null;
+    /**
+     * @description Ảnh lúc mua, `null` nếu không có
+     * @example null
+     */
+    imageUrl: string | null;
     /**
      * Format: int32
      * @description Số lượng khách xin trả
@@ -14894,13 +15143,13 @@ export interface ReturnItem {
     quantity: number;
     /**
      * Format: int32
-     * @description Số lượng kho thực nhận
-     * @example 10
+     * @description Số còn tốt, nhập lại kho
+     * @example 8
      */
     receivedQuantity: number;
     /**
      * Format: int32
-     * @description Trong đó bị hỏng, không nhập lại kho
+     * @description Số bị hỏng, vẫn hoàn tiền nhưng không nhập lại kho. Tốt cộng hỏng không vượt số khách xin trả
      * @example 2
      */
     damagedQuantity: number;
@@ -14916,6 +15165,16 @@ export interface Return {
      * @example DH261225000001
      */
     orderCode: string;
+    /**
+     * @description Tên người đặt
+     * @example Trần Bình
+     */
+    customerName: string;
+    /**
+     * @description Số điện thoại người đặt
+     * @example 0901234567
+     */
+    customerPhone: string;
     /**
      * @description `RETURN` trả hàng, `WARRANTY` bảo hành (để sau)
      * @example RETURN
@@ -14956,7 +15215,7 @@ export interface Return {
     items: ReturnItem[];
     /**
      * Format: int64
-     * @description Số tiền hoàn. Đồng, số nguyên
+     * @description Số tiền phải hoàn, tính khi kho nhận hàng, trước đó là 0. Đồng, số nguyên
      * @example 13700
      */
     refundAmount: number;
@@ -14985,7 +15244,7 @@ export interface CreateTicketRequest {
      */
     type: "QUESTION" | "COMPLAINT" | "PRIVACY";
     /**
-     * @description Mã đơn hàng
+     * @description Mã đơn hàng cần hỏi. Phải là đơn của tài khoản này, hoặc đúng email hay số điện thoại lúc đặt
      * @example DH261225000001
      */
     orderCode?: string;
@@ -14996,7 +15255,7 @@ export interface CreateTicketRequest {
     name: string;
     /**
      * Format: email
-     * @description Email
+     * @description Email nhận trả lời
      * @example a@example.com
      */
     email: string;
@@ -15016,9 +15275,9 @@ export interface CreateTicketRequest {
      */
     content: string;
     /**
-     * @description Ảnh, file đính kèm
+     * @description Ảnh đính kèm, tải lên bằng `POST /uploads/signatures` với `purpose` là `SUPPORT_IMAGE`
      * @example [
-     *       "https://res.cloudinary.com/demo/image/upload/returns/1.jpg"
+     *       "https://res.cloudinary.com/demo/image/upload/support/1.jpg"
      *     ]
      */
     attachmentUrls?: string[];
@@ -15036,7 +15295,7 @@ export interface TicketMessage {
      */
     isStaff: boolean;
     /**
-     * @description Người gửi
+     * @description Người gửi. Câu trả lời của shop thì khách thấy tên cửa hàng, nhân viên thấy tên người trả lời
      * @example Nguyễn Văn A
      */
     senderName: string;
@@ -15094,10 +15353,10 @@ export interface Ticket {
     contactName: string;
     /**
      * Format: email
-     * @description Email nhận trả lời
+     * @description Email nhận trả lời, `null` khi khách đã xoá tài khoản
      * @example a@example.com
      */
-    contactEmail: string;
+    contactEmail: string | null;
     /** @description Các tin nhắn, cũ nhất trước */
     messages: TicketMessage[];
     /**
@@ -15155,9 +15414,9 @@ export interface MessageInput {
      */
     content: string;
     /**
-     * @description Ảnh, file đính kèm
+     * @description Ảnh đính kèm, tải lên bằng `POST /uploads/signatures` với `purpose` là `SUPPORT_IMAGE`
      * @example [
-     *       "https://res.cloudinary.com/demo/image/upload/returns/1.jpg"
+     *       "https://res.cloudinary.com/demo/image/upload/support/1.jpg"
      *     ]
      */
     attachmentUrls?: string[];
@@ -16567,11 +16826,11 @@ export interface TaxClass {
 }
 export interface UploadSignatureRequest {
     /**
-     * @description `PRODUCT_IMAGE` ảnh sản phẩm, `DOCUMENT` tài liệu, `REVIEW_IMAGE` ảnh đánh giá, `RETURN_IMAGE` ảnh trả hàng, `AVATAR` ảnh đại diện
+     * @description `PRODUCT_IMAGE` ảnh sản phẩm, `DOCUMENT` tài liệu, `REVIEW_IMAGE` ảnh đánh giá, `RETURN_IMAGE` ảnh trả hàng, `SUPPORT_IMAGE` ảnh gửi hỗ trợ, `AVATAR` ảnh đại diện
      * @example PRODUCT_IMAGE
      * @enum {string}
      */
-    purpose: "PRODUCT_IMAGE" | "DOCUMENT" | "REVIEW_IMAGE" | "RETURN_IMAGE" | "AVATAR";
+    purpose: "PRODUCT_IMAGE" | "DOCUMENT" | "REVIEW_IMAGE" | "RETURN_IMAGE" | "SUPPORT_IMAGE" | "AVATAR";
     /**
      * @description Tên file
      * @example 2n2222.jpg
@@ -17629,6 +17888,12 @@ export interface Refund {
      */
     paymentId: number;
     /**
+     * @description Khách đã trả bằng cách nào ở lần thanh toán đó
+     * @example VNPAY
+     * @enum {string}
+     */
+    provider: "COD" | "CASH" | "BANK_TRANSFER" | "VNPAY" | "MOMO";
+    /**
      * Format: int64
      * @description Số tiền hoàn. Đồng, số nguyên
      * @example 13700
@@ -17652,7 +17917,12 @@ export interface Refund {
      */
     reason: string;
     /**
-     * @description Trả lời của cổng, `null` nếu chưa có
+     * @description Mã giao dịch hoàn tiền, của cổng hoặc trên sao kê. `null` nếu chưa có
+     * @example null
+     */
+    reference: string | null;
+    /**
+     * @description Trả lời của cổng, ghi chú khi xác nhận, hoặc lý do bỏ lệnh. `null` nếu chưa có
      * @example null
      */
     responseMessage: string | null;
@@ -17669,7 +17939,7 @@ export interface Refund {
     createdAt: string;
     /**
      * Format: date-time
-     * @description Hoàn xong lúc, `null` nếu chưa xong
+     * @description Có kết quả lúc nào, kể cả khi hỏng. `null` nếu chưa xong
      * @example null
      */
     completedAt: string | null;
@@ -17986,7 +18256,7 @@ export interface ManualRefundConfirm {
      */
     transferredAt: string;
     /**
-     * @description Mã giao dịch ngân hàng
+     * @description Mã giao dịch ngân hàng, hoặc mã hoàn tiền thấy trên trang của cổng
      * @example FT26359000001
      */
     reference: string;
@@ -17995,6 +18265,20 @@ export interface ManualRefundConfirm {
      * @example Đã chuyển vào tài khoản khách
      */
     note?: string;
+}
+export interface CancelRefundRequest {
+    /**
+     * @description Vì sao bỏ lệnh hoàn
+     * @example Khách đổi số tài khoản, tạo lại lệnh khác
+     */
+    reason: string;
+}
+export interface PaymentRejection {
+    /**
+     * @description Đã xem ở đâu mà biết không có tiền
+     * @example Trang quản lý VNPAY báo giao dịch đã bị đảo
+     */
+    reason: string;
 }
 export interface ManualPaymentConfirm {
     /**
@@ -18125,12 +18409,12 @@ export interface CreateRefundRequest {
     paymentId: number;
     /**
      * Format: int64
-     * @description Số tiền hoàn, không vượt số còn lại của lần thanh toán đó. Đồng, số nguyên
+     * @description Số tiền hoàn. Không vượt số đã trả ở lần thanh toán đó, cũng không vượt số cửa hàng còn nợ khách. Đồng, số nguyên
      * @example 13700
      */
     amount: number;
     /**
-     * @description `GATEWAY` hoàn qua cổng, `MANUAL` nhân viên tự chuyển khoản
+     * @description `GATEWAY` hoàn qua cổng, chỉ với VNPAY và MoMo. `MANUAL` nhân viên tự chuyển khoản, xong thì xác nhận
      * @example GATEWAY
      * @enum {string}
      */
@@ -18160,7 +18444,7 @@ export interface ReturnDecision {
      */
     resolution?: "REFUND" | "REPLACE" | "REPAIR";
     /**
-     * @description Giải thích cho khách, bắt buộc khi từ chối
+     * @description Giải thích cho khách, bắt buộc khi từ chối. Từ chối được cả khi đã duyệt mà khách không gửi hàng
      * @example Đủ điều kiện trả
      */
     staffNote?: string;
@@ -18174,13 +18458,13 @@ export interface ReturnReceiptItem {
     orderItemId: number;
     /**
      * Format: int32
-     * @description Số lượng kho thực nhận
-     * @example 10
+     * @description Số còn tốt, nhập lại kho
+     * @example 8
      */
     receivedQuantity: number;
     /**
      * Format: int32
-     * @description Trong đó bị hỏng, không nhập lại kho
+     * @description Số bị hỏng, vẫn hoàn tiền nhưng không nhập lại kho. Tốt cộng hỏng không vượt số khách xin trả
      * @example 2
      */
     damagedQuantity: number;
@@ -18191,7 +18475,7 @@ export interface ReturnReceipt {
 }
 export interface CouponInput {
     /**
-     * @description Mã khách nhập, không trùng
+     * @description Mã khách nhập, không trùng. 3 tới 30 ký tự gồm chữ không dấu, số, `-`, `_`. Gõ chữ thường thì server viết hoa
      * @example CHAO10K
      */
     code: string;
@@ -18208,13 +18492,13 @@ export interface CouponInput {
     discountType: "PERCENT" | "FIXED" | "FREE_SHIPPING";
     /**
      * Format: int64
-     * @description Phần trăm hoặc số tiền, tuỳ `discountType`
+     * @description Phần trăm (1 tới 100) hoặc số tiền, tuỳ `discountType`. Với `FREE_SHIPPING` thì gửi 0
      * @example 10000
      */
     discountValue: number;
     /**
      * Format: int64
-     * @description Giảm tối đa, dùng với `PERCENT`. Đồng, số nguyên
+     * @description Giảm tối đa, dùng với `PERCENT` và `FREE_SHIPPING`. Đồng, số nguyên
      * @example null
      */
     maxDiscount?: number | null;
@@ -18226,19 +18510,19 @@ export interface CouponInput {
     minOrderAmount?: number;
     /**
      * Format: int32
-     * @description Tổng số lượt dùng
+     * @description Tổng số lượt dùng, `null` là không giới hạn
      * @example 500
      */
     usageLimit?: number | null;
     /**
      * Format: int32
-     * @description Mỗi khách dùng tối đa
+     * @description Mỗi khách dùng tối đa, `null` là không giới hạn
      * @example 1
      */
     perUserLimit?: number | null;
     /**
      * Format: int64
-     * @description Chỉ cho nhóm khách này
+     * @description Chỉ cho nhóm khách này, `null` là mọi khách
      * @example null
      */
     customerGroupId?: number | null;
@@ -18270,12 +18554,12 @@ export interface CouponInput {
      */
     isActive?: boolean;
     /**
-     * @description Chỉ áp dụng cho các danh mục này
+     * @description Chỉ áp dụng cho các danh mục này và danh mục con của chúng. Cả hai danh sách đều rỗng là áp dụng toàn shop
      * @example []
      */
     categoryIds?: number[];
     /**
-     * @description Mã các sản phẩm liên quan
+     * @description Chỉ áp dụng cho các sản phẩm này
      * @example []
      */
     productIds?: number[];
@@ -18294,6 +18578,53 @@ export type Coupon = WithRequired<CouponInput, "maxDiscount" | "minOrderAmount" 
      */
     usedCount: number;
 };
+export interface PublicCoupon {
+    /**
+     * @description Mã khách nhập
+     * @example CHAO10K
+     */
+    code: string;
+    /**
+     * @description `PERCENT` theo phần trăm, `FIXED` số tiền cố định, `FREE_SHIPPING` miễn phí ship
+     * @example FIXED
+     * @enum {string}
+     */
+    discountType: "PERCENT" | "FIXED" | "FREE_SHIPPING";
+    /**
+     * Format: int64
+     * @description Phần trăm hoặc số tiền, tuỳ `discountType`
+     * @example 10000
+     */
+    discountValue: number;
+    /**
+     * Format: int64
+     * @description Giảm tối đa, `null` là không có trần. Đồng, số nguyên
+     * @example null
+     */
+    maxDiscount: number | null;
+    /**
+     * Format: int64
+     * @description Đơn tối thiểu. Đồng, số nguyên
+     * @example 100000
+     */
+    minOrderAmount: number;
+    /**
+     * @description Chỉ cho đơn đầu tiên
+     * @example false
+     */
+    firstOrderOnly: boolean;
+    /**
+     * @description Chỉ áp dụng cho một số danh mục hoặc sản phẩm
+     * @example false
+     */
+    isLimited: boolean;
+    /**
+     * Format: date-time
+     * @description Dùng được tới lúc này
+     * @example 2026-12-31T17:00:00Z
+     */
+    endsAt: string;
+}
 export interface CustomerRow {
     /**
      * Format: int64
@@ -18318,19 +18649,25 @@ export interface CustomerRow {
      */
     phone: string | null;
     /**
+     * Format: int64
+     * @description Mã nhóm khách, `null` là khách lẻ
+     * @example 2
+     */
+    customerGroupId: number | null;
+    /**
      * @description Nhóm khách
      * @example Đại lý
      */
     groupName: string | null;
     /**
      * Format: int32
-     * @description Số đơn đã đặt
+     * @description Số đơn đã đặt, không tính đơn đã huỷ
      * @example 4
      */
     orderCount: number;
     /**
      * Format: int64
-     * @description Tổng đã mua. Đồng, số nguyên
+     * @description Tổng tiền các đơn đã giao, trừ phần đã hoàn. Đồng, số nguyên
      * @example 1250000
      */
     totalSpent: number;
@@ -18355,7 +18692,7 @@ export interface CustomerRow {
 export interface CustomerPatch {
     /**
      * Format: int64
-     * @description Nhóm khách mới
+     * @description Nhóm khách mới, `0` là bỏ khỏi nhóm. Không gửi thì giữ nguyên
      * @example 1
      */
     customerGroupId?: number;
@@ -18607,6 +18944,37 @@ export interface AuditLog {
      */
     createdAt: string;
 }
+export type AdminTicketRow = TicketSummary & {
+    /**
+     * @description Nhân viên phụ trách, `null` là chưa ai nhận
+     * @example Trần Thị B
+     */
+    assigneeName: string | null;
+};
+export type AdminTicket = Ticket & {
+    /**
+     * @description Số điện thoại khách để lại
+     * @example 0900000000
+     */
+    contactPhone: string | null;
+    /**
+     * Format: int64
+     * @description Mã khách, `null` là khách vãng lai
+     * @example 7
+     */
+    customerId: number | null;
+    /**
+     * Format: int64
+     * @description Mã nhân viên phụ trách
+     * @example 3
+     */
+    assignedTo: number | null;
+    /**
+     * @description Tên nhân viên phụ trách
+     * @example Trần Thị B
+     */
+    assigneeName: string | null;
+};
 export interface TicketPatch {
     /**
      * @description `OPEN` mở lại, `ANSWERED` đã trả lời, `CLOSED` đóng
@@ -18616,10 +18984,16 @@ export interface TicketPatch {
     status?: "OPEN" | "ANSWERED" | "CLOSED";
     /**
      * Format: int64
-     * @description Mã nhân viên phụ trách
+     * @description Mã nhân viên phụ trách, phải có quyền `support.handle`. `0` là bỏ người phụ trách. Không gửi thì giữ nguyên
      * @example 3
      */
     assignedTo?: number;
+    /**
+     * Format: int64
+     * @description `id` của tin nhắn cuối cùng đang hiện trên trang. Nên gửi khi đóng yêu cầu: khách vừa nhắn thêm mà trang chưa thấy thì trả 409 `VERSION_CONFLICT`
+     * @example 15
+     */
+    lastMessageId?: number;
 }
 export interface DashboardTodo {
     /**

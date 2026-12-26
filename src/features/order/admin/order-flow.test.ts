@@ -17,6 +17,7 @@ const order = (patch: Partial<AdminOrder>) => ({
   paymentStatus: "UNPAID" as const,
   paidAmount: 0,
   refundedAmount: 0,
+  returnedAmount: 0,
   totals,
   ...patch,
 });

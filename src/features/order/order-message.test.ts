@@ -13,6 +13,7 @@ const order = (patch: Partial<Order>): Order => ({
   paymentDueAt: null,
   fulfillmentType: "DELIVERY",
   pickupLocation: null,
+  returnLocation: null,
   customerName: "Trần Thị B",
   customerPhone: "0912345678",
   customerEmail: null,
@@ -21,6 +22,7 @@ const order = (patch: Partial<Order>): Order => ({
   totals: { subtotal: 137000, couponDiscount: 0, pointsDiscount: 0, shippingFee: 20000, shippingDiscount: 0, grandTotal: 157000, taxIncluded: 0 },
   paidAmount: 0,
   refundedAmount: 0,
+  returnedAmount: 0,
   payments: [],
   shipment: null,
   timeline: [],
@@ -38,6 +40,17 @@ describe("orderMessage", () => {
     ["ready for pickup", { status: "PACKED", fulfillmentType: "PICKUP", paymentMethod: "CASH" }, "Hàng đã sẵn sàng, bạn tới cửa hàng và đọc mã đơn để nhận. Bạn trả 157.000đ khi nhận hàng."],
     ["delivered", { status: "DELIVERED", paidAmount: 157000 }, "Bạn đã nhận hàng."],
     ["cancelled after paying", { status: "CANCELLED", paymentMethod: "VNPAY", paidAmount: 157000 }, "Đơn đã huỷ, cửa hàng không giữ hàng nữa. Cửa hàng sẽ hoàn lại 157.000đ cho bạn."],
+    ["delivery failed, nothing was paid", { status: "RETURNED", returnedAmount: 157000 }, "Hàng không giao được và đã về lại cửa hàng."],
+    [
+      "one item came back, the refund is on its way",
+      { status: "DELIVERED", paidAmount: 157000, returnedAmount: 50000, refundedAmount: 20000 },
+      "Bạn đã nhận hàng. Cửa hàng sẽ hoàn lại 30.000đ cho bạn.",
+    ],
+    [
+      "everything came back but the customer pays for delivery",
+      { status: "RETURNED", paidAmount: 157000, returnedAmount: 137000, timeline: [{ status: "DELIVERED", label: "Đã giao", note: null, at: "2026-12-26T03:00:00Z" }] },
+      "Bạn đã trả lại hàng. Cửa hàng sẽ hoàn lại 137.000đ cho bạn.",
+    ],
     ["cancelled, nothing was paid", { status: "CANCELLED" }, "Đơn đã huỷ, cửa hàng không giữ hàng nữa."],
   ])("%s", (_why, patch, expected) => {
     expect(orderMessage(order(patch))).toBe(expected);

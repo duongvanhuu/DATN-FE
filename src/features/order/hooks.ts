@@ -4,7 +4,7 @@ import { keepPreviousData, queryOptions, useIsMutating, useMutation, useQuery, u
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { CancelResult, Cart, CartItemInput, CartItemPatch, CreateOrderRequest, CreatePaymentRequest, Order, OrderCreated, OrderLookupRequest, OrderLookupResult, OrderSummary, PageMeta, paths, PaymentAction, PaymentStatusResult, PickupLocation, Quote, QuoteRequest } from "@/lib/api-types";
+import type { CancelResult, Cart, CartItemInput, CartItemPatch, CreateOrderRequest, CreatePaymentRequest, CreateReturnRequest, Order, OrderCreated, OrderLookupRequest, OrderLookupResult, OrderSummary, PageMeta, paths, PaymentAction, PaymentStatusResult, PickupLocation, Quote, QuoteRequest, Return } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 
 /* Giỏ hàng */
@@ -149,6 +149,25 @@ export function useCancelOrder({ code, token }: OrderKey) {
     onError: (error) => void toast.error(error.message),
     // Lỗi cũng tải lại: thường là cửa hàng vừa gói xong nên không huỷ được nữa
     onSettled: () => Promise.all([["order", code], ["payment-status", code], ["my-orders"]].map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
+  });
+}
+
+/** Các yêu cầu trả hàng của đơn, mới nhất trước. */
+export const useReturns = ({ code, token }: OrderKey, enabled: boolean) =>
+  useQuery<Return[], ApiError>({
+    queryKey: ["order", code, token, "returns"],
+    queryFn: async () => (await unwrap(api.GET("/orders/{code}/returns", { params: { path: { code } }, headers: tokenHeader(token) }))).data,
+    enabled,
+    staleTime: 0,
+  });
+
+export function useCreateReturn({ code, token }: OrderKey) {
+  const queryClient = useQueryClient();
+  return useMutation<Return, ApiError, CreateReturnRequest>({
+    mutationFn: async (body) => (await unwrap(api.POST("/orders/{code}/returns", { params: { path: { code } }, body, headers: tokenHeader(token) }))).data,
+    onSuccess: (created) => void toast.success(`Đã gửi yêu cầu ${created.code}, cửa hàng sẽ trả lời bạn`),
+    // Lỗi cũng tải lại: thường là đơn vừa hết hạn trả, hoặc món đó đã nằm trong yêu cầu khác
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["order", code] }),
   });
 }
 

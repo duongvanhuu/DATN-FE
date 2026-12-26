@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { email, fullName, phone } from "@/features/account/schemas";
 import { ApiError } from "@/lib/api-client";
-import type { AdminCreateOrder, CartItemInput, CreateOrderRequest, PaymentOption, Quote, QuoteRequest, StoreInfo } from "@/lib/api-types";
+import type { CartItemInput, CreateOrderRequest, PaymentOption, Quote, QuoteRequest, StoreInfo } from "@/lib/api-types";
 
 /** Tên các ô trùng với `CreateOrderRequest`, nên lỗi backend trả về tự rơi vào đúng ô. */
 export type CheckoutValues = {
@@ -95,7 +95,7 @@ export function paymentOptions(quote: Quote | undefined, store: Pick<StoreInfo, 
 export function createOrderKeys(newKey: () => string = () => crypto.randomUUID()) {
   let last: { content: string; key: string } | null = null;
   return {
-    keyFor(body: CreateOrderRequest | AdminCreateOrder) {
+    keyFor(body: object) {
       const content = JSON.stringify(body);
       if (last?.content !== content) last = { content, key: newKey() };
       return last.key;

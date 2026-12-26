@@ -1,14 +1,15 @@
 import type { Order } from "@/lib/api-types";
 
-/** Tiền còn phải thu lúc trao hàng. Đơn đã trả trước thì bằng 0. */
-export const amountToCollect = ({ paymentMethod, totals, paidAmount }: Pick<Order, "paymentMethod" | "totals" | "paidAmount">) =>
-  paymentMethod === "COD" || paymentMethod === "CASH" ? Math.max(totals.grandTotal - paidAmount, 0) : 0;
+type Money = Pick<Order, "status" | "totals" | "paidAmount" | "refundedAmount" | "returnedAmount">;
 
-/** Đơn trả trước còn thiếu bao nhiêu. Khách chuyển thiếu thì đơn vẫn chờ, và chỉ mời trả nốt phần này. */
-export const amountDue = ({ totals, paidAmount, refundedAmount }: Pick<Order, "totals" | "paidAmount" | "refundedAmount">) => Math.max(totals.grandTotal - (paidAmount - refundedAmount), 0);
+/** Đơn đáng giá bao nhiêu lúc này: đơn huỷ thì 0, khách trả lại hàng thì trừ tiền của hàng đó. Trùng cách tính của backend. */
+const amountCharged = ({ status, totals, returnedAmount }: Money) => (status === "CANCELLED" ? 0 : totals.grandTotal - returnedAmount);
 
-/** Đang giữ của khách nhiều hơn số phải thu. Đơn huỷ, đơn trả về thì không phải thu đồng nào. */
-export function amountToRefund({ status, paidAmount, refundedAmount, totals }: Pick<Order, "status" | "paidAmount" | "refundedAmount" | "totals">) {
-  const due = status === "CANCELLED" || status === "RETURNED" ? 0 : totals.grandTotal;
-  return Math.max(paidAmount - refundedAmount - due, 0);
-}
+/** Khách còn thiếu bao nhiêu. Khách chuyển thiếu thì đơn vẫn chờ, và chỉ mời trả nốt phần này. */
+export const amountDue = (order: Money) => Math.max(amountCharged(order) - (order.paidAmount - order.refundedAmount), 0);
+
+/** Tiền còn phải thu lúc trao hàng. Đơn trả trước thì luôn bằng 0. */
+export const amountToCollect = (order: Money & Pick<Order, "paymentMethod">) => (order.paymentMethod === "COD" || order.paymentMethod === "CASH" ? amountDue(order) : 0);
+
+/** Đang giữ của khách nhiều hơn số phải thu: đơn huỷ sau khi trả tiền, khách trả thừa, hoặc khách trả hàng. */
+export const amountToRefund = (order: Money) => Math.max(order.paidAmount - order.refundedAmount - amountCharged(order), 0);

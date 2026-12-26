@@ -5,7 +5,7 @@ import { amountToCollect } from "../money";
 
 export type Transition = AdminOrder["allowedTransitions"][number];
 
-type OrderInHand = Pick<AdminOrder, "status" | "allowedTransitions" | "fulfillmentType" | "shipment" | "paymentMethod" | "paymentStatus" | "totals" | "paidAmount">;
+type OrderInHand = Pick<AdminOrder, "status" | "allowedTransitions" | "fulfillmentType" | "shipment" | "paymentMethod" | "paymentStatus" | "totals" | "paidAmount" | "refundedAmount" | "returnedAmount">;
 
 export type MainStep = { to: "CONFIRMED" | "PACKED" | "SHIPPING" | "DELIVERED" | "SHIPMENT"; label: string; note: string };
 

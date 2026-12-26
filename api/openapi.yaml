@@ -3247,6 +3247,7 @@ paths:
       - Giỏ hàng và đặt hàng
       operationId: reorder
       summary: 'Mua lại: cho các món của đơn vào giỏ, món nào hết hàng thì báo ở issues'
+      description: Món đã có trong giỏ thì lấy số lớn hơn, không cộng. Giỏ vượt 100 món khác nhau thì trả 400.
       x-phase: 4
       security:
       - cookieAuth: []
@@ -3278,10 +3279,14 @@ paths:
                     $ref: '#/components/schemas/Cart'
                   meta:
                     type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
         '401':
           $ref: '#/components/responses/E401'
         '404':
           $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
   /orders/{code}/returns:
     get:
       tags:
@@ -3330,6 +3335,7 @@ paths:
       - Giỏ hàng và đặt hàng
       operationId: createReturn
       summary: Yêu cầu trả hàng hoặc bảo hành
+      description: Chỉ với đơn ở bước "Đã giao". Đơn tự sang "Hoàn thành" sau `order.auto_complete_days` ngày, trừ khi còn yêu cầu trả hàng chưa xong.
       x-phase: 4
       x-errors:
       - RETURN_NOT_ALLOWED
@@ -3374,6 +3380,8 @@ paths:
                 data:
                   code: TH261228001
                   orderCode: DH261225000001
+                  customerName: Trần Bình
+                  customerPhone: '0901234567'
                   type: RETURN
                   status: REQUESTED
                   resolution: null
@@ -3383,7 +3391,10 @@ paths:
                   - https://res.cloudinary.com/demo/image/upload/returns/1.jpg
                   items:
                   - orderItemId: 301
+                    sku: TRA-2N2222
                     productName: Transistor 2N2222 NPN
+                    variantName: null
+                    imageUrl: null
                     quantity: 10
                     receivedQuantity: 0
                     damagedQuantity: 0
@@ -3715,6 +3726,36 @@ paths:
           $ref: '#/components/responses/E401'
         '404':
           $ref: '#/components/responses/E404'
+  /coupons:
+    get:
+      tags:
+      - Giỏ hàng và đặt hàng
+      operationId: listPublicCoupons
+      summary: Mã giảm giá đang mở cho mọi người
+      description: Các mã có `isPublic`, đang chạy, còn lượt và không dành riêng cho nhóm khách nào. Mã sắp hết hạn xếp trước, tối đa 20 mã.
+      x-phase: 4
+      security: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PublicCoupon'
+                  meta:
+                    type: 'null'
   /support-tickets:
     post:
       tags:
@@ -3722,7 +3763,9 @@ paths:
       operationId: createTicket
       summary: Gửi câu hỏi, khiếu nại. Khách vãng lai nhận trả lời qua email
       x-phase: 4
-      security: []
+      security:
+      - {}
+      - cookieAuth: []
       requestBody:
         required: true
         content:
@@ -3750,6 +3793,8 @@ paths:
                     type: 'null'
         '400':
           $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
         '429':
           $ref: '#/components/responses/E429'
   /me/support-tickets:
@@ -3879,6 +3924,8 @@ paths:
           $ref: '#/components/responses/E404'
         '409':
           $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
   /articles:
     get:
       tags:
@@ -7005,6 +7052,13 @@ paths:
           - DELIVERY_PROBLEM
           - CANCEL_REQUESTED
         example: NEEDS_REFUND
+      - name: customerId
+        in: query
+        description: Chỉ lấy đơn của khách này
+        schema:
+          type: integer
+          format: int64
+        example: 7
       - name: from
         in: query
         description: Từ ngày, giờ Việt Nam
@@ -7776,6 +7830,80 @@ paths:
           $ref: '#/components/responses/E404'
         '409':
           $ref: '#/components/responses/E409'
+  /admin/payments/{id}/rejection:
+    post:
+      tags:
+      - 'Admin: Đơn hàng'
+      operationId: adminRejectPayment
+      summary: Đã kiểm tra khoản REVIEW, không có tiền
+      description: Lần thanh toán thành `FAILED`, khách trả lại được nếu đơn còn hạn.
+      x-phase: 4
+      x-errors:
+      - INVALID_TRANSITION
+      x-permission: payment.confirm
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Mã lần thanh toán
+        schema:
+          type: integer
+          format: int64
+        example: 501
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRejection'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/AdminPayment'
+                  meta:
+                    type: 'null'
+              example:
+                success: true
+                data:
+                  id: 501
+                  orderCode: DH261225000001
+                  attemptNo: 1
+                  provider: VNPAY
+                  status: FAILED
+                  amount: 157000
+                  merchantRef: DH261225000001P1
+                  providerTxnId: '14226112'
+                  responseCode: null
+                  responseMessage: Trang quản lý VNPAY báo giao dịch đã bị đảo
+                  bankCode: null
+                  createdAt: '2026-12-25T03:00:00Z'
+                  paidAt: null
+                meta: null
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
   /admin/payments/{id}/reconciliation:
     post:
       tags:
@@ -8138,7 +8266,8 @@ paths:
       tags:
       - 'Admin: Đơn hàng'
       operationId: adminConfirmRefund
-      summary: Xác nhận đã chuyển khoản tay (method MANUAL)
+      summary: Xác nhận đã hoàn xong
+      description: Lệnh `MANUAL` thì sau khi chuyển khoản. Lệnh `GATEWAY` đang `PROCESSING` thì sau khi đã thấy tiền hoàn trên trang quản lý của cổng.
       x-phase: 4
       x-errors:
       - INVALID_TRANSITION
@@ -8160,6 +8289,63 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ManualRefundConfirm'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/Refund'
+                  meta:
+                    type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /admin/refunds/{id}/cancellation:
+    post:
+      tags:
+      - 'Admin: Đơn hàng'
+      operationId: adminCancelRefund
+      summary: Bỏ lệnh hoàn chưa xong
+      description: Lệnh `MANUAL` tạo nhầm, hoặc lệnh `GATEWAY` đang `PROCESSING` mà trang quản lý của cổng cho thấy không được thực hiện. Lệnh thành `FAILED`, tạo lại được lệnh khác.
+      x-phase: 4
+      x-errors:
+      - INVALID_TRANSITION
+      x-permission: order.refund
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Mã lệnh hoàn
+        schema:
+          type: integer
+          format: int64
+        example: 91
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelRefundRequest'
       responses:
         '200':
           description: Thành công
@@ -8251,6 +8437,13 @@ paths:
       security:
       - cookieAuth: []
       parameters:
+      - name: q
+        in: query
+        description: Mã yêu cầu, mã đơn hoặc số điện thoại người đặt
+        schema:
+          type: string
+          maxLength: 100
+        example: TH261228001
       - name: status
         in: query
         description: Lọc theo trạng thái
@@ -8396,6 +8589,7 @@ paths:
       - 'Admin: Đơn hàng'
       operationId: adminReceiveReturn
       summary: Kho nhận hàng trả, tách hàng tốt và hỏng
+      description: Hàng tốt vào lại kho của đơn, số tiền phải hoàn được tính ở bước này. Hoàn đủ tiền thì yêu cầu tự đóng.
       x-phase: 4
       x-errors:
       - INVALID_TRANSITION
@@ -8450,8 +8644,9 @@ paths:
       tags:
       - 'Admin: Đơn hàng'
       operationId: adminCompleteReturn
-      summary: Đóng yêu cầu sau khi đã hoàn tiền, đổi hoặc sửa
-      x-phase: 4
+      summary: Đóng yêu cầu sau khi đã đổi hoặc sửa
+      description: Để dành cho đổi hàng và bảo hành. Trả hàng lấy lại tiền thì yêu cầu tự đóng khi hoàn đủ.
+      x-phase: 6
       x-errors:
       - INVALID_TRANSITION
       x-permission: order.process
@@ -9266,7 +9461,7 @@ paths:
       tags:
       - 'Admin: Khách hàng và khuyến mãi'
       operationId: adminUpdateCoupon
-      summary: Sửa mã. Đã có người dùng thì không đổi được loại và giá trị
+      summary: Sửa mã. Đã có người dùng thì không đổi được mã, loại và giá trị
       x-phase: 4
       x-errors:
       - DUPLICATE
@@ -9568,7 +9763,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/TicketSummary'
+                      $ref: '#/components/schemas/AdminTicketRow'
                   meta:
                     $ref: '#/components/schemas/PageMeta'
         '400':
@@ -9611,7 +9806,7 @@ paths:
                     type: boolean
                     const: true
                   data:
-                    $ref: '#/components/schemas/Ticket'
+                    $ref: '#/components/schemas/AdminTicket'
                   meta:
                     type: 'null'
         '401':
@@ -9627,6 +9822,8 @@ paths:
       summary: Đổi trạng thái, giao người xử lý
       x-phase: 4
       x-permission: support.handle
+      x-errors:
+      - VERSION_CONFLICT
       security:
       - cookieAuth: []
       parameters:
@@ -9659,7 +9856,7 @@ paths:
                     type: boolean
                     const: true
                   data:
-                    $ref: '#/components/schemas/Ticket'
+                    $ref: '#/components/schemas/AdminTicket'
                   meta:
                     type: 'null'
         '400':
@@ -9670,6 +9867,8 @@ paths:
           $ref: '#/components/responses/E403'
         '404':
           $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
   /admin/support-tickets/{code}/messages:
     post:
       tags:
@@ -13107,7 +13306,7 @@ components:
           example: 801
         type:
           type: string
-          description: Loại thông báo
+          description: 'Loại thông báo, như `ORDER_PAID`, `ORDER_READY`, `ORDER_SHIPPED`, `ORDER_CANCELLED`, `ORDER_KEPT`, `SUPPORT_REPLIED`. Có thể thêm loại mới, gặp loại lạ thì hiện như bình thường'
           example: ORDER_SHIPPED
         title:
           type: string
@@ -13145,7 +13344,8 @@ components:
           items:
             type: integer
             format: int64
-          description: Mã các thông báo cần đánh dấu
+          maxItems: 100
+          description: Mã các thông báo cần đánh dấu. Mã không phải của mình thì bỏ qua
           example:
           - 801
         all:
@@ -14183,6 +14383,7 @@ components:
       - paymentDueAt
       - fulfillmentType
       - pickupLocation
+      - returnLocation
       - customerName
       - customerPhone
       - customerEmail
@@ -14191,6 +14392,7 @@ components:
       - totals
       - paidAmount
       - refundedAmount
+      - returnedAmount
       - payments
       - shipment
       - timeline
@@ -14260,6 +14462,11 @@ components:
           - $ref: '#/components/schemas/PickupLocation'
           - type: 'null'
           description: Cửa hàng khách tới lấy, `null` nếu giao tận nơi hoặc cửa hàng chưa ghi địa chỉ
+        returnLocation:
+          oneOf:
+          - $ref: '#/components/schemas/PickupLocation'
+          - type: 'null'
+          description: Nơi khách gửi hàng trả về, chỉ có khi đơn ở bước Đã giao. `null` nếu cửa hàng chưa ghi địa chỉ
         customerName:
           type: string
           description: Tên khách
@@ -14300,6 +14507,13 @@ components:
           format: int64
           minimum: 0
           description: Đã hoàn. Đồng, số nguyên
+          example: 0
+        returnedAmount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Giá trị hàng khách đã trả lại, không còn phải thu. Số phải thu của đơn là `totals.grandTotal - returnedAmount`, đơn đã huỷ
+            thì là 0. Đồng, số nguyên
           example: 0
         payments:
           type: array
@@ -14694,19 +14908,26 @@ components:
           items:
             type: string
             format: uri
-          description: Ảnh kèm theo, lấy từ API tải ảnh
+            maxLength: 500
+          maxItems: 5
+          description: Ảnh kèm theo, lấy từ API tải ảnh, tối đa 5 ảnh
           example:
           - https://res.cloudinary.com/demo/image/upload/returns/1.jpg
         items:
           type: array
           items:
             $ref: '#/components/schemas/ReturnItemInput'
-          description: Các dòng hàng
+          minItems: 1
+          maxItems: 100
+          description: Các món muốn trả, mỗi món một dòng
     ReturnItem:
       type: object
       required:
       - orderItemId
+      - sku
       - productName
+      - variantName
+      - imageUrl
       - quantity
       - receivedQuantity
       - damagedQuantity
@@ -14716,10 +14937,26 @@ components:
           format: int64
           description: Mã dòng hàng trong đơn
           example: 301
+        sku:
+          type: string
+          description: Mã hàng lúc mua
+          example: TRA-2N2222
         productName:
           type: string
           description: Tên sản phẩm lúc mua
           example: Transistor 2N2222 NPN
+        variantName:
+          type:
+          - string
+          - 'null'
+          description: Tên biến thể, `null` nếu không có
+          example: null
+        imageUrl:
+          type:
+          - string
+          - 'null'
+          description: Ảnh lúc mua, `null` nếu không có
+          example: null
         quantity:
           type: integer
           format: int32
@@ -14728,18 +14965,20 @@ components:
         receivedQuantity:
           type: integer
           format: int32
-          description: Số lượng kho thực nhận
-          example: 10
+          description: Số còn tốt, nhập lại kho
+          example: 8
         damagedQuantity:
           type: integer
           format: int32
-          description: Trong đó bị hỏng, không nhập lại kho
+          description: Số bị hỏng, vẫn hoàn tiền nhưng không nhập lại kho. Tốt cộng hỏng không vượt số khách xin trả
           example: 2
     Return:
       type: object
       required:
       - code
       - orderCode
+      - customerName
+      - customerPhone
       - type
       - status
       - resolution
@@ -14760,6 +14999,14 @@ components:
           type: string
           description: Mã đơn hàng
           example: DH261225000001
+        customerName:
+          type: string
+          description: Tên người đặt
+          example: Trần Bình
+        customerPhone:
+          type: string
+          description: Số điện thoại người đặt
+          example: '0901234567'
         type:
           type: string
           enum:
@@ -14821,7 +15068,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: Số tiền hoàn. Đồng, số nguyên
+          description: Số tiền phải hoàn, tính khi kho nhận hàng, trước đó là 0. Đồng, số nguyên
           example: 13700
         replacementOrderCode:
           type:
@@ -14859,7 +15106,8 @@ components:
           example: COMPLAINT
         orderCode:
           type: string
-          description: Mã đơn hàng
+          maxLength: 20
+          description: Mã đơn hàng cần hỏi. Phải là đơn của tài khoản này, hoặc đúng email hay số điện thoại lúc đặt
           example: DH261225000001
         name:
           type: string
@@ -14869,7 +15117,8 @@ components:
         email:
           type: string
           format: email
-          description: Email
+          maxLength: 254
+          description: Email nhận trả lời
           example: a@example.com
         phone:
           type: string
@@ -14883,6 +15132,7 @@ components:
           example: Giao thiếu hàng
         content:
           type: string
+          maxLength: 4000
           description: Nội dung
           example: Đơn của tôi thiếu 10 cái.
         attachmentUrls:
@@ -14890,9 +15140,11 @@ components:
           items:
             type: string
             format: uri
-          description: Ảnh, file đính kèm
+            maxLength: 500
+          maxItems: 5
+          description: Ảnh đính kèm, tải lên bằng `POST /uploads/signatures` với `purpose` là `SUPPORT_IMAGE`
           example:
-          - https://res.cloudinary.com/demo/image/upload/returns/1.jpg
+          - https://res.cloudinary.com/demo/image/upload/support/1.jpg
     TicketMessage:
       type: object
       required:
@@ -14914,7 +15166,7 @@ components:
           example: false
         senderName:
           type: string
-          description: Người gửi
+          description: Người gửi. Câu trả lời của shop thì khách thấy tên cửa hàng, nhân viên thấy tên người trả lời
           example: Nguyễn Văn A
         content:
           type: string
@@ -14982,9 +15234,11 @@ components:
           description: Tên người liên hệ
           example: Nguyễn Văn A
         contactEmail:
-          type: string
+          type:
+          - string
+          - 'null'
           format: email
-          description: Email nhận trả lời
+          description: Email nhận trả lời, `null` khi khách đã xoá tài khoản
           example: a@example.com
         messages:
           type: array
@@ -15051,6 +15305,7 @@ components:
       properties:
         content:
           type: string
+          maxLength: 4000
           description: Nội dung
           example: Đơn của tôi thiếu 10 cái.
         attachmentUrls:
@@ -15058,9 +15313,11 @@ components:
           items:
             type: string
             format: uri
-          description: Ảnh, file đính kèm
+            maxLength: 500
+          maxItems: 5
+          description: Ảnh đính kèm, tải lên bằng `POST /uploads/signatures` với `purpose` là `SUPPORT_IMAGE`
           example:
-          - https://res.cloudinary.com/demo/image/upload/returns/1.jpg
+          - https://res.cloudinary.com/demo/image/upload/support/1.jpg
     Review:
       type: object
       required:
@@ -16818,9 +17075,10 @@ components:
           - DOCUMENT
           - REVIEW_IMAGE
           - RETURN_IMAGE
+          - SUPPORT_IMAGE
           - AVATAR
-          description: '`PRODUCT_IMAGE` ảnh sản phẩm, `DOCUMENT` tài liệu, `REVIEW_IMAGE` ảnh đánh giá, `RETURN_IMAGE` ảnh trả hàng, `AVATAR`
-            ảnh đại diện'
+          description: '`PRODUCT_IMAGE` ảnh sản phẩm, `DOCUMENT` tài liệu, `REVIEW_IMAGE` ảnh đánh giá, `RETURN_IMAGE` ảnh trả hàng, `SUPPORT_IMAGE`
+            ảnh gửi hỗ trợ, `AVATAR` ảnh đại diện'
           example: PRODUCT_IMAGE
         fileName:
           type: string
@@ -18149,10 +18407,12 @@ components:
       - id
       - orderCode
       - paymentId
+      - provider
       - amount
       - method
       - status
       - reason
+      - reference
       - responseMessage
       - createdBy
       - createdAt
@@ -18172,6 +18432,16 @@ components:
           format: int64
           description: Mã lần thanh toán được hoàn
           example: 501
+        provider:
+          type: string
+          enum:
+          - COD
+          - CASH
+          - BANK_TRANSFER
+          - VNPAY
+          - MOMO
+          description: Khách đã trả bằng cách nào ở lần thanh toán đó
+          example: VNPAY
         amount:
           type: integer
           format: int64
@@ -18198,11 +18468,17 @@ components:
           type: string
           description: Lý do hoàn
           example: Hàng lỗi
+        reference:
+          type:
+          - string
+          - 'null'
+          description: Mã giao dịch hoàn tiền, của cổng hoặc trên sao kê. `null` nếu chưa có
+          example: null
         responseMessage:
           type:
           - string
           - 'null'
-          description: Trả lời của cổng, `null` nếu chưa có
+          description: Trả lời của cổng, ghi chú khi xác nhận, hoặc lý do bỏ lệnh. `null` nếu chưa có
           example: null
         createdBy:
           type:
@@ -18220,7 +18496,7 @@ components:
           - string
           - 'null'
           format: date-time
-          description: Hoàn xong lúc, `null` nếu chưa xong
+          description: Có kết quả lúc nào, kể cả khi hỏng. `null` nếu chưa xong
           example: null
     AdminOrder:
       allOf:
@@ -18651,13 +18927,34 @@ components:
           example: '2026-12-25T08:00:00Z'
         reference:
           type: string
-          maxLength: 100
-          description: Mã giao dịch ngân hàng
+          maxLength: 50
+          description: Mã giao dịch ngân hàng, hoặc mã hoàn tiền thấy trên trang của cổng
           example: FT26359000001
         note:
           type: string
+          maxLength: 255
           description: Ghi chú
           example: Đã chuyển vào tài khoản khách
+    CancelRefundRequest:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          maxLength: 255
+          description: Vì sao bỏ lệnh hoàn
+          example: Khách đổi số tài khoản, tạo lại lệnh khác
+    PaymentRejection:
+      type: object
+      required:
+      - reason
+      properties:
+        reason:
+          type: string
+          maxLength: 255
+          description: Đã xem ở đâu mà biết không có tiền
+          example: Trang quản lý VNPAY báo giao dịch đã bị đảo
     ManualPaymentConfirm:
       type: object
       required:
@@ -18831,15 +19128,15 @@ components:
         amount:
           type: integer
           format: int64
-          minimum: 0
-          description: Số tiền hoàn, không vượt số còn lại của lần thanh toán đó. Đồng, số nguyên
+          minimum: 1
+          description: Số tiền hoàn. Không vượt số đã trả ở lần thanh toán đó, cũng không vượt số cửa hàng còn nợ khách. Đồng, số nguyên
           example: 13700
         method:
           type: string
           enum:
           - GATEWAY
           - MANUAL
-          description: '`GATEWAY` hoàn qua cổng, `MANUAL` nhân viên tự chuyển khoản'
+          description: '`GATEWAY` hoàn qua cổng, chỉ với VNPAY và MoMo. `MANUAL` nhân viên tự chuyển khoản, xong thì xác nhận'
           example: GATEWAY
         reason:
           type: string
@@ -18874,7 +19171,7 @@ components:
         staffNote:
           type: string
           maxLength: 500
-          description: Giải thích cho khách, bắt buộc khi từ chối
+          description: Giải thích cho khách, bắt buộc khi từ chối. Từ chối được cả khi đã duyệt mà khách không gửi hàng
           example: Đủ điều kiện trả
     ReturnReceiptItem:
       type: object
@@ -18891,12 +19188,14 @@ components:
         receivedQuantity:
           type: integer
           format: int32
-          description: Số lượng kho thực nhận
-          example: 10
+          minimum: 0
+          description: Số còn tốt, nhập lại kho
+          example: 8
         damagedQuantity:
           type: integer
           format: int32
-          description: Trong đó bị hỏng, không nhập lại kho
+          minimum: 0
+          description: Số bị hỏng, vẫn hoàn tiền nhưng không nhập lại kho. Tốt cộng hỏng không vượt số khách xin trả
           example: 2
     ReturnReceipt:
       type: object
@@ -18921,7 +19220,8 @@ components:
         code:
           type: string
           maxLength: 30
-          description: Mã khách nhập, không trùng
+          pattern: ^[A-Z0-9_-]{3,30}$
+          description: Mã khách nhập, không trùng. 3 tới 30 ký tự gồm chữ không dấu, số, `-`, `_`. Gõ chữ thường thì server viết hoa
           example: CHAO10K
         name:
           type: string
@@ -18939,15 +19239,16 @@ components:
         discountValue:
           type: integer
           format: int64
-          description: Phần trăm hoặc số tiền, tuỳ `discountType`
+          minimum: 0
+          description: Phần trăm (1 tới 100) hoặc số tiền, tuỳ `discountType`. Với `FREE_SHIPPING` thì gửi 0
           example: 10000
         maxDiscount:
           type:
           - integer
           - 'null'
           format: int64
-          minimum: 0
-          description: Giảm tối đa, dùng với `PERCENT`. Đồng, số nguyên
+          minimum: 1
+          description: Giảm tối đa, dùng với `PERCENT` và `FREE_SHIPPING`. Đồng, số nguyên
           example: null
         minOrderAmount:
           type: integer
@@ -18961,7 +19262,7 @@ components:
           - 'null'
           format: int32
           minimum: 1
-          description: Tổng số lượt dùng
+          description: Tổng số lượt dùng, `null` là không giới hạn
           example: 500
         perUserLimit:
           type:
@@ -18969,14 +19270,14 @@ components:
           - 'null'
           format: int32
           minimum: 1
-          description: Mỗi khách dùng tối đa
+          description: Mỗi khách dùng tối đa, `null` là không giới hạn
           example: 1
         customerGroupId:
           type:
           - integer
           - 'null'
           format: int64
-          description: Chỉ cho nhóm khách này
+          description: Chỉ cho nhóm khách này, `null` là mọi khách
           example: null
         firstOrderOnly:
           type: boolean
@@ -19005,14 +19306,16 @@ components:
           items:
             type: integer
             format: int64
-          description: Chỉ áp dụng cho các danh mục này
+          maxItems: 200
+          description: Chỉ áp dụng cho các danh mục này và danh mục con của chúng. Cả hai danh sách đều rỗng là áp dụng toàn shop
           example: []
         productIds:
           type: array
           items:
             type: integer
             format: int64
-          description: Mã các sản phẩm liên quan
+          maxItems: 200
+          description: Chỉ áp dụng cho các sản phẩm này
           example: []
     Coupon:
       allOf:
@@ -19043,6 +19346,63 @@ components:
       - isActive
       - categoryIds
       - productIds
+    PublicCoupon:
+      type: object
+      required:
+      - code
+      - discountType
+      - discountValue
+      - maxDiscount
+      - minOrderAmount
+      - firstOrderOnly
+      - isLimited
+      - endsAt
+      properties:
+        code:
+          type: string
+          description: Mã khách nhập
+          example: CHAO10K
+        discountType:
+          type: string
+          enum:
+          - PERCENT
+          - FIXED
+          - FREE_SHIPPING
+          description: '`PERCENT` theo phần trăm, `FIXED` số tiền cố định, `FREE_SHIPPING` miễn phí ship'
+          example: FIXED
+        discountValue:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Phần trăm hoặc số tiền, tuỳ `discountType`
+          example: 10000
+        maxDiscount:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          minimum: 1
+          description: Giảm tối đa, `null` là không có trần. Đồng, số nguyên
+          example: null
+        minOrderAmount:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Đơn tối thiểu. Đồng, số nguyên
+          example: 100000
+        firstOrderOnly:
+          type: boolean
+          description: Chỉ cho đơn đầu tiên
+          example: false
+        isLimited:
+          type: boolean
+          description: Chỉ áp dụng cho một số danh mục hoặc sản phẩm
+          example: false
+        endsAt:
+          type: string
+          format: date-time
+          description: Dùng được tới lúc này
+          example: '2026-12-31T17:00:00Z'
     CustomerRow:
       type: object
       required:
@@ -19050,6 +19410,7 @@ components:
       - fullName
       - email
       - phone
+      - customerGroupId
       - groupName
       - orderCount
       - totalSpent
@@ -19079,6 +19440,13 @@ components:
           - 'null'
           description: Số điện thoại
           example: '0900000000'
+        customerGroupId:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Mã nhóm khách, `null` là khách lẻ
+          example: 2
         groupName:
           type:
           - string
@@ -19088,13 +19456,13 @@ components:
         orderCount:
           type: integer
           format: int32
-          description: Số đơn đã đặt
+          description: Số đơn đã đặt, không tính đơn đã huỷ
           example: 4
         totalSpent:
           type: integer
           format: int64
           minimum: 0
-          description: Tổng đã mua. Đồng, số nguyên
+          description: Tổng tiền các đơn đã giao, trừ phần đã hoàn. Đồng, số nguyên
           example: 1250000
         lastOrderAt:
           type:
@@ -19120,7 +19488,8 @@ components:
         customerGroupId:
           type: integer
           format: int64
-          description: Nhóm khách mới
+          minimum: 0
+          description: Nhóm khách mới, `0` là bỏ khỏi nhóm. Không gửi thì giữ nguyên
           example: 1
         status:
           type: string
@@ -19414,6 +19783,55 @@ components:
           format: date-time
           description: Thời điểm tạo
           example: '2026-12-25T03:00:00Z'
+    AdminTicketRow:
+      allOf:
+      - $ref: '#/components/schemas/TicketSummary'
+      - type: object
+        required:
+        - assigneeName
+        properties:
+          assigneeName:
+            type:
+            - string
+            - 'null'
+            description: Nhân viên phụ trách, `null` là chưa ai nhận
+            example: Trần Thị B
+    AdminTicket:
+      allOf:
+      - $ref: '#/components/schemas/Ticket'
+      - type: object
+        required:
+        - contactPhone
+        - customerId
+        - assignedTo
+        - assigneeName
+        properties:
+          contactPhone:
+            type:
+            - string
+            - 'null'
+            description: Số điện thoại khách để lại
+            example: '0900000000'
+          customerId:
+            type:
+            - integer
+            - 'null'
+            format: int64
+            description: Mã khách, `null` là khách vãng lai
+            example: 7
+          assignedTo:
+            type:
+            - integer
+            - 'null'
+            format: int64
+            description: Mã nhân viên phụ trách
+            example: 3
+          assigneeName:
+            type:
+            - string
+            - 'null'
+            description: Tên nhân viên phụ trách
+            example: Trần Thị B
     TicketPatch:
       type: object
       properties:
@@ -19428,8 +19846,14 @@ components:
         assignedTo:
           type: integer
           format: int64
-          description: Mã nhân viên phụ trách
+          minimum: 0
+          description: Mã nhân viên phụ trách, phải có quyền `support.handle`. `0` là bỏ người phụ trách. Không gửi thì giữ nguyên
           example: 3
+        lastMessageId:
+          type: integer
+          format: int64
+          description: '`id` của tin nhắn cuối cùng đang hiện trên trang. Nên gửi khi đóng yêu cầu: khách vừa nhắn thêm mà trang chưa thấy thì trả 409 `VERSION_CONFLICT`'
+          example: 15
     DashboardTodo:
       type: object
       required:

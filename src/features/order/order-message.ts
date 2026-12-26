@@ -22,7 +22,7 @@ export function orderMessage(order: Order): string {
     DELIVERED: ["Bạn đã nhận hàng"],
     COMPLETED: ["Bạn đã nhận hàng"],
     CANCELLED: ["Đơn đã huỷ, cửa hàng không giữ hàng nữa"],
-    RETURNED: ["Hàng không giao được và đã về lại cửa hàng"],
+    RETURNED: [wasDelivered(order) ? "Bạn đã trả lại hàng" : "Hàng không giao được và đã về lại cửa hàng"],
   };
   const isOpen = order.status === "PENDING" || order.status === "CONFIRMED" || order.status === "PACKED" || order.status === "SHIPPING";
   return [
@@ -38,6 +38,9 @@ export function orderMessage(order: Order): string {
 
 /** Cổng nói đã trừ tiền nhưng số tiền chưa rõ. Mời trả nữa là khách mất tiền hai lần. */
 const isUnderReview = ({ payments }: Order) => payments.some(({ status }) => status === "REVIEW");
+
+/** Đơn "đã trả hàng" có hai cách: giao không được, hoặc khách nhận rồi trả lại. */
+const wasDelivered = ({ timeline }: Order) => timeline.some(({ status }) => status === "DELIVERED");
 
 /** Đơn đang chuẩn bị mà không còn nút xin huỷ, nghĩa là khách đã xin và cửa hàng chưa trả lời. */
 export const isCancelRequested = ({ status, allowedActions }: Pick<Order, "status" | "allowedActions">) => status === "CONFIRMED" && !allowedActions.includes("REQUEST_CANCEL");

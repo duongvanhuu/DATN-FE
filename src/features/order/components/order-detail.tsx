@@ -21,6 +21,8 @@ import { OrderSummary } from "./order-summary";
 import { OrderTimeline } from "./order-timeline";
 import { METHODS } from "./payment-section";
 import { ReasonForm } from "./reason-form";
+import { ReturnForm } from "./return-form";
+import { ReturnList } from "./return-list";
 
 const Skeleton = () => <div className="h-[60dvh] animate-pulse rounded-lg bg-card" />;
 
@@ -71,6 +73,7 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
     <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-2.5">
         <Progress order={order} orderKey={{ code, token }} />
+        <ReturnList order={order} orderKey={{ code, token }} />
         {shipment && shipment.status !== "CANCELLED" && (
           <Section title="Giao hàng" description={[shipment.carrier, shipment.trackingCode && `mã vận đơn ${shipment.trackingCode}`, SHIPMENT_STATUS[shipment.status].toLowerCase()].filter(Boolean).join(", ")} />
         )}
@@ -88,15 +91,16 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
 }
 
 const paymentText = ({ paymentMethod, paymentStatus, refundedAmount }: Order) =>
-  `${METHODS[paymentMethod].title}. ${PAYMENT_STATUS[paymentStatus]}${refundedAmount > 0 ? `, cửa hàng đã hoàn ${formatMoney(refundedAmount)}` : ""}.`;
+  `${METHODS[paymentMethod].title}. ${refundedAmount > 0 ? `Cửa hàng đã hoàn lại ${formatMoney(refundedAmount)}` : PAYMENT_STATUS[paymentStatus]}.`;
 
 function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
   const router = useRouter();
   const cancel = useCancelOrder(orderKey);
-  const [isCancelling, setCancelling] = useState(false);
+  const [openForm, setOpenForm] = useState<"cancel" | "return" | null>(null);
   const { code, status, allowedActions } = order;
   const isRequest = allowedActions.includes("REQUEST_CANCEL");
   const canCancel = isRequest || allowedActions.includes("CANCEL");
+  const canReturn = allowedActions.includes("RETURN");
 
   const pay = () => {
     // Trang kết quả đặt hàng lo việc trả tiền: hiện mã QR, mở cổng, đổi cách trả. Khách vãng lai cần mã xem đơn ở đó
@@ -114,7 +118,7 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
       <p className="mt-2">{orderMessage(order)}</p>
       {isCancelRequested(order) && <p className="mt-2 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">Bạn đã xin huỷ đơn, cửa hàng đang xem và sẽ trả lời qua email.</p>}
       {status !== "CANCELLED" && status !== "RETURNED" && <OrderSteps status={status} isPickup={order.fulfillmentType === "PICKUP"} />}
-      {!isCancelling && (
+      {openForm === null && (
         <div className="mt-4 flex flex-wrap gap-2 empty:hidden">
           {allowedActions.includes("PAY") && (
             <Button variant="buy" onClick={pay}>
@@ -122,13 +126,18 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
             </Button>
           )}
           {canCancel && (
-            <Button variant="plain" onClick={() => setCancelling(true)}>
+            <Button variant="plain" onClick={() => setOpenForm("cancel")}>
               {isRequest ? "Xin huỷ đơn" : "Huỷ đơn"}
+            </Button>
+          )}
+          {canReturn && (
+            <Button variant="plain" onClick={() => setOpenForm("return")}>
+              Trả hàng
             </Button>
           )}
         </div>
       )}
-      {isCancelling && canCancel && (
+      {openForm === "cancel" && canCancel && (
         <div className="mt-4">
           <ReasonForm
             title={isRequest ? "Xin huỷ đơn" : "Huỷ đơn này?"}
@@ -136,9 +145,14 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
             suggestions={["Đặt nhầm món hoặc số lượng", "Muốn đổi địa chỉ nhận", "Muốn đổi cách thanh toán", "Không cần nữa"]}
             confirmLabel={isRequest ? "Gửi yêu cầu huỷ" : "Huỷ đơn"}
             isBusy={cancel.isPending}
-            onConfirm={(reason) => cancel.mutate(reason, { onSettled: () => setCancelling(false) })}
-            onClose={() => setCancelling(false)}
+            onConfirm={(reason) => cancel.mutate(reason, { onSettled: () => setOpenForm(null) })}
+            onClose={() => setOpenForm(null)}
           />
+        </div>
+      )}
+      {openForm === "return" && canReturn && (
+        <div className="mt-4">
+          <ReturnForm order={order} orderKey={orderKey} onClose={() => setOpenForm(null)} />
         </div>
       )}
     </section>
