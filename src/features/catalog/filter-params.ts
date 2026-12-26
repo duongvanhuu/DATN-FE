@@ -20,6 +20,7 @@ export const filterParams = {
   minPrice: parseAsInteger,
   maxPrice: parseAsInteger,
   inStock: parseAsBoolean.withDefault(false),
+  discounted: parseAsBoolean.withDefault(false),
   spec: parseAsNativeArrayOf(parseAsString).withDefault([]),
   sort: parseAsStringLiteral(SORTS),
   page: parseAsInteger.withDefault(1),
@@ -33,7 +34,7 @@ export const loadFilter = createLoader(filterParams);
 export const linkTo = createSerializer(filterParams);
 
 /** Bỏ mọi mục lọc, giữ cách sắp xếp. */
-export const NO_FILTER = { brand: null, minPrice: null, maxPrice: null, inStock: null, spec: null, page: null };
+export const NO_FILTER = { brand: null, minPrice: null, maxPrice: null, inStock: null, discounted: null, spec: null, page: null };
 
 export const PAGE_SIZE = 20;
 
@@ -48,6 +49,7 @@ export function toProductQuery(filter: Filter, scope: Scope): ProductQuery {
     ...(filter.minPrice !== null && { minPrice: filter.minPrice }),
     ...(filter.maxPrice !== null && { maxPrice: filter.maxPrice }),
     ...(filter.inStock && { inStock: true }),
+    ...(filter.discounted && { discounted: true }),
     ...(filter.spec.length > 0 && { spec: filter.spec }),
     // Khách chưa chọn thì hàng bán chạy lên trước; tìm theo từ khoá thì hàng khớp nhất lên trước
     sort: filter.sort ?? (scope.q ? "relevance" : "bestselling"),
@@ -78,4 +80,10 @@ export function toPriceRange(from: string, to: string): PriceRange {
 
 /** Trang đã lọc hoặc đổi cách sắp xếp thì Google không cần lập chỉ mục. */
 export const isRefined = (filter: Filter) =>
-  filter.sort !== null || filter.inStock || filter.brand.length > 0 || filter.spec.length > 0 || filter.minPrice !== null || filter.maxPrice !== null;
+  filter.sort !== null ||
+  filter.inStock ||
+  filter.discounted ||
+  filter.brand.length > 0 ||
+  filter.spec.length > 0 ||
+  filter.minPrice !== null ||
+  filter.maxPrice !== null;

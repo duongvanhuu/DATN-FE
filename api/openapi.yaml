@@ -400,6 +400,12 @@ paths:
         schema:
           type: boolean
         example: true
+      - name: discounted
+        in: query
+        description: Chỉ lấy hàng đang giảm, là hàng có ít nhất một loại đang bán mà giá niêm yết cao hơn giá bán
+        schema:
+          type: boolean
+        example: true
       - name: spec
         in: query
         description: 'Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp
@@ -505,6 +511,12 @@ paths:
       - name: inStock
         in: query
         description: Chỉ lấy hàng còn
+        schema:
+          type: boolean
+        example: true
+      - name: discounted
+        in: query
+        description: Chỉ lấy hàng đang giảm, là hàng có ít nhất một loại đang bán mà giá niêm yết cao hơn giá bán
         schema:
           type: boolean
         example: true

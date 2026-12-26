@@ -7,7 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
 
 import { type Filter, isRefined, type Scope, toProductQuery } from "../filter-params";
-import { getFacets, getPriceCounts, listProducts } from "../server";
+import { getFacets, getFilterCounts, listProducts } from "../server";
 import { FilterBar } from "./filter-bar";
 import { FilterPanel } from "./filter-panel";
 import { Pagination } from "./pagination";
@@ -16,16 +16,16 @@ import { GRID, ProductGrid } from "./product-card";
 /** Cột lọc, thanh sắp xếp, lưới hàng, số trang. Dùng chung cho trang danh mục và trang tìm kiếm. */
 export async function ProductListing({ path, scope, filter }: { path: string; scope: Scope; filter: Filter }) {
   const query = toProductQuery(filter, scope);
-  const [{ data: products, meta }, facets, priceCounts] = await Promise.all([listProducts(query), getFacets(query), getPriceCounts(query)]);
+  const [{ data: products, meta }, facets, counts] = await Promise.all([listProducts(query), getFacets(query), getFilterCounts(query)]);
   const { category, ...params } = scope; // danh mục đã nằm trong `path`
   const firstPage = Object.keys(params).length > 0 ? `${path}?${new URLSearchParams(params)}` : path;
   return (
     <div className="group/listing wrap flex items-start gap-3 pt-3">
       <aside aria-label="Bộ lọc" className="hidden w-[222px] shrink-0 rounded-lg bg-card lg:block">
-        <FilterPanel facets={facets} priceCounts={priceCounts} />
+        <FilterPanel facets={facets} counts={counts} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <FilterBar facets={facets} priceCounts={priceCounts} total={meta.totalItems} searching={scope.q !== undefined} />
+        <FilterBar facets={facets} counts={counts} total={meta.totalItems} searching={scope.q !== undefined} />
         <p className="text-[13px] text-muted-foreground max-lg:px-1 lg:sr-only" aria-live="polite">
           {formatNumber(meta.totalItems)} sản phẩm
         </p>

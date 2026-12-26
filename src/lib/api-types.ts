@@ -4129,6 +4129,11 @@ export interface operations {
                  */
                 inStock?: boolean;
                 /**
+                 * @description Chỉ lấy hàng đang giảm, là hàng có ít nhất một loại đang bán mà giá niêm yết cao hơn giá bán
+                 * @example true
+                 */
+                discounted?: boolean;
+                /**
                  * @description Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp khi khoảng của nó **chạm** khoảng này: IC 2.7–5.5 V khớp với `3.3..5`. Cùng mã là HOẶC (`spec=dong_goi:DIP&spec=dong_goi:SMD`), khác mã là VÀ. Tối đa 10 mã khác nhau, 30 lựa chọn
                  * @example [
                  *       "dong_toi_da:600"
@@ -4212,6 +4217,11 @@ export interface operations {
                  * @example true
                  */
                 inStock?: boolean;
+                /**
+                 * @description Chỉ lấy hàng đang giảm, là hàng có ít nhất một loại đang bán mà giá niêm yết cao hơn giá bán
+                 * @example true
+                 */
+                discounted?: boolean;
                 /**
                  * @description Lọc theo thông số, dạng `mã:giá trị`, lặp lại được. Khoảng số: `spec=dien_ap:3.3..5`, bỏ trống một đầu được. Sản phẩm khớp khi khoảng của nó **chạm** khoảng này: IC 2.7–5.5 V khớp với `3.3..5`. Cùng mã là HOẶC (`spec=dong_goi:DIP&spec=dong_goi:SMD`), khác mã là VÀ. Tối đa 10 mã khác nhau, 30 lựa chọn
                  * @example [

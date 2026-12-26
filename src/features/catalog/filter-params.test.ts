@@ -9,12 +9,13 @@ it("chỉ gửi những mục khách đã chọn", () => {
 });
 
 it("đọc đủ các mục lọc trên URL", () => {
-  const filter = read("brand=arduino,espressif&spec=dong_chip:AVR&spec=cong_nap:USB-C&minPrice=50000&inStock=true&sort=-price&page=3");
+  const filter = read("brand=arduino,espressif&spec=dong_chip:AVR&spec=cong_nap:USB-C&minPrice=50000&inStock=true&discounted=true&sort=-price&page=3");
   expect(toProductQuery(filter, {})).toEqual({
     brand: "arduino,espressif",
     spec: ["dong_chip:AVR", "cong_nap:USB-C"],
     minPrice: 50000,
     inStock: true,
+    discounted: true,
     sort: "-price",
     page: 3,
     size: 20,
@@ -33,6 +34,7 @@ it("số trang gõ bậy không gửi xuống backend", () => {
 it("chuyển trang không phải là lọc", () => {
   expect(isRefined(read("page=2"))).toBe(false);
   expect(isRefined(read("spec=dong_chip:AVR"))).toBe(true);
+  expect(isRefined(read("discounted=true"))).toBe(true);
 });
 
 it("link chuyển trang giữ nguyên bộ lọc", () => {

@@ -39,14 +39,18 @@ export async function getFacets(query: ProductQuery): Promise<Facet[]> {
   return (await unwrap(api.GET("/products/facets", { params: { query } }))).data;
 }
 
-/** Số món ở từng mức giá, theo các mục khác đang lọc, để khách không bấm vào mức không có hàng. */
-export function getPriceCounts({ minPrice, maxPrice, page, size, sort, ...others }: ProductQuery): Promise<number[]> {
-  return Promise.all(
-    PRICE_RANGES.map(async (range) => {
-      const query = { ...others, ...(range.minPrice !== null && { minPrice: range.minPrice }), ...(range.maxPrice !== null && { maxPrice: range.maxPrice }) };
-      return (await listProducts({ ...query, size: 1 })).meta.totalItems;
-    }),
-  );
+/** `prices` cùng thứ tự với PRICE_RANGES. */
+export type FilterCounts = { prices: number[]; discounted: number };
+
+/** Số món ở từng mức giá và số món đang giảm, theo các mục khác đang lọc, để khách không bấm vào mục không có hàng. */
+export async function getFilterCounts(query: ProductQuery): Promise<FilterCounts> {
+  const { minPrice, maxPrice, ...others } = query;
+  const count = async (q: ProductQuery) => (await listProducts({ ...q, sort: undefined, page: undefined, size: 1 })).meta.totalItems;
+  const [discounted, ...prices] = await Promise.all([
+    count({ ...query, discounted: true }),
+    ...PRICE_RANGES.map((range) => count({ ...others, ...(range.minPrice !== null && { minPrice: range.minPrice }), ...(range.maxPrice !== null && { maxPrice: range.maxPrice }) })),
+  ]);
+  return { prices, discounted };
 }
 
 export async function getProduct(slug: string): Promise<ProductDetail | null> {

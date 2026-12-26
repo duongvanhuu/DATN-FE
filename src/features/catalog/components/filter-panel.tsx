@@ -8,18 +8,15 @@ import type { Facet } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 
 import { NO_FILTER, PRICE_RANGES } from "../filter-params";
+import type { FilterCounts } from "../server";
 import { toggle, useFilter } from "../use-filter";
 import { PriceFilter, RangeFilter } from "./range-filter";
 
 /** Hàng nhiều loại thì có tới 16 nhóm thông số. Mở sẵn hai nhóm đầu, cùng với Giá là đủ một màn hình. */
 const OPEN_FACETS = 2;
 
-/**
- * Dùng chung cho cột trái ở máy tính và bảng trượt ở điện thoại.
- *
- * @param priceCounts số món ở từng mức giá, cùng thứ tự với PRICE_RANGES
- */
-export function FilterPanel({ facets, priceCounts }: { facets: Facet[]; priceCounts: number[] }) {
+/** Dùng chung cho cột trái ở máy tính và bảng trượt ở điện thoại. */
+export function FilterPanel({ facets, counts }: { facets: Facet[]; counts: FilterCounts }) {
   const { filter, update, isPending } = useFilter();
   const { minPrice, maxPrice } = filter;
   const isUsed = ({ code }: Facet) => (code === "brand" ? filter.brand.length > 0 : filter.spec.some((s) => s.startsWith(`${code}:`)));
@@ -35,12 +32,15 @@ export function FilterPanel({ facets, priceCounts }: { facets: Facet[]; priceCou
         <Option checked={filter.inStock} onChange={() => update({ inStock: filter.inStock ? null : true })}>
           Chỉ hiện hàng còn trong kho
         </Option>
+        <Option checked={filter.discounted} count={counts.discounted} onChange={() => update({ discounted: filter.discounted ? null : true })}>
+          Đang giảm giá
+        </Option>
       </div>
       <Section title="Giá" isOpen>
         {PRICE_RANGES.map(({ label, ...range }, i) => {
           const checked = minPrice === range.minPrice && maxPrice === range.maxPrice;
           return (
-            <Option key={label} checked={checked} count={priceCounts[i]} onChange={() => update(checked ? { minPrice: null, maxPrice: null } : range)}>
+            <Option key={label} checked={checked} count={counts.prices[i]} onChange={() => update(checked ? { minPrice: null, maxPrice: null } : range)}>
               {label}
             </Option>
           );

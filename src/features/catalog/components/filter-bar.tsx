@@ -9,6 +9,7 @@ import type { Facet } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 import { type Filter, NO_FILTER } from "../filter-params";
+import type { FilterCounts } from "../server";
 import { toggle, useFilter } from "../use-filter";
 import { FilterPanel } from "./filter-panel";
 
@@ -20,7 +21,7 @@ const SORT_LABELS = [
 ] as const;
 
 /** Thanh sắp xếp, nút mở bộ lọc ở điện thoại, và các mục đang lọc. */
-export function FilterBar({ facets, priceCounts, total, searching = false }: { facets: Facet[]; priceCounts: number[]; total: number; searching?: boolean }) {
+export function FilterBar({ facets, counts, total, searching = false }: { facets: Facet[]; counts: FilterCounts; total: number; searching?: boolean }) {
   const { filter, update, isPending } = useFilter();
   const chips = activeChips(filter, facets);
   const sort = filter.sort ?? (searching ? "relevance" : "bestselling");
@@ -45,7 +46,7 @@ export function FilterBar({ facets, priceCounts, total, searching = false }: { f
               </>
             }
           >
-            <FilterPanel facets={facets} priceCounts={priceCounts} />
+            <FilterPanel facets={facets} counts={counts} />
           </DrawerContent>
         </Drawer>
         <span className="mr-1 shrink-0 text-muted-foreground max-lg:hidden">Sắp xếp</span>
@@ -98,6 +99,7 @@ type Chip = { id: string; label: string; without: Partial<Filter> };
 function activeChips(filter: Filter, facets: Facet[]): Chip[] {
   const chips: Chip[] = [];
   if (filter.inStock) chips.push({ id: "inStock", label: "Còn hàng", without: { inStock: false } });
+  if (filter.discounted) chips.push({ id: "discounted", label: "Đang giảm giá", without: { discounted: false } });
   for (const slug of filter.brand) {
     const brand = facets.find((f) => f.code === "brand")?.options.find((o) => o.value === slug);
     chips.push({ id: slug, label: brand?.label ?? slug, without: { brand: toggle(filter.brand, slug) } });
