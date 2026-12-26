@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { FormError, SelectField, TextAreaField, TextField } from "@/components/ui/text-field";
@@ -25,6 +26,11 @@ export function ReceiverSection({ signedIn, addresses, freeShippingThreshold }: 
   const [fulfillmentType, address, warehouseId] = useWatch({ control, name: ["fulfillmentType", "shippingAddress", "warehouseId"] });
   const isPickup = fulfillmentType === "PICKUP";
   const locations = usePickupLocations(isPickup);
+  // Chỉ có một cửa hàng thì chọn luôn, khách không phải mở danh sách ra để chọn thứ duy nhất
+  const onlyStore = locations.data?.length === 1 ? locations.data[0].id : null;
+  useEffect(() => {
+    if (isPickup && onlyStore !== null && warehouseId === 0) setValue("warehouseId", onlyStore);
+  }, [isPickup, onlyStore, warehouseId, setValue]);
 
   const fillFrom = (addressId: number) => {
     const saved = addresses.find((a) => a.id === addressId);
