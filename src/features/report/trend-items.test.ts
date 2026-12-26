@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { biggestMoves, fromTo, percentText, quantityChange, trendRange } from "./trend-items";
+import { fromTo, percentText, quantityChange, trendRange } from "./trend-items";
 
 const item = (quantity: number, previousQuantity: number) => ({
   productId: 1,
@@ -39,9 +39,3 @@ describe("how a product's change is written", () => {
   });
 });
 
-it("lists the biggest moves in pieces first, whichever way they go", () => {
-  const rising = [item(126, 28), item(79, 17), item(14, 2), item(196, 76)];
-  expect(biggestMoves(rising, 3).map((each) => each.quantity - each.previousQuantity)).toEqual([120, 98, 62]);
-  const falling = [item(1, 7), item(196, 434)];
-  expect(biggestMoves(falling, 5).map((each) => each.quantity)).toEqual([196, 1]);
-});

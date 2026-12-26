@@ -10,12 +10,9 @@ import { useTrends } from "../hooks";
 import { compareParam, describeRange } from "../period";
 import { comparisonName, previousRange } from "../series";
 import { sparklinePoints } from "../sparkline";
-import { biggestMoves, fromTo, percentText, quantityChange, trendRange } from "../trend-items";
+import { fromTo, percentText, quantityChange, trendRange } from "../trend-items";
 import type { Period } from "../use-period";
 import { LoadError } from "./panel";
-
-/** Lấy hết mức backend cho rồi tự xếp theo số cái, để món đổi nhiều không bị rớt chỉ vì phần trăm nhỏ. */
-const FETCHED = 50;
 
 const EMPTY = "Chưa món nào đủ 3 đơn để so. Chọn khoảng dài hơn để thấy.";
 
@@ -23,7 +20,7 @@ const EMPTY = "Chưa món nào đủ 3 đơn để so. Chọn khoảng dài hơn
 export function Trends({ period, limit, className }: { period: Period; limit: number; className?: string }) {
   const { compare, preset, today } = period;
   const { range, isWidened } = trendRange(period.range);
-  const { data, error, isPlaceholderData, refetch } = useTrends({ ...range, compare: compareParam(compare), limit: FETCHED });
+  const { data, error, isPlaceholderData, refetch } = useTrends({ ...range, compare: compareParam(compare), limit });
   return (
     <section aria-labelledby="hang-len-xuong" className={cn("min-w-0 p-4", className)}>
       <h2 id="hang-len-xuong" className="font-medium">
@@ -43,11 +40,11 @@ export function Trends({ period, limit, className }: { period: Period; limit: nu
       ) : (
         <div className={cn(isPlaceholderData && "opacity-60")}>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            Lượng khách đặt so với {isWidened ? "kỳ so sánh" : comparisonName(preset, compare)}. Đường xám nhỏ là 8 tuần gần nhất.
+            Lượng khách đặt so với {isWidened ? "kỳ so sánh" : comparisonName(preset, compare)}, xếp theo mức đổi tính bằng phần trăm. Món bán ít được tính nhẹ đi, để từ 1 lên 3 cái không đứng trên từ 28 lên 126. Đường xám nhỏ là 8 tuần gần nhất.
           </p>
           <div className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <Side title="Đang lên" items={biggestMoves(data.rising, limit)} isUp />
-            <Side title="Đang xuống" items={biggestMoves(data.falling, limit)} />
+            <Side title="Đang lên" items={data.rising} isUp />
+            <Side title="Đang xuống" items={data.falling} />
           </div>
         </div>
       )}
@@ -80,8 +77,9 @@ function Side({ title, items, isUp = false }: { title: string; items: ProductTre
               </span>
               <Sparkline values={item.weekly} />
               <span className={cn("min-w-16 shrink-0 text-right whitespace-nowrap tabular-nums", isUp ? "text-primary" : "text-buy")}>
-                <b className="block font-medium">{quantityChange(item)}</b>
-                <span className="block text-[13px]">{percentText(item)}</span>
+                {/* Kỳ so sánh ít quá thì không có phần trăm, số cái lên làm số chính */}
+                <b className="block font-medium">{percentText(item) ?? quantityChange(item)}</b>
+                {percentText(item) && <span className="block text-[13px]">{quantityChange(item)}</span>}
               </span>
             </li>
           ))}
