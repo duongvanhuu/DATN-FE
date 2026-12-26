@@ -2651,7 +2651,7 @@ export interface paths {
         };
         /**
          * Chỉ số kỳ này so với kỳ trước
-         * @description Tính theo ngày giao xong, không gồm phí ship, đã trừ hàng trả. Khoảng bắt đầu từ ngày 1 của tháng, quý hay năm và nằm trong tháng, quý, năm đó thì kỳ trước là cùng những ngày của tháng, quý, năm liền trước (tháng ngắn hơn thì dừng ở ngày cuối tháng). Khoảng khác thì lùi đúng số ngày. Kỳ đang xem chưa hết thì kỳ trước cũng chỉ tính tới cùng thời điểm, để không so nửa ngày với cả ngày. `compare=LAST_YEAR` thì kỳ trước là cùng những ngày của năm trước, 29/2 thành 28/2. Chọn tối đa 1.100 ngày.
+         * @description Tính theo ngày giao xong, không gồm phí ship, đã trừ hàng trả. Khoảng bắt đầu từ thứ Hai và nằm trọn trong một tuần thì kỳ trước là cùng các thứ của tuần liền trước. Khoảng bắt đầu từ ngày 1 của tháng, quý hay năm và nằm trong tháng, quý, năm đó thì kỳ trước là cùng những ngày của tháng, quý, năm liền trước (tháng ngắn hơn thì dừng ở ngày cuối tháng). Khoảng khác thì lùi đúng số ngày. Kỳ đang xem chưa hết thì kỳ trước cũng chỉ tính tới cùng thời điểm, để không so nửa ngày với cả ngày. `compare=LAST_YEAR` thì kỳ trước là cùng những ngày của năm trước, 29/2 thành 28/2. Chọn tối đa 1.100 ngày.
          */
         get: operations["dashboardSummary"];
         put?: never;
@@ -14961,6 +14961,11 @@ export interface QuoteRequest {
      * @example 0
      */
     pointsToUse?: number;
+    /**
+     * @description Số điện thoại người nhận, gửi ngay khi khách đã gõ, để mã giới hạn lượt mỗi khách và mã đơn đầu tiên được xét ngay lúc tính thử. Không gửi, hoặc chưa phải một số điện thoại, thì chưa xét theo số; lúc đặt hàng vẫn xét
+     * @example 0912000333
+     */
+    customerPhone?: string;
 }
 export interface PaymentOption {
     /**

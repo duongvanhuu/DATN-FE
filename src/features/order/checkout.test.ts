@@ -66,6 +66,14 @@ describe("toQuoteRequest", () => {
     expect(toQuoteRequest(items, { ...values, warehouseId: 3 }, { couponCode: "CHAO10K", pointsToUse: 500 })).toEqual({ items, fulfillmentType: "DELIVERY", provinceId: 1, wardId: 11, couponCode: "CHAO10K", pointsToUse: 500 });
     expect(toQuoteRequest(items, { ...values, warehouseId: 3, fulfillmentType: "PICKUP" }, none)).toEqual({ items, fulfillmentType: "PICKUP", warehouseId: 3 });
   });
+
+  it("sends the phone only with a coupon and only once it is a whole number", () => {
+    const place = { ...values, warehouseId: 3 };
+    const sent = (couponCode: string, customerPhone: string) => toQuoteRequest(items, place, { couponCode, customerPhone })?.customerPhone;
+    expect(sent("CHAO10K", " 0912 000 333 ")).toBe("0912 000 333");
+    expect(sent("CHAO10K", "0912")).toBeUndefined();
+    expect(sent("", "0912000333")).toBeUndefined();
+  });
 });
 
 describe("toOrderRequest", () => {

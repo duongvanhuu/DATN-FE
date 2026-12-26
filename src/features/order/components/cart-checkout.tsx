@@ -114,7 +114,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
   const [chosenMethod, setChosenMethod] = useState<PaymentMethod>("COD");
   const [orderKeys] = useState(createOrderKeys);
 
-  const [fulfillmentType, shippingAddress, warehouseId] = useWatch({ control, name: ["fulfillmentType", "shippingAddress", "warehouseId"] });
+  const [fulfillmentType, shippingAddress, warehouseId, customerPhone] = useWatch({ control, name: ["fulfillmentType", "shippingAddress", "warehouseId", "customerPhone"] });
   const isPickup = fulfillmentType === "PICKUP";
 
   // Rời trang rồi thì không còn form nào để giữ
@@ -124,7 +124,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
 
   const lines = linesToOrder(cart.items);
   const items = toItems(lines);
-  const quoteRequest = toQuoteRequest(items, { fulfillmentType, shippingAddress, warehouseId }, { couponCode, pointsToUse });
+  const quoteRequest = toQuoteRequest(items, { fulfillmentType, shippingAddress, warehouseId }, { couponCode, pointsToUse, customerPhone });
   const isCartChanging = useIsCartChanging();
   const quoteQuery = useQuote(quoteRequest, !isCartChanging);
   // Vừa bỏ chọn địa chỉ thì câu trả lời cũ không còn đúng nữa

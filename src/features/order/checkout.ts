@@ -54,11 +54,18 @@ export type Checkout = z.infer<typeof checkoutSchema>;
 
 type Place = Pick<CheckoutValues, "fulfillmentType" | "warehouseId"> & { shippingAddress: { provinceId: number; wardId: number } };
 
-/** Chưa chọn xong nơi nhận thì backend chưa tính được phí ship, trả về null để khỏi hỏi. */
-export function toQuoteRequest(items: CartItemInput[], place: Place, { couponCode, pointsToUse = 0 }: { couponCode: string; pointsToUse?: number }): QuoteRequest | null {
+type Discounts = { couponCode: string; pointsToUse?: number; customerPhone?: string };
+
+/**
+ * Chưa chọn xong nơi nhận thì backend chưa tính được phí ship, trả về null để khỏi hỏi.
+ * Số điện thoại chỉ gửi khi có mã giảm giá và số đã gõ đủ: backend đếm lượt dùng mã theo số này,
+ * nên mã đã hết lượt bị từ chối ngay ở giỏ chứ không đợi tới lúc bấm đặt hàng.
+ */
+export function toQuoteRequest(items: CartItemInput[], place: Place, { couponCode, pointsToUse = 0, customerPhone = "" }: Discounts): QuoteRequest | null {
   if (items.length === 0) return null;
   const { provinceId, wardId } = place.shippingAddress;
-  const discounts = { ...(couponCode && { couponCode }), ...(pointsToUse > 0 && { pointsToUse }) };
+  const number = phone.safeParse(customerPhone);
+  const discounts = { ...(couponCode && { couponCode }), ...(couponCode && number.success && { customerPhone: number.data }), ...(pointsToUse > 0 && { pointsToUse }) };
   if (place.fulfillmentType === "PICKUP") return place.warehouseId ? { items, fulfillmentType: "PICKUP", warehouseId: place.warehouseId, ...discounts } : null;
   return provinceId && wardId ? { items, fulfillmentType: "DELIVERY", provinceId, wardId, ...discounts } : null;
 }
