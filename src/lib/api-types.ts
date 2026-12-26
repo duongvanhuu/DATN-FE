@@ -9924,6 +9924,11 @@ export interface operations {
                  */
                 provider?: "COD" | "VNPAY" | "MOMO" | "BANK_TRANSFER" | "CASH";
                 /**
+                 * @description Tìm theo mã đơn hoặc mã giao dịch của cổng, ngân hàng. Có chứa là khớp, không phân biệt hoa thường
+                 * @example DH261226000012
+                 */
+                q?: string;
+                /**
                  * @description Bắt đầu từ 1
                  * @example 1
                  */
@@ -18484,6 +18489,12 @@ export type AdminOrder = Order & {
      */
     itemsWithoutCost: number | null;
     /**
+     * Format: int32
+     * @description Tổng cân nặng các món theo khai báo ở sản phẩm, chưa gồm hộp. Gam. Để điền sẵn vào form tạo vận đơn
+     * @example 350
+     */
+    estimatedWeightGram: number;
+    /**
      * Format: date-time
      * @description Khách xin huỷ lúc, `null` nếu không
      * @example null
@@ -19407,6 +19418,11 @@ export interface AuditLog {
      * @example 15
      */
     entityId: number | null;
+    /**
+     * @description Tên để người đọc nhận ra đối tượng, như mã đơn, tên khách, mã phiếu kho. `null` khi dòng nhật ký không ghi lại tên
+     * @example DH261226000012
+     */
+    entityName: string | null;
     /**
      * @description Giá trị trước khi đổi
      * @example {

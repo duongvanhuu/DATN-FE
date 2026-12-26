@@ -7804,6 +7804,13 @@ paths:
           - BANK_TRANSFER
           - CASH
         example: COD
+      - name: q
+        in: query
+        description: Tìm theo mã đơn hoặc mã giao dịch của cổng, ngân hàng. Có chứa là khớp, không phân biệt hoa thường
+        schema:
+          type: string
+          maxLength: 50
+        example: DH261226000012
       - $ref: '#/components/parameters/Page'
       - $ref: '#/components/parameters/Size'
       responses:
@@ -19027,6 +19034,7 @@ components:
         - carrierFee
         - grossProfit
         - itemsWithoutCost
+        - estimatedWeightGram
         - cancelRequestedAt
         - version
         properties:
@@ -19099,6 +19107,11 @@ components:
             format: int32
             description: Số món của đơn chưa có giá vốn, nên lợi nhuận gộp đang cao hơn thật. `null` khi `grossProfit` là `null`
             example: 0
+          estimatedWeightGram:
+            type: integer
+            format: int32
+            description: Tổng cân nặng các món theo khai báo ở sản phẩm, chưa gồm hộp. Gam. Để điền sẵn vào form tạo vận đơn
+            example: 350
           cancelRequestedAt:
             type:
             - string
@@ -20243,6 +20256,7 @@ components:
       - action
       - entityType
       - entityId
+      - entityName
       - before
       - after
       - createdAt
@@ -20280,6 +20294,12 @@ components:
           format: int64
           description: Mã đối tượng
           example: 15
+        entityName:
+          type:
+          - string
+          - 'null'
+          description: Tên để người đọc nhận ra đối tượng, như mã đơn, tên khách, mã phiếu kho. `null` khi dòng nhật ký không ghi lại tên
+          example: DH261226000012
         before:
           type:
           - object
