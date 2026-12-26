@@ -106,7 +106,7 @@ function LogRow({ log, words, onActor, onEntity }: { log: AuditLog; words: Recor
         {ACTIONS[log.action] ?? log.action}
         {log.entityId !== null && (
           <Button variant="link" size="inline" className="block text-[13px]" onClick={onEntity}>
-            {ENTITY_TYPES[log.entityType] ?? log.entityType} số {log.entityId}
+            {ENTITY_TYPES[log.entityType] ?? log.entityType} {log.entityName ?? `số ${log.entityId}`}
           </Button>
         )}
       </td>
