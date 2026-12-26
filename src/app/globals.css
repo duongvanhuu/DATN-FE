@@ -15,7 +15,8 @@
   --muted: #f0f2f1;
   --muted-foreground: #5c6569;
   --border: #e2e6e4;
-  --input: #a9b2ae;
+  /* Đủ đậm để người mắt kém thấy viền ô nhập: tương phản 3,5 trên nền trắng, 3,1 trên nền trang. */
+  --input: #7f8b86;
   --ring: #1457c8;
   --radius: 4px;
 
