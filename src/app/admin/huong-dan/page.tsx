@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Hướng dẫn" };
 export const instant = false;
 
 const SECTIONS = [
+  { id: "tinh-hinh", title: "Xem tình hình cửa hàng" },
   { id: "don-hang", title: "Xử lý một đơn từ đầu tới cuối" },
   { id: "tai-quay", title: "Bán tại quầy" },
   { id: "tien-ve", title: "Khách báo đã chuyển khoản" },
@@ -33,6 +34,22 @@ export default function AdminGuidePage() {
         </nav>
         <article className="rich-text min-w-0 flex-1 rounded-lg bg-card px-5 pt-1 pb-6">
           <div className="max-w-[72ch]">
+            <Part id="tinh-hinh">
+              <p>
+                <Link href="/admin">Tổng quan</Link> để nhìn mỗi ngày. Dải <b>Cần làm</b> chỉ nêu việc đang chờ, bấm vào là mở đúng danh sách. Bên dưới, chọn Hôm nay, Tuần này, Tháng này, Quý này, Năm nay hoặc Tuỳ
+                chọn, rồi chọn so với kỳ trước hay cùng kỳ năm trước. Bấm vào một con số để vẽ biểu đồ của số đó. <b>Hàng đang lên, đang xuống</b> so lượng khách đặt của hai kỳ, <b>Sắp hết hàng</b> xếp món gấp nhất lên
+                trên.
+              </p>
+              <p>
+                <Link href="/admin/bao-cao">Phân tích</Link> để đánh giá kỹ hơn, có bốn thẻ: <b>Doanh thu</b> (theo ngày, tuần, tháng, quý, năm), <b>Sản phẩm</b>, <b>Tồn kho</b> (hàng lâu không ai đặt và tiền đang đọng
+                ở đó) và <b>Đơn và khách</b>. Bảng số tải được về máy để mở bằng Excel.
+              </p>
+              <p>
+                Số bên cạnh Đơn hàng, Trả hàng, Hỗ trợ khách, Tồn kho là số việc đang chờ. Chuông ở thanh trên báo món sắp hết vào mỗi sáng. Ở <Link href="/admin/ton-kho">Tồn kho</Link>, cột <b>Có thể bán</b> là số còn
+                lại sau khi trừ hàng đã giữ cho đơn, cột <b>Bán 30 ngày</b> giúp đoán nên nhập bao nhiêu.
+              </p>
+            </Part>
+
             <Part id="don-hang">
               <p>
                 Mở <Link href="/admin/don-hang">Đơn hàng</Link>. Trang đơn luôn có một nút lớn là việc phải làm tiếp theo, bấm lần lượt:
