@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { House, LayoutGrid, Phone, ShoppingCart, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
 const LINKS = [
   { href: "/", label: "Trang chủ", icon: House },
@@ -12,8 +13,12 @@ const LINKS = [
   { href: "/tai-khoan", label: "Tài khoản", icon: UserRound },
 ];
 
-/** Thanh đáy, chỉ có trên điện thoại. Trang sản phẩm và giỏ hàng có thanh mua riêng ở đáy nên ẩn đi. */
-export function BottomNav({ hotline }: { hotline: string }) {
+/**
+ * Thanh đáy, chỉ có trên điện thoại. Trang sản phẩm và giỏ hàng có thanh mua riêng ở đáy nên ẩn đi.
+ *
+ * @param unread số thông báo chưa đọc, hiện ở mục Tài khoản
+ */
+export function BottomNav({ hotline, unread }: { hotline: string; unread: ReactNode }) {
   const pathname = usePathname();
   if (pathname.startsWith("/san-pham/") || pathname === "/gio-hang") return null;
   const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
@@ -22,7 +27,10 @@ export function BottomNav({ hotline }: { hotline: string }) {
     <nav aria-label="Thanh điều hướng" className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
       {LINKS.map(({ href, label, icon: Icon }) => (
         <Link key={href} href={href} aria-current={isCurrent(href) ? "page" : undefined} className={cn(item, isCurrent(href) && "font-bold text-primary")}>
-          <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+          <span className="relative">
+            <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
+            {href === "/tai-khoan" && unread}
+          </span>
           {label}
         </Link>
       ))}

@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Logo } from "@/components/logo";
 import { AccountLinks } from "@/features/account/components/account-links";
 import { getCategories } from "@/features/catalog/server";
+import { NotificationLink } from "@/features/content/components/notification-link";
 import { getStore } from "@/features/content/server";
 import { CartLink } from "@/features/order/components/cart-link";
 
@@ -44,7 +45,7 @@ export async function SiteHeader() {
             Giá đã gồm VAT
           </p>
           <CategoryMenu categories={categories} />
-          <div className="order-1 min-w-0 flex-[1_1_calc(100%-60px)] lg:order-none lg:flex-1">
+          <div className="order-1 min-w-0 flex-[1_1_calc(100%-60px)] md:basis-[calc(100%-120px)] lg:order-none lg:flex-1">
             <SearchBox />
             <p className="mt-[7px] hidden h-[18px] flex-wrap gap-x-3.5 overflow-hidden text-xs leading-[18px] text-[#d6ebe1] lg:flex">
               {QUICK_KEYWORDS.map((keyword) => (
@@ -62,9 +63,9 @@ export async function SiteHeader() {
               <b className="text-[13px]">{store.hotline}</b>
             </span>
           </a>
-          <span className="order-2 lg:order-none">
+          <span className="order-2 flex items-center gap-3 lg:order-none lg:gap-4">
             <Suspense fallback={<CartLink />}>
-              <VisitorCart />
+              <VisitorLinks />
             </Suspense>
           </span>
         </div>
@@ -78,7 +79,13 @@ async function SignedInLinks() {
   return <AccountLinks signedIn={(await cookies()).has("access_token")} />;
 }
 
-async function VisitorCart() {
+async function VisitorLinks() {
   const jar = await cookies();
-  return <CartLink hasCart={jar.has("access_token") || jar.has("cart_token")} />;
+  const isSignedIn = jar.has("access_token");
+  return (
+    <>
+      {isSignedIn && <NotificationLink />}
+      <CartLink hasCart={isSignedIn || jar.has("cart_token")} />
+    </>
+  );
 }

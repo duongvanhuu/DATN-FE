@@ -5,10 +5,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useLogout } from "@/features/account/hooks";
+import { useUnreadCount } from "@/features/content/hooks";
 
 const LINKS = [
   { href: "/tai-khoan", label: "Hồ sơ" },
   { href: "/tai-khoan/don-hang", label: "Đơn hàng" },
+  { href: "/tai-khoan/thong-bao", label: "Thông báo" },
   { href: "/tai-khoan/dia-chi", label: "Sổ địa chỉ" },
   { href: "/tai-khoan/bao-mat", label: "Bảo mật" },
 ];
@@ -17,6 +19,7 @@ const LINKS = [
 export function AccountMenu() {
   const pathname = usePathname();
   const logout = useLogout();
+  const unread = useUnreadCount();
   const item = "block w-full shrink-0 px-3 py-2.5 text-left whitespace-nowrap md:px-4";
   return (
     <nav aria-label="Tài khoản" className="no-scrollbar flex overflow-x-auto rounded-lg bg-card md:flex-col md:py-2">
@@ -30,6 +33,7 @@ export function AccountMenu() {
             className={cn(item, "w-auto border-b-2 border-transparent hover:text-primary md:border-b-0 md:border-l-3", isCurrent && "border-primary font-bold text-primary")}
           >
             {label}
+            {href === "/tai-khoan/thong-bao" && unread > 0 && ` (${unread})`}
           </Link>
         );
       })}
