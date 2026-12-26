@@ -2,7 +2,7 @@
 
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
@@ -25,6 +25,18 @@ export const useMe = (enabled = true) => useSharedQuery({ ...meQuery, enabled })
 /** Quyền của nhân viên, để ẩn nút họ không dùng được. Backend vẫn kiểm tra lại. */
 export const useCan = (permission: string) => useMe().data?.permissions.includes(permission) ?? false;
 
+const tellSignedOut = () => toast.info("Thiết bị này đã bị đăng xuất từ nơi khác. Đăng nhập lại để tiếp tục.");
+
+/** Cho trang khách vãng lai cũng vào được, như đặt hàng: đang làm dở thì phiên bị đóng từ máy khác. Đăng nhập xong quay lại đúng trang này. */
+export function useSignInAgain() {
+  const router = useRouter();
+  const pathname = usePathname();
+  return useCallback(() => {
+    tellSignedOut();
+    router.push(withReturnTo("/dang-nhap", pathname));
+  }, [router, pathname]);
+}
+
 /** Cho trang bắt buộc đăng nhập. Server đã chặn khách không có cookie; chỗ này lo phiên bị thu hồi từ máy khác. */
 export function useRequiredMe() {
   const router = useRouter();
@@ -33,7 +45,7 @@ export function useRequiredMe() {
   const signedOutCode = me.error?.status === 401 ? me.error.code : null;
   useEffect(() => {
     if (!signedOutCode) return;
-    if (signedOutCode === "SESSION_REVOKED") toast.info("Thiết bị này đã bị đăng xuất từ nơi khác. Đăng nhập lại để tiếp tục.");
+    if (signedOutCode === "SESSION_REVOKED") tellSignedOut();
     router.replace(withReturnTo("/dang-nhap", pathname));
   }, [signedOutCode, router, pathname]);
   // Sắp chuyển trang thì không báo lỗi nữa

@@ -11,7 +11,7 @@ import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/components/ui/text-field";
 import { ConsentField } from "@/features/account/components/consent-field";
-import { useAddresses, useCompany, useMe } from "@/features/account/hooks";
+import { useAddresses, useCompany, useMe, useSignInAgain } from "@/features/account/hooks";
 import { PointBox } from "@/features/promotion/components/point-box";
 import type { Address, Cart, CompanyInput, Me, StoreInfo } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
@@ -124,6 +124,12 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
   const quoteQuery = useQuote(quoteRequest, !isCartChanging);
   // Vừa bỏ chọn địa chỉ thì câu trả lời cũ không còn đúng nữa
   const quote = quoteRequest ? quoteQuery.data : null;
+  // Đặt tiếp với tư cách khách vãng lai thì đơn không nằm trong tài khoản, đại lý thì bị tính giá lẻ
+  const signInAgain = useSignInAgain();
+  const isSignedOut = quoteQuery.error?.code === "SESSION_REVOKED";
+  useEffect(() => {
+    if (isSignedOut) signInAgain();
+  }, [isSignedOut, signInAgain]);
   const isCalculating = isCartChanging || (quoteRequest !== null && quoteQuery.isFetching);
 
   const options = paymentOptions(quote ?? undefined, store, fulfillmentType);
@@ -154,6 +160,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
       if (isNetworkError(error)) return;
       setOrderUnsure(false);
       const { code } = error;
+      if (code === "SESSION_REVOKED") return signInAgain();
       // Khách phải đọc và đồng ý lại bản chính sách mới
       if (code === "POLICY_OUTDATED") setValue("accepted", false);
       // Giá, tồn kho, mã giảm giá vừa đổi: tải lại để khách thấy số mới rồi tự quyết định
