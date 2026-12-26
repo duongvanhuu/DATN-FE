@@ -87,7 +87,7 @@ const STATE_STYLE: Record<CouponState, string> = { RUNNING: "font-medium text-pr
 function CouponRow({ coupon, state, onEdit }: { coupon: Coupon; state: CouponState; onEdit: () => void }) {
   const toggle = useToggleCoupon();
   const { code, name, usedCount, usageLimit, startsAt, endsAt, isActive, isPublic, customerGroupId, categoryIds, productIds } = coupon;
-  const condition = conditionText({ ...coupon, isLimited: categoryIds.length + productIds.length > 0 });
+  const condition = conditionText({ ...coupon, appliesTo: categoryIds.length + productIds.length > 0 ? "một số món" : null });
   return (
     <tr className="align-top">
       <td className="min-w-40">

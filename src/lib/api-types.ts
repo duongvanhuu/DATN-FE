@@ -18607,6 +18607,11 @@ export interface TransitionRequest {
      * @example 2
      */
     version?: number;
+    /**
+     * @description `true` là không gửi email và thông báo "mời tới lấy hàng" của bước `PACKED`. Dùng khi bán tại quầy, khách cầm hàng về ngay
+     * @example false
+     */
+    quiet?: boolean;
 }
 export interface BulkTransitionRequest {
     /**
@@ -19123,10 +19128,10 @@ export interface PublicCoupon {
      */
     firstOrderOnly: boolean;
     /**
-     * @description Chỉ áp dụng cho một số danh mục hoặc sản phẩm
-     * @example false
+     * @description Tên các danh mục, sản phẩm mà mã áp dụng, ví dụ "Điện trở, Tụ điện và 2 mục khác". `null` là áp dụng cho mọi món
+     * @example Điện trở, Tụ điện
      */
-    isLimited: boolean;
+    appliesTo: string | null;
     /**
      * Format: date-time
      * @description Dùng được tới lúc này

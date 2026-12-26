@@ -19254,6 +19254,10 @@ components:
           format: int32
           description: Số đã nhận lúc mở đơn
           example: 2
+        quiet:
+          type: boolean
+          description: '`true` là không gửi email và thông báo "mời tới lấy hàng" của bước `PACKED`. Dùng khi bán tại quầy, khách cầm hàng về ngay'
+          example: false
     BulkTransitionRequest:
       type: object
       required:
@@ -19890,7 +19894,7 @@ components:
       - maxDiscount
       - minOrderAmount
       - firstOrderOnly
-      - isLimited
+      - appliesTo
       - endsAt
       properties:
         code:
@@ -19929,10 +19933,12 @@ components:
           type: boolean
           description: Chỉ cho đơn đầu tiên
           example: false
-        isLimited:
-          type: boolean
-          description: Chỉ áp dụng cho một số danh mục hoặc sản phẩm
-          example: false
+        appliesTo:
+          type:
+          - string
+          - 'null'
+          description: Tên các danh mục, sản phẩm mà mã áp dụng, ví dụ "Điện trở, Tụ điện và 2 mục khác". `null` là áp dụng cho mọi món
+          example: Điện trở, Tụ điện
         endsAt:
           type: string
           format: date-time

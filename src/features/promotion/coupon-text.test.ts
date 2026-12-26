@@ -19,11 +19,11 @@ describe("discountText", () => {
 
 describe("conditionText", () => {
   it("joins the conditions and starts with a capital", () => {
-    expect(conditionText({ minOrderAmount: 200000, firstOrderOnly: false, isLimited: true })).toBe("Đơn từ 200.000đ, chỉ một số món");
-    expect(conditionText({ minOrderAmount: 0, firstOrderOnly: true, isLimited: false })).toBe("Đơn đầu tiên");
+    expect(conditionText({ minOrderAmount: 200000, firstOrderOnly: false, appliesTo: "Điện trở, Tụ điện" })).toBe("Đơn từ 200.000đ, chỉ cho Điện trở, Tụ điện");
+    expect(conditionText({ minOrderAmount: 0, firstOrderOnly: true, appliesTo: null })).toBe("Đơn đầu tiên");
   });
 
   it("is empty when anyone can use the code", () => {
-    expect(conditionText({ minOrderAmount: 0, firstOrderOnly: false, isLimited: false })).toBe("");
+    expect(conditionText({ minOrderAmount: 0, firstOrderOnly: false, appliesTo: null })).toBe("");
   });
 });
