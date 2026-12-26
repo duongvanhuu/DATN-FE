@@ -86,6 +86,12 @@
     /* Đầu trang dính cao 60px, chừa chỗ để mục vừa nhảy tới không nằm khuất bên dưới */
     scroll-padding-top: 72px;
   }
+  /* Dưới 1024px có thanh mua hoặc thanh điều hướng ở đáy, phím Tab không được dừng ở ô nằm khuất sau nó */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: 80px;
+    }
+  }
   body {
     @apply bg-background font-sans text-sm text-foreground antialiased;
   }
@@ -118,6 +124,11 @@
   width: 100%;
   max-width: 1200px;
   padding-inline: 10px;
+}
+
+/* Viền tiêu điểm xanh dương gần như vô hình trên nền xanh lá và xanh đậm, nên chỗ nền màu dùng viền trắng */
+@utility ring-on-color {
+  --ring: #ffffff;
 }
 
 @utility no-scrollbar {

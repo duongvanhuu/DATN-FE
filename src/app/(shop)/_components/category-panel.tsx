@@ -11,7 +11,7 @@ import { formatMoney } from "@/lib/format";
 export function CategoryPanel({ category, onNavigate }: { category: CategoryNode; onNavigate?: () => void }) {
   const { data: products } = useBestSellers(category.slug);
   return (
-    <div className="flex h-full bg-card text-foreground">
+    <div data-category-panel className="flex h-full bg-card text-foreground">
       <div className="min-w-0 flex-1 p-4">
         <p className="flex items-baseline gap-3">
           <b className="text-base">{category.name}</b>

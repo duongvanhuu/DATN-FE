@@ -4,10 +4,20 @@ import { cn } from "cn";
 import { ChevronRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { KeyboardEvent } from "react";
 
 import type { CategoryNode } from "@/lib/api-types";
 
-/** Cột nhóm hàng. `onHover` để chỗ dùng quyết định bảng con hiện ở đâu. */
+/** Bàn phím: mũi tên phải sang bảng con, mũi tên trái về lại nhóm đang mở. Gắn vào khối bao cả hai. */
+export function moveBetweenLists(event: KeyboardEvent<HTMLElement>) {
+  const target = event.key === "ArrowRight" ? "[data-category-panel] a" : event.key === "ArrowLeft" ? "[data-category-list] a[data-current]" : null;
+  const link = target && event.currentTarget.querySelector<HTMLElement>(target);
+  if (!link) return;
+  event.preventDefault();
+  link.focus();
+}
+
+/** Cột nhóm hàng. `onHover` để chỗ dùng quyết định bảng con hiện ở đâu, chạy cả khi rê chuột lẫn khi phím Tab dừng ở nhóm đó. */
 export function CategoryList({ categories, activeId, onHover, onNavigate, className }: {
   categories: CategoryNode[];
   activeId?: number;
@@ -16,12 +26,14 @@ export function CategoryList({ categories, activeId, onHover, onNavigate, classN
   className?: string;
 }) {
   return (
-    <nav aria-label="Danh mục" className={cn("bg-card py-1 text-foreground", className)}>
+    <nav aria-label="Danh mục" data-category-list className={cn("bg-card py-1 text-foreground", className)}>
       {categories.map((category) => (
         <Link
           key={category.id}
           href={`/danh-muc/${category.slug}`}
+          data-current={category.id === activeId || undefined}
           onMouseEnter={() => onHover(category)}
+          onFocus={() => onHover(category)}
           onClick={onNavigate}
           className={cn(
             "flex h-[35px] items-center gap-2 px-2.5 text-[13px] hover:bg-primary-soft hover:text-primary-dark",

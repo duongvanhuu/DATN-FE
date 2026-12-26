@@ -29,7 +29,7 @@ export async function BoardFloor() {
   return (
     <Floor title="Board mạch, kit phát triển" href="/danh-muc/board-mach" color={COLORS.board} links={links}>
       <div className="flex overflow-hidden sm:rounded-b-lg">
-        <div className="hidden w-[232px] shrink-0 flex-col text-white lg:flex" style={{ backgroundColor: COLORS.sensor }}>
+        <div className="ring-on-color hidden w-[232px] shrink-0 flex-col text-white lg:flex" style={{ backgroundColor: COLORS.sensor }}>
           <div className="px-4 pt-4 pb-3">
             <h3 className="font-display text-[26px] leading-[1.15] font-bold">Làm xe tránh vật cản</h3>
             <ul className="mt-1.5 text-[13px]">

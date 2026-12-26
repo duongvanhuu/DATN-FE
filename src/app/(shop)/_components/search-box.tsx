@@ -58,7 +58,7 @@ export function SearchBox() {
         filter={null}
         openOnInputClick
       >
-        <Autocomplete.InputGroup className="flex h-[42px] rounded-lg bg-card text-foreground">
+        <Autocomplete.InputGroup className="flex [--ring:var(--link)] h-[42px] rounded-lg bg-card text-foreground">
           <Autocomplete.Input
             ref={input}
             name="q"

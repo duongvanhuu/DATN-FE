@@ -21,7 +21,7 @@ export async function SiteHeader() {
       <a href="#noi-dung" className="sr-only z-50 rounded-md bg-card px-4 py-2.5 focus:not-sr-only focus:absolute focus:top-1.5 focus:left-2.5">
         Tới nội dung chính
       </a>
-      <div className="hidden bg-primary-dark text-xs text-[#d6ebe1] md:block [&_a:hover]:text-[#ffe08a] [&_button:hover]:text-[#ffe08a]">
+      <div className="ring-on-color hidden bg-primary-dark text-xs text-[#d6ebe1] md:block [&_a:hover]:text-[#ffe08a] [&_button:hover]:text-[#ffe08a]">
         <div className="wrap flex min-h-[30px] items-center justify-between gap-5">
           <span className="truncate">{store.address}</span>
           <span className="flex shrink-0 items-center gap-[18px]">
@@ -37,7 +37,7 @@ export async function SiteHeader() {
         </div>
       </div>
       {/* Chỉ hàng có ô tìm và giỏ hàng dính lại khi cuộn. Dải bên dưới trôi đi, trả chỗ cho hàng. */}
-      <header className="sticky top-0 z-30 bg-primary text-white">
+      <header className="ring-on-color sticky top-0 z-30 bg-primary text-white">
         <div className="wrap flex h-14 items-center gap-3 md:h-[60px] lg:gap-[22px]">
           <HomeLink className="max-md:hidden" />
           <CategoryMenu categories={categories} />
@@ -59,7 +59,7 @@ export async function SiteHeader() {
           </span>
         </div>
       </header>
-      <div className="bg-primary text-[#d6ebe1]">
+      <div className="ring-on-color bg-primary text-[#d6ebe1]">
         <div className="wrap flex items-center justify-between pb-2 md:hidden">
           <HomeLink className="text-white" />
           <p className="text-right text-xs leading-tight">
