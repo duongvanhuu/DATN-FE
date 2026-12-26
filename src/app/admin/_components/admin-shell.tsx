@@ -4,7 +4,7 @@ import { cn } from "cn";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/logo";
 import { Notice } from "@/components/notice";
@@ -42,6 +42,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
   ) : null;
 
   const hasMenu = Boolean(me) && !blocked;
+  // Menu dài hơn màn hình laptop: mở trang nào thì cuộn menu cho mục của trang đó nằm giữa, không thì không thấy mình đang ở đâu
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const current = nav?.querySelector<HTMLElement>("[aria-current=page]");
+    if (nav && current) nav.scrollTop = current.offsetTop - (nav.clientHeight - current.offsetHeight) / 2;
+  }, [pathname, hasMenu]);
   return (
     <div className="min-h-dvh">
       <a href="#noi-dung" className="sr-only z-50 rounded-md bg-card px-4 py-3 focus:not-sr-only focus:absolute focus:top-1.5 focus:left-2.5">
@@ -89,7 +96,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="lg:grid lg:min-h-[calc(100dvh-56px)] lg:grid-cols-[190px_minmax(0,1fr)] print:block">
           <div className={cn("border-b bg-card lg:block lg:border-r lg:border-b-0 print:hidden", !isMenuOpen && "max-lg:hidden")}>
             {/* Dính trên cùng và cuộn riêng: bảng dài mấy thì nhóm "Cửa hàng" ở cuối menu vẫn với tới được */}
-            <nav id="menu-quan-tri" aria-label="Quản trị" className="gap-x-2 p-2 max-lg:columns-2 sm:max-lg:columns-3 lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto lg:px-0">
+            <nav ref={navRef} id="menu-quan-tri" aria-label="Quản trị" className="gap-x-2 p-2 max-lg:columns-2 sm:max-lg:columns-3 lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto lg:px-0">
               {allowedGroups(me.permissions).map(({ title, links }) => (
                 <div key={title} className="mb-2 flex break-inside-avoid flex-col">
                   <span className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground lg:px-5">{title}</span>
