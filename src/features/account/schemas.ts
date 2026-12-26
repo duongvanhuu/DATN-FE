@@ -5,14 +5,15 @@ import type { AddressInput, CompanyInput, EmailChangeRequest, InvoiceInput, Logi
 // `satisfies` báo đỏ ngay khi backend đổi tên hoặc kiểu của một trường.
 // Độ dài ở đây giống backend để khách thấy lỗi sớm; backend vẫn là nơi quyết định cuối cùng.
 
-export const email = z.email("Email chưa đúng, ví dụ ten@gmail.com");
+// Để trống thì nhắc nhập, gõ sai thì mới nói là chưa đúng
+export const email = z.string().trim().min(1, "Nhập email").pipe(z.email("Email chưa đúng, ví dụ ten@gmail.com"));
 export const fullName = z.string().trim().min(1, "Nhập họ tên").max(120, "Họ tên dài quá 120 ký tự");
 export const newPassword = z.string().min(8, "Mật khẩu cần ít nhất 8 ký tự").max(72, "Mật khẩu dài quá 72 ký tự");
 export const emailCode = z.string().trim().regex(/^\d{6}$/, "Mã gồm 6 chữ số trong email");
 
 const currentPassword = z.string().min(1, "Nhập mật khẩu hiện tại");
 /** Nhận cả 0912 345 678 và +84 912.345.678, backend tự bỏ dấu cách và đổi +84 thành 0. */
-export const phone = z.string().trim().max(15, "Số điện thoại chưa đúng").regex(/^(\+84|0)(?:[\s.-]?\d){9,10}$/, "Số điện thoại chưa đúng, ví dụ 0912345678");
+export const phone = z.string().trim().min(1, "Nhập số điện thoại").max(15, "Số điện thoại chưa đúng").regex(/^(\+84|0)(?:[\s.-]?\d){9,10}$/, "Số điện thoại chưa đúng, ví dụ 0912345678");
 
 export const loginSchema = z.object({
   email,
