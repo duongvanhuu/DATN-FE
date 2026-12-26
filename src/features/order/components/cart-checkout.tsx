@@ -19,7 +19,7 @@ import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { linesToOrder, needsFixing, toItems } from "../cart";
 import { type Checkout, checkoutSchema, type CheckoutValues, createOrderKeys, isNetworkError, paymentOptions, type PaymentMethod, sendOrder, toOrderRequest, toQuoteRequest, withFormFields } from "../checkout";
-import { clearDraft, loadDraft, saveDraft } from "../checkout-draft";
+import { clearDraft, loadCoupon, loadDraft, saveCoupon, saveDraft } from "../checkout-draft";
 import { cartQuery, placeOrder, setOrderUnsure, useCart, useIsCartChanging, useQuote } from "../hooks";
 import { savePlacedOrder, toPlacedOrder } from "../placed-order";
 import { CartLines } from "./cart-lines";
@@ -105,7 +105,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
   const { handleSubmit, setError, setValue, control, formState } = form;
   const isSending = formState.isSubmitting || isLeaving;
   const { formError, submit } = useApiSubmit(setError);
-  const [couponCode, setCouponCode] = useState("");
+  const [couponCode, setCouponCode] = useState(() => loadCoupon(owner));
   const [pointsToUse, setPointsToUse] = useState(0);
   const [chosenMethod, setChosenMethod] = useState<PaymentMethod>("COD");
   const [orderKeys] = useState(createOrderKeys);
@@ -115,6 +115,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
 
   // Rời trang rồi thì không còn form nào để giữ
   useEffect(() => () => setOrderUnsure(false), []);
+  useEffect(() => saveCoupon(owner, couponCode), [owner, couponCode]);
   useEffect(() => form.subscribe({ formState: { values: true }, callback: ({ values }) => saveDraft(owner, values) }), [form, owner]);
 
   const lines = linesToOrder(cart.items);

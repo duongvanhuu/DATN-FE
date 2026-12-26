@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 import type { CheckoutValues } from "./checkout";
-import { clearDraft, loadDraft, readDraft, saveDraft } from "./checkout-draft";
+import { clearDraft, loadCoupon, loadDraft, readCoupon, readDraft, saveCoupon, saveDraft } from "./checkout-draft";
 
 const values: CheckoutValues = {
   fulfillmentType: "DELIVERY",
@@ -45,4 +45,20 @@ it("forgets the form once the order is placed", () => {
 it("ignores drafts it cannot read", () => {
   expect(readDraft("{", "khach")).toBeNull();
   expect(readDraft(JSON.stringify({ owner: "khach", values: { customerName: "A" } }), "khach")).toBeNull();
+});
+
+it("keeps the applied coupon across a reload, for the same person only", () => {
+  saveCoupon("7", "GIAM10");
+  expect(loadCoupon("7")).toBe("GIAM10");
+  expect(loadCoupon("khach")).toBe("");
+});
+
+it("forgets the coupon when it is removed or the order is placed", () => {
+  saveCoupon("7", "GIAM10");
+  saveCoupon("7", "");
+  expect(loadCoupon("7")).toBe("");
+  saveCoupon("7", "GIAM10");
+  clearDraft();
+  expect(loadCoupon("7")).toBe("");
+  expect(readCoupon("{", "7")).toBe("");
 });
