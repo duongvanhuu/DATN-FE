@@ -30,7 +30,7 @@ export function PartChooser({ current, candidates, disabled, onPick }: Props) {
 
   if (product) return <VariantChooser product={product} disabled={disabled} onPick={onPick} onBack={() => setProduct(null)} />;
   return (
-    <div className="flex flex-col items-start gap-2.5 *:w-full">
+    <div className="flex flex-col items-start gap-3 *:w-full">
       {current && (
         <Button variant="plain" size="sm" className="w-fit! max-md:h-10" onClick={() => setProduct(current)}>
           Vẫn món này, đổi loại
@@ -39,7 +39,7 @@ export function PartChooser({ current, candidates, disabled, onPick }: Props) {
       {candidates.length > 0 && (
         <ul className="divide-y rounded-md border bg-card">
           {candidates.map((candidate) => (
-            <li key={candidate.id} className="flex items-center gap-2.5 px-2.5 py-2">
+            <li key={candidate.id} className="flex items-center gap-3 px-3 py-2">
               <ProductLine product={candidate} />
               <Button variant="plain" size="sm" className="max-md:h-10" disabled={disabled} onClick={() => choose(candidate)} aria-label={`Chọn ${candidate.name}`}>
                 {candidate.variantId === null ? "Chọn loại" : "Chọn"}
@@ -59,7 +59,7 @@ export function PartChooser({ current, candidates, disabled, onPick }: Props) {
         onPick={choose}
       >
         {(item) => (
-          <span className="flex items-center gap-2.5">
+          <span className="flex items-center gap-3">
             <ProductLine product={item} />
           </span>
         )}
@@ -87,7 +87,7 @@ function ProductLine({ product }: { product: ProductCard }) {
 function VariantChooser({ product, disabled, onPick, onBack }: { product: Product; disabled: boolean; onPick: (variantId: number) => void; onBack: () => void }) {
   const { data, error } = useProduct(product.slug);
   return (
-    <div className="rounded-md border bg-card p-2.5">
+    <div className="rounded-md border bg-card p-3">
       <p className="font-medium">{product.name}, chọn loại:</p>
       {error && <p className="mt-1 text-buy">{error.message}</p>}
       <div className="mt-2 flex flex-wrap gap-2">

@@ -36,10 +36,10 @@ async function PolicyContent({ params, searchParams }: Props) {
   return (
     <>
       <Breadcrumbs steps={[{ name: policy.title }]} />
-      <div className="wrap flex flex-col gap-2.5 md:flex-row md:items-start">
+      <div className="wrap flex flex-col gap-3 md:flex-row md:items-start">
         <nav aria-label="Các chính sách" className="shrink-0 rounded-lg bg-card py-1.5 md:w-[222px]">
           {POLICIES.map((p) => (
-            <Link key={p.slug} href={`/chinh-sach/${p.slug}`} aria-current={p.slug === slug ? "page" : undefined} className="block px-3.5 py-2 text-[13px] hover:text-primary aria-[current=page]:bg-primary-soft aria-[current=page]:font-medium aria-[current=page]:text-primary-dark">
+            <Link key={p.slug} href={`/chinh-sach/${p.slug}`} aria-current={p.slug === slug ? "page" : undefined} className="block px-4 py-2 text-[13px] hover:text-primary aria-[current=page]:bg-primary-soft aria-[current=page]:font-medium aria-[current=page]:text-primary-dark">
               {p.label}
             </Link>
           ))}

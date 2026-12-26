@@ -50,7 +50,7 @@ export function AddressForm({ address, defaults, onDone, onCancel }: { address?:
       />
       <TextField label="Số nhà, tên đường" autoComplete="street-address" required className="sm:col-span-2" error={errors.street?.message} {...register("street")} />
       {!address?.isDefault && (
-        <label className="flex items-center gap-2.5 sm:col-span-2">
+        <label className="flex items-center gap-3 sm:col-span-2">
           <input type="checkbox" className="size-[18px] accent-primary" {...register("isDefault")} />
           Dùng làm địa chỉ mặc định
         </label>

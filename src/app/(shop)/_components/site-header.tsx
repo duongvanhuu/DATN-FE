@@ -18,7 +18,7 @@ export async function SiteHeader() {
   const [store, categories] = await Promise.all([getStore(), getCategories()]);
   return (
     <>
-      <a href="#noi-dung" className="sr-only z-50 rounded-md bg-card px-4 py-2.5 focus:not-sr-only focus:absolute focus:top-1.5 focus:left-2.5">
+      <a href="#noi-dung" className="sr-only z-50 rounded-md bg-card px-4 py-3 focus:not-sr-only focus:absolute focus:top-1.5 focus:left-2.5">
         Tới nội dung chính
       </a>
       <div className="ring-on-color hidden bg-primary-dark text-xs text-[#d6ebe1] md:block [&_a:hover]:text-[#ffe08a] [&_button:hover]:text-[#ffe08a]">
@@ -69,7 +69,7 @@ export async function SiteHeader() {
           </p>
         </div>
         {/* Lề trái bằng logo cộng nút Danh mục, để từ khoá thẳng hàng với ô tìm */}
-        <p className="wrap hidden h-[27px] gap-x-3.5 pl-[340px] text-xs leading-[18px] whitespace-nowrap lg:flex">
+        <p className="wrap hidden h-[27px] gap-x-4 pl-[340px] text-xs leading-[18px] whitespace-nowrap lg:flex">
           {QUICK_KEYWORDS.slice(0, 10).map((keyword) => (
             <Link key={keyword} href={`/tim-kiem?q=${encodeURIComponent(keyword)}`} className="hover:text-[#ffe08a]">
               {keyword}

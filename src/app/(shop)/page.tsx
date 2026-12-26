@@ -51,7 +51,7 @@ function BulkOrder({ hotline }: { hotline: string }) {
     <div className="wrap pt-4">
       <a href={`tel:${hotline}`} className="relative flex min-h-[92px] items-center overflow-hidden rounded-lg bg-primary-dark text-white">
         <Image src="/banner/tu-hoa-xanh.webp" alt="" fill sizes="(max-width: 1200px) 100vw, 1180px" className="object-cover" />
-        <span className="relative flex min-h-[92px] flex-col justify-center bg-primary-dark py-3.5 pr-20 pl-[22px] [clip-path:polygon(0_0,100%_0,calc(100%-54px)_100%,0_100%)]">
+        <span className="relative flex min-h-[92px] flex-col justify-center bg-primary-dark py-4 pr-20 pl-[22px] [clip-path:polygon(0_0,100%_0,calc(100%-54px)_100%,0_100%)]">
           <b className="font-display text-xl leading-tight sm:text-[27px]">Phòng lab, CLB, công ty mua số lượng</b>
           <span className="mt-0.5">Gọi {hotline} để hỏi giá cho cả danh sách. Có hoá đơn VAT.</span>
         </span>

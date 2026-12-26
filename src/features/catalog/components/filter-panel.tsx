@@ -25,7 +25,7 @@ export function FilterPanel({ facets, priceCounts }: { facets: Facet[]; priceCou
   const isUsed = ({ code }: Facet) => (code === "brand" ? filter.brand.length > 0 : filter.spec.some((s) => s.startsWith(`${code}:`)));
   return (
     <div data-pending={isPending} className="text-[13px]">
-      <div className="flex items-center justify-between px-3 py-2.5 max-lg:hidden">
+      <div className="flex items-center justify-between px-3 py-3 max-lg:hidden">
         <h2 className="text-sm font-bold">Lọc sản phẩm</h2>
         <button type="button" onClick={() => update(NO_FILTER)} className="text-xs text-link hover:underline">
           Bỏ hết
@@ -92,7 +92,7 @@ function Section({ title, isOpen, children }: { title: string; isOpen: boolean; 
         {title}
         <ChevronDown size={16} className="text-muted-foreground transition-transform group-open/section:rotate-180" aria-hidden="true" />
       </summary>
-      <div role="group" aria-label={title} className="px-3 pb-2.5">
+      <div role="group" aria-label={title} className="px-3 pb-3">
         {children}
       </div>
     </details>

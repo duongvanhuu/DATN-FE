@@ -70,8 +70,8 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
   if (!order) return <Skeleton />;
   const { shipment } = order;
   return (
-    <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-      <div className="flex min-w-0 flex-col gap-2.5">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="flex min-w-0 flex-col gap-3">
         <Progress order={order} orderKey={{ code, token }} />
         <ReturnList order={order} orderKey={{ code, token }} />
         {shipment && shipment.status !== "CANCELLED" && (
@@ -81,7 +81,7 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
           <OrderTimeline entries={order.timeline} />
         </Section>
       </div>
-      <div className="flex min-w-0 flex-col gap-2.5">
+      <div className="flex min-w-0 flex-col gap-3">
         <OrderSummary order={order} title="Món hàng" />
         <Section title="Thanh toán" description={paymentText(order)} />
         {order.customerNote && <Section title="Lời nhắn của bạn" description={order.customerNote} />}

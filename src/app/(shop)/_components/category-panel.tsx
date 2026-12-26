@@ -25,7 +25,7 @@ export function CategoryPanel({ category, onNavigate }: { category: CategoryNode
               <Link
                 href={`/danh-muc/${child.slug}`}
                 onClick={onNavigate}
-                className="flex min-h-16 items-center gap-2.5 rounded-md p-1 text-[13px] leading-tight hover:bg-primary-soft hover:text-primary-dark"
+                className="flex min-h-16 items-center gap-3 rounded-md p-1 text-[13px] leading-tight hover:bg-primary-soft hover:text-primary-dark"
               >
                 {child.imageUrl && <Image src={child.imageUrl} alt="" width={56} height={56} className="size-14 shrink-0 rounded-md object-cover" />}
                 {child.name}
@@ -34,14 +34,14 @@ export function CategoryPanel({ category, onNavigate }: { category: CategoryNode
           ))}
         </ul>
       </div>
-      <div className="hidden w-60 shrink-0 bg-[#f6f8f7] p-3.5 lg:block">
+      <div className="hidden w-60 shrink-0 bg-[#f6f8f7] p-4 lg:block">
         <p className="text-[13px] font-bold">Bán chạy trong nhóm</p>
         {products?.map((product) => (
           <Link
             key={product.id}
             href={`/san-pham/${product.slug}`}
             onClick={onNavigate}
-            className="flex gap-2.5 border-b py-2.5 text-[13px] leading-snug last:border-0 hover:text-primary"
+            className="flex gap-3 border-b py-3 text-[13px] leading-snug last:border-0 hover:text-primary"
           >
             {product.imageUrl && <Image src={product.imageUrl} alt="" width={60} height={60} className="size-15 shrink-0 rounded-md object-cover" />}
             <span>

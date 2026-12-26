@@ -20,7 +20,7 @@ export function useSignupPolicies() {
 export function ConsentField({ error, ...input }: ComponentProps<"input"> & { error?: string }) {
   return (
     <div>
-      <label className="flex gap-2.5 text-[13px] leading-relaxed">
+      <label className="flex gap-3 text-[13px] leading-relaxed">
         <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-primary" aria-invalid={error ? true : undefined} {...input} />
         <span>
           Tôi đã đọc và đồng ý với{" "}

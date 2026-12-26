@@ -36,7 +36,7 @@ export function CategoryList({ categories, activeId, onHover, onNavigate, classN
           onFocus={() => onHover(category)}
           onClick={onNavigate}
           className={cn(
-            "flex h-[35px] items-center gap-2 px-2.5 text-[13px] hover:bg-primary-soft hover:text-primary-dark",
+            "flex h-[35px] items-center gap-2 pr-2 pl-3 text-[13px] hover:bg-primary-soft hover:text-primary-dark",
             category.id === activeId && "bg-primary-soft font-medium text-primary-dark",
           )}
         >

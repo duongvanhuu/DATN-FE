@@ -109,7 +109,7 @@ function Line({ bomId, line, Chooser }: { bomId: number; line: BomLine; Chooser:
   return (
     <li
       className={cn(
-        "grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-2.5 border-t border-l-3 border-l-transparent px-3 py-3.5 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_136px]",
+        "grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-l-3 border-l-transparent px-3 py-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_136px]",
         status === "PARTIAL" && "border-l-highlight-dark bg-[#fffaf0]",
       )}
     >
@@ -150,7 +150,7 @@ function Line({ bomId, line, Chooser }: { bomId: number; line: BomLine; Chooser:
           )}
         </div>
         {(isChoosing || mustPick) && (
-          <div className="mt-2.5">
+          <div className="mt-3">
             <Chooser current={match?.variantName && !mustPick ? { slug: match.productSlug, name: match.name } : null} candidates={line.candidates} disabled={update.isPending} onPick={pick} />
           </div>
         )}
@@ -175,7 +175,7 @@ function Line({ bomId, line, Chooser }: { bomId: number; line: BomLine; Chooser:
 function Match({ item }: { item: CartLine }) {
   const unit = item.unit.toLowerCase();
   return (
-    <div className="mt-1.5 flex gap-2.5">
+    <div className="mt-1.5 flex gap-3">
       {item.imageUrl ? <Image src={item.imageUrl} alt="" width={52} height={52} className="size-[52px] shrink-0 rounded-md border object-cover" /> : <span className="size-[52px] shrink-0 rounded-md bg-muted" />}
       <div className="min-w-0">
         <Link href={`/san-pham/${item.productSlug}`} className="line-clamp-2 font-medium hover:text-primary">
@@ -207,7 +207,7 @@ function Total({ bom, found, unsure }: { bom: Bom; found: number; unsure: number
   const button = { variant: "buy", size: "lg", className: "max-md:h-11 max-md:px-4 max-md:text-sm", disabled: found === 0 || isTooMany || isChanging || add.isPending } as const;
   const addAll = () => add.mutate(undefined, { onSuccess: () => router.push("/gio-hang") });
   return (
-    <div className="sticky bottom-0 z-20 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2.5 shadow-pop md:px-4 md:py-3 max-md:bottom-[calc(56px+env(safe-area-inset-bottom))]">
+    <div className="sticky bottom-0 z-20 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-3 shadow-pop md:px-4 md:py-3 max-md:bottom-[calc(56px+env(safe-area-inset-bottom))]">
       {isTooMany && (
         <p role="status" className="basis-full text-[13px] text-buy">
           Danh sách có {formatNumber(items)} món khác nhau, giỏ hàng chỉ chứa được {MAX_CART_ITEMS}. Bấm “Không mua dòng này” để bỏ bớt {formatNumber(items - MAX_CART_ITEMS)} món.

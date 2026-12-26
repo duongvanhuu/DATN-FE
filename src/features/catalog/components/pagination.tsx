@@ -15,7 +15,7 @@ export function Pagination({ path, filter, meta }: { path: string; filter: Filte
   const href = (page: number) => linkTo(path, { ...filter, page });
   const item = "inline-flex h-9 min-w-9 items-center justify-center rounded-md bg-card px-2 hover:text-primary";
   return (
-    <nav aria-label="Trang" className="flex flex-wrap justify-center gap-1.5 pt-2.5 pb-1">
+    <nav aria-label="Trang" className="flex flex-wrap justify-center gap-1.5 pt-3 pb-1">
       {pagesAround(meta.page, meta.totalPages).map((page, i) =>
         page === null ? (
           <span key={`gap-${i}`} className="inline-flex h-9 items-center px-1 text-muted-foreground">
@@ -33,7 +33,7 @@ export function Pagination({ path, filter, meta }: { path: string; filter: Filte
         ),
       )}
       {meta.page < meta.totalPages && (
-        <Link href={href(meta.page + 1)} rel="next" className={cn(item, "px-3.5")}>
+        <Link href={href(meta.page + 1)} rel="next" className={cn(item, "px-4")}>
           Trang sau
         </Link>
       )}

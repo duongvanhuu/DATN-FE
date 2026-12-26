@@ -17,10 +17,10 @@ export default async function CategoriesPage() {
     <>
       <Breadcrumbs steps={[{ name: "Danh mục" }]} />
       <div className="wrap">
-        <h1 className="mb-2.5 text-xl font-bold">Tất cả danh mục</h1>
-        <div className="grid gap-2.5 md:grid-cols-2">
+        <h1 className="mb-3 text-xl font-bold">Tất cả danh mục</h1>
+        <div className="grid gap-3 md:grid-cols-2">
           {categories.map((category, i) => (
-            <section key={category.id} className="rounded-lg bg-card p-3.5">
+            <section key={category.id} className="rounded-lg bg-card p-4">
               <h2 className="text-[15px] font-bold">
                 <Link href={`/danh-muc/${category.slug}`} className="hover:text-primary">
                   {category.name}

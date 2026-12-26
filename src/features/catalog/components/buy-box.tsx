@@ -5,12 +5,14 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useState } from "react";
 
+import { ResistorIcon } from "@/components/resistor-icon";
 import { Button } from "@/components/ui/button";
 import { QuantityField } from "@/components/ui/quantity-field";
 import { AddToCartLabel, useAddToCart } from "@/features/order/components/add-to-cart-button";
 import type { ProductDetail, Variant, VariantOffer } from "@/lib/api-types";
 import { discountPercent, formatMoney, formatNumber } from "@/lib/format";
 import { toValidQuantity } from "@/lib/quantity";
+import { bandColors } from "@/lib/resistor-bands";
 
 import { useOffers } from "../hooks";
 import { priceSteps, type PriceStep, unitPriceFor } from "../pricing";
@@ -48,7 +50,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
   const total = `${formatNumber(quantity)} ${unit}, ${formatMoney(unitPrice * quantity)}`;
 
   return (
-    <section aria-label="Mua hàng" className="flex flex-col gap-4 bg-card px-4 pt-3.5 pb-4 md:rounded-lg">
+    <section aria-label="Mua hàng" className="flex flex-col gap-4 bg-card px-4 pt-4 pb-4 md:rounded-lg">
       <div>
         <p className="flex justify-between gap-3 text-[13px] text-muted-foreground">
           <span>
@@ -56,7 +58,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
           </span>
           {product.priceIncludesTax && "Giá đã gồm VAT"}
         </p>
-        <p className="flex flex-wrap items-baseline gap-x-2.5">
+        <p className="flex flex-wrap items-baseline gap-x-3">
           <b className="text-3xl leading-tight text-buy tabular-nums">{formatMoney(unitPrice)}</b>
           {discount > 0 && variant.compareAtPrice && (
             <>
@@ -69,7 +71,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
       </div>
 
       {product.options.map((option, index) => (
-        <OptionPicker key={option.name} option={option} index={index} variants={product.variants} current={variant} onPick={select} />
+        <OptionPicker key={option.name} productName={product.name} option={option} index={index} variants={product.variants} current={variant} onPick={select} />
       ))}
 
       {isSellable ? (
@@ -100,7 +102,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
           </div>
         </>
       ) : (
-        <div className="rounded-md bg-muted px-3.5 py-3">
+        <div className="rounded-md bg-muted px-4 py-3">
           <b>{isDiscontinued ? "Mặt hàng này đã ngừng bán" : product.variants.length > 1 ? "Loại này đang hết hàng" : "Món này đang hết hàng"}</b>
           {!isDiscontinued && <StockAlertForm key={variant.id} variantId={variant.id} />}
           <p className="mt-1.5 text-[13px] text-muted-foreground">
@@ -123,7 +125,7 @@ function StickyBar({ product, variant, total, disabled, isAdded, isPassed, onAdd
   const image = product.images[0];
   return (
     <div role="region" aria-label="Mua nhanh" className={cn("fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(7_50_36/0.14)] md:transition-[translate,visibility] md:duration-200 md:ease-snap", !isPassed && "md:invisible md:translate-y-full")}>
-      <div className="flex items-stretch md:mx-auto md:max-w-[1200px] md:items-center md:gap-3 md:px-2.5 md:py-2">
+      <div className="flex items-stretch md:mx-auto md:max-w-[1200px] md:items-center md:gap-3 md:px-3 md:py-2">
         {image && <Image src={image.url} alt="" width={46} height={46} className="size-[46px] object-cover max-md:hidden" />}
         <p className="min-w-0 flex-1 leading-snug max-md:hidden">
           <b className="block truncate font-medium">{product.name}</b>
@@ -147,7 +149,7 @@ function StickyBar({ product, variant, total, disabled, isAdded, isPassed, onAdd
 /** Bấm vào một mốc thì số lượng nhảy tới mốc đó. */
 function PriceSteps({ steps, unit, quantity, onPick }: { steps: PriceStep[]; unit: string; quantity: number; onPick: (quantity: number) => void }) {
   return (
-    <div role="group" aria-label="Giá theo số lượng" className="mt-2.5 grid grid-cols-3 gap-px overflow-hidden rounded-md">
+    <div role="group" aria-label="Giá theo số lượng" className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-md">
       {steps.map(({ from, to, unitPrice }) => {
         const isCurrent = quantity >= from && (to === null || quantity <= to);
         return (
@@ -167,7 +169,7 @@ function PriceSteps({ steps, unit, quantity, onPick }: { steps: PriceStep[]; uni
   );
 }
 
-function OptionPicker({ option, index, variants, current, onPick }: { option: ProductDetail["options"][number]; index: number; variants: Variant[]; current: Variant; onPick: (variant: Variant) => void }) {
+function OptionPicker({ productName, option, index, variants, current, onPick }: { productName: string; option: ProductDetail["options"][number]; index: number; variants: Variant[]; current: Variant; onPick: (variant: Variant) => void }) {
   return (
     <div role="group" aria-label={option.name}>
       <b className="mb-1.5 block">{option.name}</b>
@@ -176,6 +178,7 @@ function OptionPicker({ option, index, variants, current, onPick }: { option: Pr
           const { variant, isExact } = switchOption(variants, current, index, value);
           if (!variant) return null;
           const isCurrent = current.optionValues[index] === value;
+          const colors = bandColors(productName, value);
           return (
             <a
               key={value}
@@ -185,11 +188,12 @@ function OptionPicker({ option, index, variants, current, onPick }: { option: Pr
               title={isExact ? undefined : "Loại này không bán cùng lựa chọn đang có, bấm để đổi sang loại gần nhất"}
               onClick={(event) => onPlainClick(event, () => onPick(variant))}
               className={cn(
-                "inline-flex min-h-[38px] min-w-14 items-center justify-center rounded-md border border-[#c9d1cd] px-3 text-[13px] hover:border-primary max-md:min-h-10",
+                "inline-flex min-h-[38px] min-w-14 items-center justify-center gap-2 rounded-md border border-[#c9d1cd] px-3 text-[13px] hover:border-primary max-md:min-h-10",
                 isCurrent && "border-primary bg-[#f3faf6] font-medium shadow-[inset_0_0_0_1px_var(--primary)]",
                 !isExact && "border-dashed text-muted-foreground",
               )}
             >
+              {colors && <ResistorIcon colors={colors} />}
               {value}
             </a>
           );

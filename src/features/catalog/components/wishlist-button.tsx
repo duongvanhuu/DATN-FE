@@ -25,8 +25,8 @@ function Icon({ productId, name }: Props) {
       aria-label={`Lưu vào yêu thích: ${name}`}
       onClick={toggle}
       className={cn(
-        "absolute right-1.5 bottom-1.5 inline-flex size-8 items-center justify-center rounded-full bg-card/90 text-muted-foreground shadow-[0_1px_4px_rgb(7_50_36/0.2)] transition-opacity hover:text-buy focus-visible:opacity-100 max-md:size-9",
-        isSaved ? "text-buy" : "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:opacity-100",
+        "absolute right-1.5 bottom-1.5 inline-flex size-8 items-center justify-center rounded-full bg-card/90 text-muted-foreground shadow-[0_1px_4px_rgb(7_50_36/0.2)] transition-opacity hover:text-primary focus-visible:opacity-100 max-md:size-9",
+        isSaved ? "text-primary" : "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/card:opacity-100",
       )}
     >
       <Heart size={17} className={cn(isSaved && "fill-current")} aria-hidden="true" />
@@ -44,7 +44,7 @@ export const WishlistText = (props: Props) => (
 function Text({ productId, name }: Props) {
   const { isSaved, toggle } = useWishlistToggle(productId);
   return (
-    <button type="button" aria-pressed={isSaved} aria-label={`Lưu vào yêu thích: ${name}`} onClick={toggle} className={cn("inline-flex items-center gap-1 hover:text-buy max-md:min-h-9", isSaved && "text-buy")}>
+    <button type="button" aria-pressed={isSaved} aria-label={`Lưu vào yêu thích: ${name}`} onClick={toggle} className={cn("inline-flex items-center gap-1 hover:text-primary max-md:min-h-9", isSaved && "text-primary")}>
       <Heart size={15} className={cn(isSaved && "fill-current")} aria-hidden="true" />
       {isSaved ? "Đã lưu" : "Yêu thích"}
     </button>

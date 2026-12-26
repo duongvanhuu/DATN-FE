@@ -153,19 +153,19 @@ function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps
 
   return (
     <FormProvider {...form}>
-      <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-2.5">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+        <div className="flex min-w-0 flex-col gap-3">
           <div id="mon-trong-gio" className="scroll-mt-3">
             <CartLines cart={cart} showFreeShipping={!isPickup} />
           </div>
           {/* Mã giảm giá có form riêng, HTML không cho lồng form, nên nút Đặt hàng trỏ về đây bằng thuộc tính `form` */}
-          <form id="dat-hang" onSubmit={onSubmit} noValidate className="flex flex-col gap-2.5">
+          <form id="dat-hang" onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
             <ReceiverSection signedIn={me !== undefined} addresses={addresses} freeShippingThreshold={store.freeShippingThreshold} />
             <PaymentSection options={options} value={method} onChange={setChosenMethod} />
             <InvoiceSection />
           </form>
         </div>
-        <aside className="flex flex-col gap-2.5 lg:sticky lg:top-[70px]">
+        <aside className="flex flex-col gap-3 lg:sticky lg:top-18">
           <CouponBox code={couponCode} onChange={setCouponCode} result={quote?.coupon} subtotal={cart.subtotal} />
           {quote?.points && <PointBox points={quote.points} wanted={pointsToUse} discount={quote.totals.pointsDiscount} rules={store.loyalty} onChange={setPointsToUse} />}
           <section aria-label="Tổng tiền" className="flex flex-col gap-3 rounded-lg bg-card p-4">

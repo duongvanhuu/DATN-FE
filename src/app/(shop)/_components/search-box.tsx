@@ -65,7 +65,7 @@ export function SearchBox() {
             aria-label="Tìm linh kiện"
             placeholder="Tìm mã, trị số hoặc tên hàng, ví dụ: atmega328p, cảm biến nhiệt độ"
             enterKeyHint="search"
-            className="min-w-0 flex-1 rounded-l-lg bg-transparent px-3.5 text-base outline-offset-[-3px] placeholder:text-muted-foreground md:text-sm"
+            className="min-w-0 flex-1 rounded-l-lg bg-transparent px-4 text-base outline-offset-[-3px] placeholder:text-muted-foreground md:text-sm"
           />
           <button type="submit" aria-label="Tìm" className={buttonVariants({ variant: "highlight", className: "m-[3px] h-auto w-12 px-0 lg:w-16" })}>
             <Search size={20} strokeWidth={2.4} />
@@ -78,7 +78,7 @@ export function SearchBox() {
               className="pop-in max-h-[min(var(--available-height),32rem)] w-[var(--anchor-width)] overflow-y-auto rounded-lg bg-card py-1.5 text-sm shadow-pop"
             >
               <Autocomplete.Empty>
-                <div className="px-3.5 py-3 empty:hidden">
+                <div className="px-4 py-3 empty:hidden">
                   <p className="font-medium">Chưa thấy món nào khớp “{keyword}”</p>
                   <p className="mt-1 text-[13px] text-muted-foreground">Thử gõ mã in trên thân linh kiện, hoặc bớt vài chữ.</p>
                 </div>
@@ -86,14 +86,14 @@ export function SearchBox() {
               <Autocomplete.List>
                 {(group: Group) => (
                   <Autocomplete.Group key={group.value} items={group.items}>
-                    <Autocomplete.GroupLabel className="px-3.5 pt-2 pb-1 text-[13px] text-muted-foreground">{group.value}</Autocomplete.GroupLabel>
+                    <Autocomplete.GroupLabel className="px-4 pt-2 pb-1 text-[13px] text-muted-foreground">{group.value}</Autocomplete.GroupLabel>
                     <Autocomplete.Collection>
                       {(entry: Entry) => (
                         <Autocomplete.Item
                           key={entry.href}
                           value={entry}
                           render={<Link href={entry.href} onClick={leave} />}
-                          className="flex min-h-10 items-center gap-3 px-3.5 py-1 leading-snug outline-none data-highlighted:bg-primary-soft"
+                          className="flex min-h-10 items-center gap-3 px-4 py-1 leading-snug outline-none data-highlighted:bg-primary-soft"
                         >
                           {entry.product?.imageUrl ? (
                             <Image src={entry.product.imageUrl} alt="" width={46} height={46} className="size-[46px] rounded-md object-cover" />
@@ -109,7 +109,7 @@ export function SearchBox() {
                 )}
               </Autocomplete.List>
               {keyword.length >= 2 && groups.length > 0 && (
-                <Link href={searchHref(keyword)} onClick={leave} className="mt-1.5 block border-t py-2.5 text-center text-link hover:bg-primary-soft">
+                <Link href={searchHref(keyword)} onClick={leave} className="mt-1.5 block border-t py-3 text-center text-link hover:bg-primary-soft">
                   Xem tất cả kết quả cho “{keyword}”
                 </Link>
               )}

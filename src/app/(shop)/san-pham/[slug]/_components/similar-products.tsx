@@ -28,7 +28,7 @@ export async function BestInGroup(props: Props) {
   if (products.length === 0) return null;
   return (
     <section className="wrap pt-4 max-sm:px-1.5">
-      <h2 className="mb-2 text-[17px] font-bold max-sm:px-2.5">Bán chạy trong {props.name}</h2>
+      <h2 className="mb-2 text-[17px] font-bold max-sm:px-3">Bán chạy trong {props.name}</h2>
       <ProductGrid products={products} className="lg:grid-cols-6" />
     </section>
   );

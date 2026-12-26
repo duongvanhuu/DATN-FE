@@ -9,12 +9,12 @@ const KEYWORDS = [
 /** Phần chữ cuối trang chủ, có H1 của trang. */
 export function About() {
   return (
-    <section className="wrap pt-3.5 max-sm:px-0">
-      <div className="bg-card px-4 pt-3.5 pb-4 text-[13px] leading-relaxed sm:rounded-lg">
+    <section className="wrap pt-4 max-sm:px-0">
+      <div className="bg-card px-4 pt-4 pb-4 text-[13px] leading-relaxed sm:rounded-lg">
         <h2 className="text-[15px] font-bold">Khách hay tìm</h2>
         <ul className="mt-1.5 flex flex-wrap gap-y-1 text-muted-foreground max-sm:leading-8">
           {KEYWORDS.map((keyword) => (
-            <li key={keyword} className="mr-2.5 border-r border-[#c9d1cd] pr-2.5 last:border-0">
+            <li key={keyword} className="mr-3 border-r border-[#c9d1cd] pr-3 last:border-0">
               <Link href={`/tim-kiem?q=${encodeURIComponent(keyword)}`} className="hover:text-primary">
                 {keyword}
               </Link>

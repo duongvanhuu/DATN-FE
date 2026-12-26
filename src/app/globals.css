@@ -70,6 +70,18 @@
 
   --ease-snap: cubic-bezier(0.2, 0, 0, 1);
   --animate-bump: bump 300ms var(--ease-snap);
+  --animate-band: band 1120ms linear infinite;
+  @keyframes band {
+    0%,
+    60%,
+    100% {
+      opacity: 0.15;
+    }
+    15%,
+    35% {
+      opacity: 1;
+    }
+  }
   @keyframes bump {
     40% {
       scale: 1.35;
@@ -114,6 +126,7 @@
     ::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
     }
   }
 }
@@ -123,7 +136,15 @@
   margin-inline: auto;
   width: 100%;
   max-width: 1200px;
-  padding-inline: 10px;
+  padding-inline: 12px;
+}
+
+/* Tiêu đề trang và tiêu đề khối viết bằng chữ của thương hiệu, trang nào cũng vậy */
+@utility brand-headings {
+  & :is(h1, h2) {
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
 }
 
 /* Viền tiêu điểm xanh dương gần như vô hình trên nền xanh lá và xanh đậm, nên chỗ nền màu dùng viền trắng */

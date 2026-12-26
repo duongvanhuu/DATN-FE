@@ -25,7 +25,7 @@ export function ProductGallery({ productId, name, images, variants }: { productI
 
   if (images.length === 0) return <div className="flex h-[300px] items-center justify-center bg-card text-muted-foreground md:rounded-lg">Chưa có ảnh</div>;
   return (
-    <section aria-label="Ảnh sản phẩm" className="bg-card px-3.5 pt-3 pb-4 md:rounded-lg">
+    <section aria-label="Ảnh sản phẩm" className="bg-card px-4 pt-3 pb-4 md:rounded-lg">
       <div className="relative">
         <div ref={ref} className="overflow-hidden">
           <div className="flex">
@@ -58,7 +58,7 @@ export function ProductGallery({ productId, name, images, variants }: { productI
             <Arrow label="Ảnh sau" className="right-2.5" onClick={() => embla?.scrollNext()}>
               <ChevronRight size={22} />
             </Arrow>
-            <span className="absolute right-2.5 bottom-2 rounded-full bg-foreground/70 px-2.5 text-xs leading-[22px] text-white">
+            <span className="absolute right-2.5 bottom-2 rounded-full bg-foreground/70 px-3 text-xs leading-[22px] text-white">
               {selected + 1}/{images.length}
             </span>
           </>

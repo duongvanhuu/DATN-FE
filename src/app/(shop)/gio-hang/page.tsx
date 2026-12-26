@@ -13,7 +13,7 @@ export default function CartPage() {
     <>
       <Breadcrumbs steps={[{ name: "Giỏ hàng" }]} />
       <div className="wrap pb-4">
-        <h1 className="mb-2.5 text-xl font-bold">Giỏ hàng</h1>
+        <h1 className="mb-3 text-xl font-bold">Giỏ hàng</h1>
         <Suspense fallback={<div className="h-[70dvh] animate-pulse rounded-lg bg-card" />}>
           <VisitorCheckout />
         </Suspense>

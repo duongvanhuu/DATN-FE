@@ -11,7 +11,7 @@ type Step = { name: string; href?: string };
 export function Breadcrumbs({ steps }: { steps: Step[] }) {
   const all: Step[] = [{ name: "Trang chủ", href: "/" }, ...steps];
   return (
-    <nav aria-label="Đường dẫn" className="wrap pt-2.5 pb-2 text-[13px] text-muted-foreground">
+    <nav aria-label="Đường dẫn" className="wrap pt-3 pb-2 text-[13px] text-muted-foreground">
       {all.map((step, i) => (
         <Fragment key={step.name}>
           {i > 0 && <span aria-hidden="true"> › </span>}

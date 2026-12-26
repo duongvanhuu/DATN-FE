@@ -9,7 +9,7 @@ export function ProductTabs({ tabs }: { tabs: { id: string; label: string; conte
     <Tabs.Root defaultValue={tabs[0]?.id}>
       <Tabs.List className="flex bg-card sm:rounded-t-lg">
         {tabs.map(({ id, label }) => (
-          <Tabs.Tab key={id} value={id} className="min-h-12 flex-1 border-b-3 border-transparent px-2 text-[15px] font-medium hover:text-buy data-active:border-buy data-active:text-buy max-sm:text-sm">
+          <Tabs.Tab key={id} value={id} className="min-h-12 flex-1 border-b-3 border-transparent px-2 text-[15px] font-medium hover:text-primary data-active:border-primary data-active:text-primary max-sm:text-sm">
             {label}
           </Tabs.Tab>
         ))}

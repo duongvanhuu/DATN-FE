@@ -11,12 +11,12 @@ export function Floor({ title, href, color, links, children }: { title: string; 
     <section aria-label={title} className="wrap pt-4 max-sm:px-0">
       <div className="flex items-end border-b-2" style={{ borderColor: color }}>
         <h2
-          className="ring-on-color shrink-0 py-[7px] pr-[34px] pl-3.5 text-base leading-[22px] font-bold text-white [clip-path:polygon(0_0,calc(100%-20px)_0,100%_100%,0_100%)] sm:rounded-tl-lg"
+          className="ring-on-color shrink-0 py-[7px] pr-[34px] pl-4 text-base leading-[22px] font-bold text-white [clip-path:polygon(0_0,calc(100%-20px)_0,100%_100%,0_100%)] sm:rounded-tl-lg"
           style={{ backgroundColor: color }}
         >
           <Link href={href}>{title}</Link>
         </h2>
-        <div className="flex h-9 min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden pl-3 text-[13px] whitespace-nowrap max-sm:pr-2.5">
+        <div className="flex h-9 min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden pl-3 text-[13px] whitespace-nowrap max-sm:pr-3">
           {links.map(({ name, slug }) => (
             <Link key={slug} href={`/danh-muc/${slug}`} className="hover:text-primary max-lg:hidden">
               {name}

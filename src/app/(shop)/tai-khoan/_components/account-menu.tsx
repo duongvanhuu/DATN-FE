@@ -24,7 +24,7 @@ export function AccountMenu() {
   const pathname = usePathname();
   const logout = useLogout();
   const unread = useUnreadCount();
-  const item = "block w-full shrink-0 px-3 py-2.5 text-left whitespace-nowrap md:px-4";
+  const item = "block w-full shrink-0 px-3 py-3 text-left whitespace-nowrap md:px-4";
   return (
     <nav aria-label="Tài khoản" className="no-scrollbar flex overflow-x-auto rounded-lg bg-card md:flex-col md:py-2">
       {LINKS.map(({ href, label }) => {

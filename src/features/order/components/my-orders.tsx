@@ -46,7 +46,7 @@ export function MyOrders() {
       )}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-3">
             {data.data.map((order) => (
               <OrderRow key={order.code} order={order} />
             ))}

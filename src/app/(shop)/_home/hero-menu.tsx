@@ -23,7 +23,7 @@ export function HeroMenu({ categories, children }: { categories: CategoryNode[];
   }
 
   return (
-    <div className="relative flex items-stretch gap-2.5" onMouseLeave={() => setActive(null)} onKeyDown={onKeyDown} onBlur={onBlur}>
+    <div className="relative flex items-stretch gap-3" onMouseLeave={() => setActive(null)} onKeyDown={onKeyDown} onBlur={onBlur}>
       <CategoryList categories={categories} activeId={active?.id} onHover={setActive} className="hidden w-[232px] shrink-0 rounded-lg lg:block" />
       {children}
       {active && (

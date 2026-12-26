@@ -97,7 +97,7 @@ function Result({ code, placed, methods }: { code: string; placed: PlacedOrder |
   if (!order.data || !status.data) return <Skeleton />;
 
   return (
-    <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <PaymentPanel view={paymentView(status.data, hasWaitedLong)} order={order.data} status={status.data} placed={placed} orderKey={orderKey} methods={methods} />
       <OrderSummary order={order.data} />
     </div>

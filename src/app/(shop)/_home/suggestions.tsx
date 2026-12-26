@@ -23,7 +23,7 @@ export async function Suggestions() {
   return (
     <section aria-label="Gợi ý hôm nay" className="wrap pt-4 max-sm:px-0">
       <ProductTabs tabs={tabs} />
-      <div className="mt-3.5 text-center">
+      <div className="mt-4 text-center">
         <Link href="/tim-kiem" className={buttonVariants({ variant: "plain", className: "w-[340px] max-w-[calc(100%-20px)]" })}>
           Xem tất cả sản phẩm
         </Link>

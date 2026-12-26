@@ -23,7 +23,7 @@ export default async function SupportPage({ searchParams }: Props) {
       <div className="wrap pb-4">
         <h1 className="mb-1 text-xl font-bold">Hỏi đáp, khiếu nại</h1>
         <p className="mb-3 text-muted-foreground">Không cần đăng nhập. Cửa hàng trả lời qua email.</p>
-        <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
           <Suspense fallback={<div className="h-[60dvh] animate-pulse rounded-lg bg-card" />}>
             <VisitorForm searchParams={searchParams} />
           </Suspense>

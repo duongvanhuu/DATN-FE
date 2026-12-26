@@ -10,7 +10,7 @@ export function ProductList({ products }: { products: ProductCard[] }) {
     <ul className="divide-y border-t">
       {products.map((product) => (
         <li key={product.id}>
-          <Link href={`/san-pham/${product.slug}`} className="flex gap-2.5 py-2 text-[13px] leading-snug hover:text-primary">
+          <Link href={`/san-pham/${product.slug}`} className="flex gap-3 py-2 text-[13px] leading-snug hover:text-primary">
             {product.imageUrl && <Image src={product.imageUrl} alt="" width={68} height={68} className="size-[68px] shrink-0 object-cover" />}
             <span className="min-w-0">
               <span className="line-clamp-2">{product.name}</span>

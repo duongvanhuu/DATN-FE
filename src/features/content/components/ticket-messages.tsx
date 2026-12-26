@@ -9,7 +9,7 @@ export function TicketMessages({ messages }: { messages: TicketMessage[] }) {
   return (
     <ol aria-label="Nội dung trao đổi" className="divide-y overflow-hidden rounded-lg bg-card">
       {messages.map(({ id, isStaff, senderName, content, attachmentUrls, createdAt }) => (
-        <li key={id} className={cn("px-4 py-3.5 md:px-5", isStaff && "bg-primary-soft")}>
+        <li key={id} className={cn("px-4 py-4 md:px-5", isStaff && "bg-primary-soft")}>
           <p className="flex flex-wrap items-baseline justify-between gap-x-3">
             <b className={cn(isStaff && "text-primary-dark")}>{senderName}</b>
             <time dateTime={createdAt} className="text-[13px] text-muted-foreground tabular-nums">

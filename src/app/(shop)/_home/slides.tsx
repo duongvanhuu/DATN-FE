@@ -79,7 +79,7 @@ function ArduinoSlide() {
         <br />
         Cắm cáp USB, nạp code là chạy.
       </span>
-      <PriceFrom category="arduino" className="absolute bottom-3 left-4 font-display text-xl font-bold text-highlight sm:bottom-7 sm:left-7 sm:text-[32px]" />
+      <PriceFrom category="arduino" className="absolute bottom-3 left-4 font-display text-xl font-bold sm:bottom-7 sm:left-7 sm:text-[32px]" />
     </Link>
   );
 }

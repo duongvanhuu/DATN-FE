@@ -13,7 +13,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <SiteHeader />
-      <main id="noi-dung">{children}</main>
+      <main id="noi-dung" className="brand-headings">{children}</main>
       <SiteFooter />
       <Suspense>
         <BottomNav

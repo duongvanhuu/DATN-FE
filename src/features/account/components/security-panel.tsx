@@ -136,7 +136,7 @@ function SessionsSection() {
 
 function SessionRow({ session, onRevoke }: { session: Session; onRevoke: () => void }) {
   return (
-    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5 first:pt-0 last:pb-0">
+    <li className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 first:pt-0 last:pb-0">
       <div>
         <p className="font-medium">{session.device}</p>
         <p className="text-[13px] text-muted-foreground">

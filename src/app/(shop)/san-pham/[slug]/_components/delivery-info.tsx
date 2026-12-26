@@ -54,7 +54,7 @@ export function Promises({ warrantyMonths }: { warrantyMonths: number }) {
 
 function Line({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
   return (
-    <li className="flex gap-2.5 py-2.5 leading-snug">
+    <li className="flex gap-3 py-3 leading-snug">
       <Icon size={21} strokeWidth={1.7} className="mt-px shrink-0 text-primary" aria-hidden="true" />
       <span>
         <span className="block font-medium">{title}</span>

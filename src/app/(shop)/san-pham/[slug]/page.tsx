@@ -25,7 +25,7 @@ type Props = PageProps<"/san-pham/[slug]">;
 
 /** Điện thoại: ảnh, tên, khối mua, rồi thông tin. Từ máy tính bảng: tên ở trên, khối mua là cột phải. */
 const LAYOUT =
-  "mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-[auto_auto_1fr] md:px-2.5 lg:grid-cols-[minmax(0,1fr)_410px]";
+  "mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-[auto_auto_1fr] md:px-3 lg:grid-cols-[minmax(0,1fr)_410px]";
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -78,14 +78,14 @@ async function ProductContent({ params, searchParams }: Props) {
     <>
       <Breadcrumbs steps={[...product.breadcrumbs.map((crumb) => ({ name: crumb.name, href: `/danh-muc/${crumb.slug}` })), { name: product.name }]} />
       <div className={LAYOUT}>
-        <header className="max-md:order-2 max-md:-mb-2.5 max-md:bg-card max-md:px-4 max-md:pt-3 md:col-span-2">
+        <header className="max-md:order-2 max-md:-mb-3 max-md:bg-card max-md:px-4 max-md:pt-3 md:col-span-2">
           <h1 className="text-lg leading-snug font-bold md:text-[21px]">{product.name}</h1>
           <Facts product={product} />
         </header>
         <div className="max-md:order-1">
           <ProductGallery productId={product.id} name={product.name} images={product.images} variants={product.variants} />
         </div>
-        <aside className="flex flex-col gap-2.5 max-md:order-3 md:row-span-2">
+        <aside className="flex flex-col gap-3 max-md:order-3 md:row-span-2">
           <BuyBox product={product} initialOffers={offers} hotline={store.hotline} />
           {isSoldOut && alternatives}
           <DeliveryInfo store={store} />
@@ -93,13 +93,13 @@ async function ProductContent({ params, searchParams }: Props) {
           {!isSoldOut && alternatives}
           {group && <SimilarProducts category={group.slug} name={group.name} exclude={product.id} />}
         </aside>
-        <div className="flex min-w-0 flex-col gap-2.5 max-md:order-4">
+        <div className="flex min-w-0 flex-col gap-3 max-md:order-4">
           <Promises warrantyMonths={product.warrantyMonths} />
           {product.bundleItems.length > 0 && <BundleContents product={product} />}
           {product.specs.length > 0 && <Specs specs={product.specs} />}
           {product.documents.length > 0 && <Documents documents={product.documents} />}
           {product.descriptionHtml && (
-            <section className="bg-card px-4 py-3.5 md:rounded-lg">
+            <section className="bg-card px-4 py-4 md:rounded-lg">
               <h2 className="text-[17px] font-bold">Mô tả</h2>
               {/* Backend đã lọc mã độc trước khi lưu, xem HtmlCleaner */}
               <div className="rich-text" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />

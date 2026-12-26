@@ -31,7 +31,7 @@ export function OrderLookup() {
     return submit(async () => setFound(await lookupOrder(values)));
   });
   return (
-    <div className="grid gap-2.5 md:grid-cols-[320px_minmax(0,1fr)] md:items-start">
+    <div className="grid gap-3 md:grid-cols-[320px_minmax(0,1fr)] md:items-start">
       <form onSubmit={onSubmit} noValidate aria-label="Tra cứu đơn" className="flex flex-col gap-4 rounded-lg bg-card p-4 md:p-5">
         <FormError>{formError}</FormError>
         <TextField label="Mã đơn" placeholder="DH261225000001" autoComplete="off" autoCapitalize="characters" required error={errors.code?.message} {...register("code")} />

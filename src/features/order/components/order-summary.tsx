@@ -11,7 +11,7 @@ export function OrderSummary({ order, title = `Đơn ${order.code}` }: { order: 
     <Section title={title}>
       <ul className="divide-y">
         {order.items.map((item) => (
-          <li key={item.id} className="flex gap-3 py-2.5 first:pt-0">
+          <li key={item.id} className="flex gap-3 py-3 first:pt-0">
             {item.imageUrl ? (
               <Image src={item.imageUrl} alt="" width={52} height={52} className="size-13 shrink-0 rounded-md border object-cover" />
             ) : (
@@ -71,7 +71,7 @@ export function OrderMoney({ totals, className }: { totals: Totals; className?: 
             <dd className={amount < 0 ? "text-primary" : undefined}>{amount < 0 ? `−${formatMoney(-amount)}` : formatMoney(amount)}</dd>
           </div>
         ))}
-      <div className="flex justify-between gap-3 border-t pt-2.5 text-base font-bold">
+      <div className="flex justify-between gap-3 border-t pt-3 text-base font-bold">
         <dt>Tổng tiền</dt>
         <dd className="text-buy">{formatMoney(totals.grandTotal)}</dd>
       </div>

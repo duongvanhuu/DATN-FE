@@ -40,11 +40,11 @@ export function ProductCard({ product, eager = false, morphs = false, className 
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
           {morphs ? <ViewTransition {...imageTransition(product.id)}>{image}</ViewTransition> : image}
           {discount > 0 && <span className="absolute top-0 right-0 bg-buy-soft px-1.5 py-0.5 text-xs font-bold text-[#b0170e]">-{discount}%</span>}
-          {!product.inStock && <span className="absolute bottom-2 left-0 rounded-r-full bg-muted-foreground py-0.5 pr-2.5 pl-1.5 text-[11px] font-medium text-white">Hết hàng</span>}
+          {!product.inStock && <span className="absolute bottom-2 left-0 rounded-r-full bg-muted-foreground py-0.5 pr-3 pl-1.5 text-[11px] font-medium text-white">Hết hàng</span>}
         </Link>
         <WishlistIcon productId={product.id} name={product.name} />
       </div>
-      <div className="flex flex-1 flex-col px-2.5 pt-2 pb-2.5">
+      <div className="flex flex-1 flex-col px-3 pt-2 pb-3">
         <h3 className="line-clamp-2 h-9 text-[13px] leading-[18px]">
           <Link href={href} className="hover:text-primary">
             {product.name}

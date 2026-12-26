@@ -34,7 +34,7 @@ export function ProductQuestions({ slug, initial, canAsk }: Props) {
   if (!canAsk && data.meta.totalItems === 0) return null;
 
   return (
-    <section id="hoi-dap" className="bg-card px-4 py-3.5 md:rounded-lg">
+    <section id="hoi-dap" className="bg-card px-4 py-4 md:rounded-lg">
       <h2 className="text-[17px] font-bold">Hỏi đáp{data.meta.totalItems > 0 && ` (${data.meta.totalItems})`}</h2>
       <div className="mt-2">
         {!canAsk ? (
@@ -60,7 +60,7 @@ export function ProductQuestions({ slug, initial, canAsk }: Props) {
         )}
       </div>
       {data.data.length > 0 && (
-        <ul className={cn("mt-3.5 divide-y border-t", isPlaceholderData && page > 1 && "opacity-60")}>
+        <ul className={cn("mt-4 divide-y border-t", isPlaceholderData && page > 1 && "opacity-60")}>
           {data.data.map((question) => (
             <li key={question.id} className="py-3">
               <Entry {...question} />

@@ -17,7 +17,7 @@ const POLICY_LINKS = POLICIES.map(({ slug, label }) => ({ href: `/chinh-sach/${s
 export async function SiteFooter() {
   const store = await getStore();
   return (
-    <footer className="mt-3.5 border-t-[3px] border-primary bg-card text-[13px]">
+    <footer className="mt-4 border-t-[3px] border-primary bg-card text-[13px]">
       <div className="wrap flex flex-wrap gap-x-9 gap-y-6 pt-6 pb-5">
         <div className="flex-[1_1_300px]">
           <p className="text-xl font-black text-primary">{store.name}</p>

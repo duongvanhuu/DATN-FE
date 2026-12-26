@@ -12,13 +12,13 @@ import { getSlides } from "./slides";
 export async function Hero() {
   const [categories, slides] = await Promise.all([getCategories(), getSlides()]);
   return (
-    <div className="wrap pt-2.5">
+    <div className="wrap pt-3">
       <HeroMenu categories={categories}>
         <Banner slides={slides} />
-        <div className="hidden w-[232px] shrink-0 flex-col gap-2.5 xl:flex">
+        <div className="hidden w-[232px] shrink-0 flex-col gap-3 xl:flex">
           <Link href="/danh-muc/mo-han" className="group relative flex-1 overflow-hidden rounded-lg text-white">
             <Image src="/banner/han-mach.webp" alt="" fill sizes="232px" className="object-cover transition-transform group-hover:scale-105" />
-            <span className="absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent to-black/85 px-3 pt-8 pb-2.5 leading-snug">
+            <span className="absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent to-black/85 px-3 pt-8 pb-3 leading-snug">
               <b className="block text-base">Mỏ hàn cho người mới</b>
               <PriceFrom category="mo-han" />
             </span>
@@ -28,7 +28,7 @@ export async function Hero() {
             <span className="absolute top-3.5 left-3 w-32 leading-snug">
               <b className="block text-base">Đồng hồ vạn năng</b>
               Đo áp, dòng, thông mạch
-              <PriceFrom category="dong-ho-do" className="mt-1 block font-display text-[21px] font-bold text-highlight" />
+              <PriceFrom category="dong-ho-do" className="mt-1 block font-display text-[21px] font-bold" />
             </span>
           </Link>
         </div>

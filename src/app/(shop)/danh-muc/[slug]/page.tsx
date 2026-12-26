@@ -39,7 +39,7 @@ async function CategoryContent({ params, searchParams }: Props) {
     <>
       <Breadcrumbs steps={[...parents.map((c) => ({ name: c.name, href: `/danh-muc/${c.slug}` })), { name: category.name }]} />
       <div className="wrap">
-        <div className="rounded-lg bg-card px-3.5 pt-3 pb-3.5">
+        <div className="rounded-lg bg-card px-4 pt-3 pb-4">
           <h1 className="text-xl font-bold">{category.name}</h1>
           {category.description && <p className="mt-0.5 text-[13px] text-muted-foreground">{category.description}</p>}
           {category.children.length > 0 && <SubCategories slug={slug} />}
@@ -57,7 +57,7 @@ async function SubCategories({ slug }: { slug: string }) {
   const all = (await getCategories()).flatMap((c) => [c, ...c.children]);
   const children = all.find((c) => c.slug === slug)?.children ?? [];
   return (
-    <ul className="no-scrollbar mt-2.5 flex gap-2 overflow-x-auto lg:flex-wrap">
+    <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto lg:flex-wrap">
       {children.map((child) => (
         <li key={child.id} className="shrink-0 lg:min-w-[150px] lg:flex-1">
           <Link href={`/danh-muc/${child.slug}`} className="flex h-[52px] items-center gap-2 rounded-lg border px-2 text-[13px] leading-tight hover:border-primary hover:text-primary">

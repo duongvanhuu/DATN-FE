@@ -28,7 +28,7 @@ export function PointBox({ points: { balance, usable }, wanted, discount, rules,
   return (
     <section className="rounded-lg bg-card p-4">
       <h2 className="mb-2 text-[15px] font-bold">Điểm tích luỹ</h2>
-      <label className="flex items-start gap-2.5">
+      <label className="flex items-start gap-3">
         <input type="checkbox" checked={used > 0} disabled={usable === 0} onChange={(event) => (event.target.checked ? spendAll() : onChange(0))} className="mt-0.5 size-[18px] accent-primary" />
         <span>
           Dùng điểm, bạn đang có {formatNumber(balance)}
@@ -36,7 +36,7 @@ export function PointBox({ points: { balance, usable }, wanted, discount, rules,
         </span>
       </label>
       {used > 0 && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 pl-7">
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 pl-7">
           <QuantityField value={used} max={usable} rule={ONE_BY_ONE} label="Số điểm muốn dùng" onChange={(next) => (next >= usable ? spendAll() : onChange(next))} />
           {discount > 0 && <span className="text-primary tabular-nums">Giảm {formatMoney(discount)}</span>}
         </div>

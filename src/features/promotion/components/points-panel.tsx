@@ -31,13 +31,13 @@ export function PointsPanel({ rules }: { rules: LoyaltyRules }) {
         </div>
       </section>
       <section className="rounded-lg bg-card">
-        <h2 className="px-4 pt-3.5 pb-2 text-base font-bold md:px-5">Lịch sử</h2>
+        <h2 className="px-4 pt-4 pb-2 text-base font-bold md:px-5">Lịch sử</h2>
         {entries.length === 0 ? (
           <p className="px-4 pb-4 text-muted-foreground md:px-5">Chưa có gì. Đơn đầu tiên hoàn thành thì điểm hiện ở đây.</p>
         ) : (
           <ul className="divide-y border-t">
             {entries.map((entry) => (
-              <li key={entry.id} className="flex items-start justify-between gap-4 px-4 py-2.5 md:px-5">
+              <li key={entry.id} className="flex items-start justify-between gap-4 px-4 py-3 md:px-5">
                 <div className="min-w-0">
                   <p>
                     {entryLabel(entry)}{" "}

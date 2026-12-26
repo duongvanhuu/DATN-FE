@@ -4,8 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
-
-import { BANDS, formatOhms, readBands } from "./resistor-bands";
+import { BANDS, formatOhms, readBands } from "@/lib/resistor-bands";
 
 const FIELDS = [
   { label: "Vạch 1", min: 1, max: 9 }, // Không có điện trở nào bắt đầu bằng vạch đen
@@ -30,7 +29,7 @@ export function ResistorReader({ links }: { links: { label: string; href: string
   }
 
   return (
-    <div id="vach-mau" className="flex scroll-mt-4 flex-col gap-2.5 bg-card px-3.5 pt-3 pb-3.5 sm:rounded-b-lg">
+    <div id="vach-mau" className="flex scroll-mt-4 flex-col gap-3 bg-card px-4 pt-3 pb-4 sm:rounded-b-lg">
       <h3 className="text-[15px] font-bold">Đọc vạch màu điện trở</h3>
       <svg role="img" aria-label={`Điện trở có vạch ${bands.map((b) => BANDS[b]?.name.toLowerCase()).join(", ")}`} viewBox="0 0 300 84" className="mx-auto w-full max-w-[340px]">
         <path d="M0 39h300v6H0z" fill="#A9B0B3" />

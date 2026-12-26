@@ -28,7 +28,7 @@ export function FilterBar({ facets, priceCounts, total, searching = false }: { f
 
   return (
     <div data-pending={isPending} className="flex flex-col gap-2 text-[13px]">
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-lg bg-card px-2.5 py-2">
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-lg bg-card px-3 py-2">
         <Drawer>
           <DrawerTrigger className={buttonVariants({ variant: "outline", className: "h-[34px] px-3 text-[13px] lg:hidden" })}>
             <SlidersHorizontal size={16} />
@@ -56,7 +56,7 @@ export function FilterBar({ facets, priceCounts, total, searching = false }: { f
             aria-pressed={sort === value}
             onClick={() => update({ sort: value })}
             className={cn(
-              "h-[34px] shrink-0 rounded-md border border-[#c9d1cd] px-3.5 whitespace-nowrap hover:border-primary",
+              "h-[34px] shrink-0 rounded-md border border-[#c9d1cd] px-4 whitespace-nowrap hover:border-primary",
               sort === value && "border-primary bg-primary text-white",
             )}
           >
@@ -77,7 +77,7 @@ export function FilterBar({ facets, priceCounts, total, searching = false }: { f
               type="button"
               onClick={() => update(without)}
               aria-label={`Bỏ lọc ${label}`}
-              className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md border border-primary bg-primary-soft pr-2 pl-2.5 text-primary-dark"
+              className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md border border-primary bg-primary-soft pr-2 pl-3 text-primary-dark"
             >
               {label}
               <X size={13} strokeWidth={2.4} />

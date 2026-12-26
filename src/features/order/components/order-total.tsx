@@ -23,7 +23,7 @@ export function OrderTotal({ lines, subtotal, quote, isPickup, isStale }: Props)
   const saved = savedOnLines(lines) + (totals ? totals.couponDiscount + totals.shippingDiscount : 0);
   return (
     <div aria-live="polite" aria-busy={isStale} className={cn("transition-opacity", isStale && "opacity-50")}>
-      <dl className="flex flex-col gap-2.5 tabular-nums">
+      <dl className="flex flex-col gap-3 tabular-nums">
         <Row label={`Tiền hàng (${lines.length} món)`}>{formatMoney(totals?.subtotal ?? subtotal)}</Row>
         {totals && totals.couponDiscount > 0 && (
           <Row label={`Mã ${quote?.coupon?.code}`} className="text-primary">

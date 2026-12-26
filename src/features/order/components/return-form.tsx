@@ -52,7 +52,7 @@ export function ReturnForm({ order, orderKey, onClose }: { order: Order; orderKe
         <legend className="mb-1 font-medium">Trả món nào, mấy cái</legend>
         <ul className="divide-y border-y">
           {items.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
+            <li key={item.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
               {item.imageUrl ? (
                 <Image src={item.imageUrl} alt="" width={52} height={52} className="size-13 shrink-0 rounded-md border object-cover" />
               ) : (

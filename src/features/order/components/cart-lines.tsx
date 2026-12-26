@@ -6,10 +6,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 
+import { ResistorIcon } from "@/components/resistor-icon";
 import { Button } from "@/components/ui/button";
 import { QuantityField } from "@/components/ui/quantity-field";
 import type { Cart, CartLine } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { bandColors } from "@/lib/resistor-bands";
 
 import { isBuyable, linesToOrder, maxQuantity, upsellFor } from "../cart";
 import { useAddCartItem, useRemoveCartItem, useUpdateCartItem } from "../hooks";
@@ -23,7 +25,7 @@ export function CartLines({ cart, showFreeShipping }: { cart: Cart; showFreeShip
   return (
     <section aria-label="Các món trong giỏ" className="rounded-lg bg-card">
       <div className="flex items-center justify-between gap-3 px-3 py-3 md:px-5">
-        <label className="flex items-center gap-2.5">
+        <label className="flex items-center gap-3">
           <input
             type="checkbox"
             checked={isAllSelected}
@@ -52,10 +54,11 @@ function Line({ line }: { line: CartLine }) {
   const canBuy = isBuyable(line);
   const upsell = upsellFor(line);
   const { variantId, name } = line;
+  const colors = bandColors(name, line.variantName ?? "");
   const unit = line.unit.toLowerCase();
   const setQuantity = (quantity: number) => update.mutate({ variantId, quantity });
   return (
-    <li className="grid grid-cols-[18px_70px_minmax(0,1fr)_auto] items-start gap-x-2.5 border-t px-3 py-3 md:grid-cols-[18px_78px_minmax(0,1fr)_88px_150px_100px_32px] md:items-center md:px-5">
+    <li className="grid grid-cols-[18px_70px_minmax(0,1fr)_auto] items-start gap-x-3 border-t px-3 py-3 md:grid-cols-[18px_78px_minmax(0,1fr)_88px_150px_100px_32px] md:items-center md:px-5">
       <input
         type="checkbox"
         aria-label={`Chọn ${name}`}
@@ -71,7 +74,10 @@ function Line({ line }: { line: CartLine }) {
         <Link href={`/san-pham/${line.productSlug}`} className={cn("line-clamp-2 font-medium hover:text-primary", !canBuy && "text-muted-foreground")}>
           {name}
         </Link>
-        <p className="mt-0.5 text-[13px] text-muted-foreground">{[line.variantName, `mã ${line.sku}`].filter(Boolean).join(", ")}</p>
+        <p className="mt-0.5 text-[13px] text-muted-foreground">
+          {colors && <ResistorIcon colors={colors} className="mr-2 inline-block align-[-2px]" />}
+          {[line.variantName, `mã ${line.sku}`].filter(Boolean).join(", ")}
+        </p>
         {canBuy && line.orderMultiple > 1 && (
           <p className="text-[13px] text-muted-foreground">
             Bán theo bội số {line.orderMultiple} {unit}

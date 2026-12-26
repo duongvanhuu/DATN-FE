@@ -14,7 +14,7 @@ export function InvoiceSection() {
   const isWanted = useWatch({ control, name: "wantsInvoice" });
   return (
     <Section title="Hoá đơn">
-      <label className="flex gap-2.5">
+      <label className="flex gap-3">
         <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-primary" {...register("wantsInvoice")} />
         <span>
           Xuất hoá đơn công ty

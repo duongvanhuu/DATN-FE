@@ -1,7 +1,8 @@
 import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
 import { Notice } from "@/components/notice";
+import { LoadingBands } from "@/components/resistor-icon";
+import { buttonVariants } from "@/components/ui/button";
 import { formatNumber } from "@/lib/format";
 
 import { type Filter, isRefined, type Scope, toProductQuery } from "../filter-params";
@@ -18,7 +19,7 @@ export async function ProductListing({ path, scope, filter }: { path: string; sc
   const { category, ...params } = scope; // danh mục đã nằm trong `path`
   const firstPage = Object.keys(params).length > 0 ? `${path}?${new URLSearchParams(params)}` : path;
   return (
-    <div className="group/listing wrap flex items-start gap-2.5 pt-2.5">
+    <div className="group/listing wrap flex items-start gap-3 pt-3">
       <aside aria-label="Bộ lọc" className="hidden w-[222px] shrink-0 rounded-lg bg-card lg:block">
         <FilterPanel facets={facets} priceCounts={priceCounts} />
       </aside>
@@ -27,7 +28,13 @@ export async function ProductListing({ path, scope, filter }: { path: string; sc
         <p className="text-[13px] text-muted-foreground max-lg:px-1 lg:sr-only" aria-live="polite">
           {formatNumber(meta.totalItems)} sản phẩm
         </p>
-        <div className="flex flex-col gap-2 transition-opacity group-has-data-[pending=true]/listing:opacity-50">
+        {/* Dính dưới đầu trang để thấy được cả khi khách bấm lọc lúc đã cuộn xuống. Chờ 120ms mới hiện, lọc nhanh thì khỏi nháy. */}
+        <div aria-hidden="true" className="pointer-events-none sticky top-[72px] z-20 -mb-2 hidden h-0 justify-center group-has-data-[pending=true]/listing:flex">
+          <span className="animate-in fade-in fill-mode-backwards mt-3 h-fit rounded-lg bg-card px-4 py-3 shadow-pop delay-120 duration-150">
+            <LoadingBands label="Đang lọc" />
+          </span>
+        </div>
+        <div className="flex flex-col gap-2">
           {products.length > 0 ? (
             <>
               <ProductGrid products={products} eagerCount={5} isListing className="lg:grid-cols-5" />
@@ -78,13 +85,15 @@ function EmptyListing({ filter, scope: { q, tag }, firstPage }: { filter: Filter
 /** Giữ chỗ trong lúc tải để trang không nhảy. */
 export function ListingSkeleton() {
   return (
-    <div className="wrap flex gap-2.5 pt-2.5" aria-hidden="true">
+    <div className="wrap flex gap-3 pt-3" aria-hidden="true">
       <div className="hidden h-[600px] w-[222px] shrink-0 rounded-lg bg-card lg:block" />
       <div className="flex-1">
-        <div className="h-[50px] rounded-lg bg-card" />
+        <div className="flex h-[50px] items-center rounded-lg bg-card px-4">
+          <LoadingBands label="Đang tải hàng" />
+        </div>
         <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-5">
           {Array.from({ length: 10 }, (_, i) => (
-            <div key={i} className="h-[346px] animate-pulse rounded-md bg-card" />
+            <div key={i} className="h-[346px] rounded-md bg-card" />
           ))}
         </div>
       </div>

@@ -46,7 +46,7 @@ export async function BoardFloor() {
           <div className="relative min-h-40 flex-1">
             <Image src="/banner/robot-tranh-vat-can.webp" alt="Xe robot dùng cảm biến siêu âm và servo" fill sizes="232px" className="object-cover" />
           </div>
-          <Link href="/danh-muc/bo-hoc-arduino" className="bg-highlight py-3 text-center font-bold text-foreground hover:bg-highlight-dark">
+          <Link href="/danh-muc/bo-hoc-arduino" className="m-3 rounded-md bg-card py-3 text-center font-bold text-primary-dark hover:bg-primary-soft">
             Xem bộ học có sẵn
           </Link>
         </div>
@@ -79,7 +79,7 @@ export async function PassiveFloor() {
   const links = [...(await childrenOf("dien-tro-tu-dien")), ...(await childrenOf("diode-transistor"))];
   return (
     <Floor title="Điện trở, tụ, diode" href="/danh-muc/dien-tro-tu-dien" color={COLORS.passive} links={links}>
-      <div className="grid gap-2.5 lg:grid-cols-[minmax(0,1fr)_318px]">
+      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_318px]">
         {tabs.length > 0 && <PriceTable tabs={tabs} />}
         <ResistorReader links={resistors?.all.map(({ label, sku }) => ({ label, href: `/san-pham/${resistors.slug}?sku=${sku}` })) ?? []} />
       </div>
@@ -97,6 +97,7 @@ async function priceTab(label: string, category: string): Promise<PriceTab | nul
   const step = Math.max(1, Math.floor(singles.length / ROWS));
   return {
     label,
+    product: product.name,
     slug: product.slug,
     rows: singles.filter((_, i) => i % step === 0).slice(0, ROWS),
     all: singles.map((variant) => ({ label: variant.optionValues[0] ?? variant.sku, sku: variant.sku })),
