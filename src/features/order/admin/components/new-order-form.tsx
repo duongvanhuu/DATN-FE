@@ -98,6 +98,7 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
   const quoteRequest = toQuoteRequest(itemsOf(lines), { fulfillmentType, shippingAddress, warehouseId }, couponCode.trim());
   const quoteQuery = useQuote(quoteRequest, true, 400);
   const quote = quoteRequest ? quoteQuery.data : null;
+  const couponProblem = quote?.coupon && !quote.coupon.applied ? (quote.coupon.reason ?? "không đủ điều kiện") : undefined;
   const options = staffMethods(paymentOptions(quote ?? undefined, { paymentMethods: methods }, fulfillmentType));
   const usable = options.filter((option) => option.available).map((option) => option.method);
   const method = usable.includes(chosenMethod) ? chosenMethod : usable.at(0);
@@ -187,7 +188,15 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
                 <ChoiceCard key={code} name="paymentMethod" title={PAYMENT_LABELS[code]} note={available ? NOTES[code] : reason} checked={method === code} disabled={!available} onChange={() => setChosenMethod(code)} />
               ))}
             </div>
-            <TextField label="Mã giảm giá" className="mt-4" maxLength={30} error={errors.couponCode?.message ?? (quote?.coupon && !quote.coupon.applied ? (quote.coupon.reason ?? undefined) : undefined)} {...register("couponCode")} />
+            {/* Tính thử là tính cho người đang gọi, tức nhân viên. Mã riêng một nhóm bị từ chối ở đây vẫn có thể dùng được cho khách đã chọn */}
+            <TextField
+              label="Mã giảm giá"
+              className="mt-4"
+              maxLength={30}
+              error={errors.couponCode?.message ?? (customer ? undefined : couponProblem)}
+              hint={customer && couponProblem ? `Tính thử theo khách lẻ thì chưa dùng được: ${couponProblem}. Lúc tạo đơn, mã được xét lại theo khách này` : undefined}
+              {...register("couponCode")}
+            />
           </Section>
           <Section title="Ghi chú nội bộ">
             <div className="flex flex-col gap-4">
