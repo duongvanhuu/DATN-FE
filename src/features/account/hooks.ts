@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { api, type ApiError, unwrap } from "@/lib/api-client";
 import type { Address, Me, Province, Session, Ward } from "@/lib/api-types";
 import { withReturnTo } from "@/lib/return-to";
+import { useSharedQuery } from "@/lib/use-shared-query";
 
 const HOUR = 60 * 60_000;
 
@@ -18,7 +19,7 @@ export const meQuery = queryOptions<Me, ApiError>({
   retry: false,
 });
 
-export const useMe = (enabled = true) => useQuery({ ...meQuery, enabled });
+export const useMe = (enabled = true) => useSharedQuery({ ...meQuery, enabled });
 
 /** Quyền của nhân viên, để ẩn nút họ không dùng được. Backend vẫn kiểm tra lại. */
 export const useCan = (permission: string) => useMe().data?.permissions.includes(permission) ?? false;

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { api, type ApiError, unwrap } from "@/lib/api-client";
 import type { CancelResult, Cart, CartItemInput, CartItemPatch, CreateOrderRequest, CreatePaymentRequest, CreateReturnRequest, Order, OrderCreated, OrderLookupRequest, OrderLookupResult, OrderSummary, PageMeta, paths, PaymentAction, PaymentStatusResult, PickupLocation, Quote, QuoteRequest, Return } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
+import { useSharedQuery } from "@/lib/use-shared-query";
 
 /* Giỏ hàng */
 
@@ -16,7 +17,7 @@ export const cartQuery = queryOptions<Cart, ApiError>({
   refetchOnReconnect: false,
 });
 
-export const useCart = (options?: { enabled?: boolean; refetchOnMount?: "always" }) => useQuery({ ...cartQuery, ...options });
+export const useCart = (options?: { enabled?: boolean; refetchOnMount?: "always" }) => useSharedQuery({ ...cartQuery, ...options });
 
 /** `scope`: khách bấm nhanh thì các lệnh sửa giỏ chạy lần lượt, không vượt nhau. */
 const cartMutation = { mutationKey: ["cart"], scope: { id: "cart" } };
