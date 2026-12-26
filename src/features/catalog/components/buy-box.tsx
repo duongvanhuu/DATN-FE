@@ -17,6 +17,7 @@ import { useOffers } from "../hooks";
 import { priceSteps, type PriceStep, unitPriceFor } from "../pricing";
 import { useVariant } from "../use-variant";
 import { switchOption } from "../variants";
+import { StockAlertForm } from "./stock-alert-form";
 
 /** Khối mua hàng: giá theo số lượng, chọn loại, số lượng, hai nút mua. */
 export function BuyBox({ product, initialOffers, hotline }: { product: ProductDetail; initialOffers: VariantOffer[]; hotline: string }) {
@@ -40,7 +41,8 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
   const discount = discountPercent(unitPrice, variant.compareAtPrice);
   const unit = product.unit.toLowerCase();
   const available = offer?.available ?? 0;
-  const isSellable = product.status === "ACTIVE" && !!offer?.isSellable;
+  const isDiscontinued = product.status === "DISCONTINUED";
+  const isSellable = !isDiscontinued && !!offer?.isSellable;
   const canBuy = isSellable && quantity <= available && !isPending;
   const item = { variantId: variant.id, quantity, name: `${formatNumber(quantity)} ${unit} ${product.name}` };
   const buyNow = () => addToCart(item, () => router.push("/gio-hang"));
@@ -101,13 +103,14 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
         </>
       ) : (
         <div className="rounded-md bg-muted px-3.5 py-3">
-          <b>{product.status === "DISCONTINUED" ? "Mặt hàng này đã ngừng bán" : "Loại này đang hết hàng"}</b>
-          <p className="text-[13px] text-muted-foreground">
-            Gọi{" "}
+          <b>{isDiscontinued ? "Mặt hàng này đã ngừng bán" : product.variants.length > 1 ? "Loại này đang hết hàng" : "Món này đang hết hàng"}</b>
+          {!isDiscontinued && <StockAlertForm key={variant.id} variantId={variant.id} />}
+          <p className="mt-1.5 text-[13px] text-muted-foreground">
+            {isDiscontinued ? "Gọi" : "Cần gấp thì gọi"}{" "}
             <a href={`tel:${hotline}`} className="text-link underline">
               {hotline}
             </a>{" "}
-            {product.status === "DISCONTINUED" ? "để hỏi món thay thế, hoặc xem hàng cùng nhóm bên dưới." : "để hỏi ngày có hàng, hoặc xem hàng cùng nhóm bên dưới."}
+            {isDiscontinued ? "để hỏi món thay thế, hoặc xem hàng cùng nhóm bên dưới." : "để hỏi ngày hàng về."}
           </p>
         </div>
       )}

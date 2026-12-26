@@ -73,7 +73,7 @@ async function ProductContent({ params }: Pick<Props, "params">) {
     <>
       <Breadcrumbs steps={[...product.breadcrumbs.map((crumb) => ({ name: crumb.name, href: `/danh-muc/${crumb.slug}` })), { name: product.name }]} />
       {/* Điện thoại: ảnh, tên, khối mua, rồi thông tin. Máy tính: tên ở trên, khối mua là cột phải. */}
-      <div className="mx-auto grid max-w-[1200px] gap-2.5 lg:grid-cols-[minmax(0,1fr)_410px] lg:grid-rows-[auto_auto_1fr] lg:px-2.5">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-2.5 lg:grid-cols-[minmax(0,1fr)_410px] lg:grid-rows-[auto_auto_1fr] lg:px-2.5">
         <header className="max-lg:order-2 max-lg:-mb-2.5 max-lg:bg-card max-lg:px-4 max-lg:pt-3 lg:col-span-2">
           <h1 className="text-lg leading-snug font-bold lg:text-[21px]">{product.name}</h1>
           <Facts product={product} />
