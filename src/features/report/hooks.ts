@@ -3,12 +3,11 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { DashboardSummary, DashboardTodo, paths, PaymentShare, RevenuePoint, RevenueReport, TopProduct } from "@/lib/api-types";
+import type { DashboardSummary, DashboardTodo, paths, PaymentShare, ProductTrends, RevenuePoint, RevenueReport } from "@/lib/api-types";
 
 import type { Range } from "./period";
 import type { Interval } from "./series";
 
-export type TopBy = NonNullable<paths["/admin/dashboard/top-products"]["get"]["parameters"]["query"]["by"]>;
 export type CompareParam = NonNullable<paths["/admin/dashboard/summary"]["get"]["parameters"]["query"]["compare"]>;
 export type GroupBy = NonNullable<paths["/admin/reports/revenue"]["get"]["parameters"]["query"]["groupBy"]>;
 
@@ -38,10 +37,10 @@ export const useRevenuePoints = (query: Range & { compare: CompareParam; interva
     placeholderData: keepPreviousData,
   });
 
-export const useTopProducts = (range: Range, by: TopBy) =>
-  useQuery<TopProduct[], ApiError>({
-    queryKey: [...dashboardKey, "top-products", range, by],
-    queryFn: async () => (await unwrap(api.GET("/admin/dashboard/top-products", { params: { query: { ...range, by } } }))).data,
+export const useTrends = (query: Range & { compare: CompareParam; limit: number }) =>
+  useQuery<ProductTrends, ApiError>({
+    queryKey: [...dashboardKey, "trends", query],
+    queryFn: async () => (await unwrap(api.GET("/admin/dashboard/product-trends", { params: { query } }))).data,
     placeholderData: keepPreviousData,
   });
 
