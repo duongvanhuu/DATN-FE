@@ -309,7 +309,8 @@ function Lines({ lines, errors, quote, onChange, onDone }: { lines: OrderLine[];
               ) : null}
             </span>
             {error && (
-              <span id={`${id}-loi`} className="col-span-full text-[13px] text-buy">
+              // Nút bỏ dòng được xếp cuối hàng bằng `order-last`. Dòng báo lỗi cũng phải xếp cuối, không thì nó chen lên trước và đẩy nút xuống hàng riêng
+              <span id={`${id}-loi`} className="col-span-full text-[13px] text-buy sm:order-last">
                 {error}
               </span>
             )}
