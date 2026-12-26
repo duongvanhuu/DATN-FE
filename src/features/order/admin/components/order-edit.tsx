@@ -10,12 +10,15 @@ import { FormButtons } from "@/components/ui/form-buttons";
 import { FormError, TextAreaField, TextField } from "@/components/ui/text-field";
 import { LocationFields } from "@/features/account/components/location-fields";
 import { Section } from "@/features/account/components/section";
+import { useProvinces, useWards } from "@/features/account/hooks";
 import { addressSchema } from "@/features/account/schemas";
 import { ApiError } from "@/lib/api-client";
 import type { AdminOrder, ShippingAddress } from "@/lib/api-types";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { editOrder, useOrderAction, useRefreshAdmin } from "../hooks";
+import { parseShipAddress } from "../ship-address";
 
 const BEFORE_SHIPPING: AdminOrder["status"][] = ["PENDING_PAYMENT", "PENDING", "CONFIRMED", "PACKED"];
 
@@ -58,14 +61,27 @@ export function OrderReceiver({ order, canProcess }: { order: AdminOrder; canPro
 
 const schema = addressSchema.omit({ isDefault: true });
 
-/** Đơn chỉ lưu địa chỉ đã ghép thành một dòng, nên phải chọn lại từ đầu. */
-function AddressForm({ order, onClose }: { order: AdminOrder; onClose: () => void }) {
+type FormProps = { order: AdminOrder; onClose: () => void };
+
+/** Đơn chỉ có địa chỉ ghép một dòng, nên tách ra rồi dò tên tỉnh, phường trong danh mục để điền sẵn. Không dò được thì ô đó để trống. */
+function AddressForm({ order, onClose }: FormProps) {
+  const [current] = useState(() => parseShipAddress(order.shipAddressText ?? ""));
+  const provinces = useProvinces();
+  const provinceId = provinces.data?.find(({ name }) => name === current?.province)?.id ?? 0;
+  const wards = useWards(provinceId);
+  // Đợi danh mục về rồi mới dựng form, để mốc "chưa sửa gì" đúng là địa chỉ đang có
+  if (current && (provinces.isLoading || wards.isLoading)) return <div className="mt-4 h-96 animate-pulse rounded-md bg-muted" />;
+  const wardId = wards.data?.find(({ name }) => name === current?.ward)?.id ?? 0;
+  const saved = { recipientName: current?.recipientName ?? order.customerName, phone: current?.phone ?? order.customerPhone, provinceId, wardId, street: current?.street ?? "" };
+  return <AddressFields order={order} saved={saved} onClose={onClose} />;
+}
+
+function AddressFields({ order, saved, onClose }: FormProps & { saved: ShippingAddress }) {
   const refresh = useRefreshAdmin();
-  const { register, handleSubmit, setError, setValue, control, formState } = useForm<ShippingAddress>({
-    resolver: zodResolver(schema),
-    defaultValues: { recipientName: order.customerName, phone: order.customerPhone, provinceId: 0, wardId: 0, street: "" },
-  });
-  const { errors, isSubmitting } = formState;
+  const { register, handleSubmit, setError, setValue, control, formState } = useForm<ShippingAddress>({ resolver: zodResolver(schema), defaultValues: saved });
+  const { errors, isSubmitting, dirtyFields } = formState;
+  // Không dùng `isDirty`: ô chọn có `setValueAs` hay bị tính là khác dù chưa đụng tới
+  useLeaveWarning(Object.keys(dirtyFields).length > 0 && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const [provinceId, wardId] = useWatch({ control, name: ["provinceId", "wardId"] });
   const onSubmit = handleSubmit((shippingAddress) =>
