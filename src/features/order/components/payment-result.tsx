@@ -8,7 +8,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import type { CreatePaymentRequest, Order, PaymentStatusResult } from "@/lib/api-types";
-import { formatDateTime, formatMoney } from "@/lib/format";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
 
 import { useCreatePayment, useOrder, usePaymentStatus } from "../hooks";
 import type { PaymentMethod } from "../checkout";
@@ -115,13 +115,19 @@ function PaymentPanel({ view, order, status, placed, orderKey, methods }: PanelP
   const due = status.latest?.amount ?? order.totals.grandTotal;
   const received = order.totals.grandTotal - due;
   const mailed = order.customerEmail && ` Thông tin đơn đã gửi tới ${order.customerEmail}.`;
+  // Nhắc lại đúng câu khách đã thấy ở giỏ hàng, để họ biết khi nào có hàng mà không phải mở đơn ra xem
+  const expected =
+    order.estimatedDeliveryFrom && order.estimatedDeliveryTo
+      ? ` Dự kiến ${order.fulfillmentType === "PICKUP" ? "có hàng" : "nhận hàng"} từ ${formatDate(order.estimatedDeliveryFrom)} tới ${formatDate(order.estimatedDeliveryTo)}.`
+      : "";
   const content: Record<PaymentView, { icon: ReactNode; title: string; text: ReactNode }> = {
     DONE: {
       icon: ICONS.good,
       title: "Đặt hàng xong",
       text: (
         <>
-          Mã đơn <b>{order.code}</b>.{mailed} {order.totals.grandTotal > 0 && `Bạn chuẩn bị ${total} để trả khi nhận hàng.`}
+          Mã đơn <b>{order.code}</b>.{mailed}
+          {expected} {order.totals.grandTotal > 0 && `Bạn chuẩn bị ${total} để trả khi nhận hàng.`}
         </>
       ),
     },
@@ -131,6 +137,7 @@ function PaymentPanel({ view, order, status, placed, orderKey, methods }: PanelP
       text: (
         <>
           Cửa hàng đã nhận {total} cho đơn <b>{order.code}</b>.{mailed}
+          {expected}
         </>
       ),
     },
