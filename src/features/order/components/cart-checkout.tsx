@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { FormProvider, useForm, useFormContext, useWatch } from "react-hook-form";
 
 import { Notice } from "@/components/notice";
@@ -38,6 +38,9 @@ export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: St
   const me = useMe(signedIn);
   const addresses = useAddresses(signedIn);
   const company = useCompany(signedIn);
+  const router = useRouter();
+  // Mạng chậm thì trang kết quả mở sau vài giây. Trong lúc đó nút phải khoá, không thì khách bấm lần nữa là ra đơn thứ hai
+  const [isLeaving, startLeaving] = useTransition();
 
   if (error && !cart) {
     return (
@@ -49,6 +52,7 @@ export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: St
   // Form chỉ nhận giá trị ban đầu một lần, nên đợi có hồ sơ, địa chỉ, công ty rồi mới mở. Tải hỏng thì cho khách tự điền
   if (!cart || me.isLoading || addresses.isLoading || company.isLoading) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
   if (cart.items.length === 0) {
+    if (isLeaving) return <Notice heading="h2" title="Đặt hàng xong, đang mở đơn của bạn" />;
     return (
       <Notice
         heading="h2"
@@ -63,7 +67,17 @@ export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: St
       </Notice>
     );
   }
-  return <CheckoutForm cart={cart} me={me.data} addresses={addresses.data ?? []} company={company.data ?? null} store={store} />;
+  return (
+    <CheckoutForm
+      cart={cart}
+      me={me.data}
+      addresses={addresses.data ?? []}
+      company={company.data ?? null}
+      store={store}
+      isLeaving={isLeaving}
+      onPlaced={(code) => startLeaving(() => router.push(`/thanh-toan/ket-qua?don=${encodeURIComponent(code)}`))}
+    />
+  );
 }
 
 function initialValues(me: Me | undefined, addresses: Address[], company: CompanyInput | null): CheckoutValues {
@@ -82,15 +96,14 @@ function initialValues(me: Me | undefined, addresses: Address[], company: Compan
   };
 }
 
-type CheckoutFormProps = { cart: Cart; me: Me | undefined; addresses: Address[]; company: CompanyInput | null; store: Store };
+type CheckoutFormProps = { cart: Cart; me: Me | undefined; addresses: Address[]; company: CompanyInput | null; store: Store; isLeaving: boolean; onPlaced: (code: string) => void };
 
-function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps) {
-  const router = useRouter();
+function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced }: CheckoutFormProps) {
   const queryClient = useQueryClient();
   const owner = me ? String(me.id) : "khach";
   const form = useForm<CheckoutValues, unknown, Checkout>({ resolver: zodResolver(checkoutSchema), defaultValues: { ...initialValues(me, addresses, company), ...loadDraft(owner) } });
   const { handleSubmit, setError, setValue, control, formState } = form;
-  const { isSubmitting } = formState;
+  const isSending = formState.isSubmitting || isLeaving;
   const { formError, submit } = useApiSubmit(setError);
   const [couponCode, setCouponCode] = useState("");
   const [pointsToUse, setPointsToUse] = useState(0);
@@ -130,7 +143,7 @@ function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps
       orderKeys.reset();
       clearDraft();
       savePlacedOrder(toPlacedOrder(order));
-      router.push(`/thanh-toan/ket-qua?don=${encodeURIComponent(order.code)}`);
+      onPlaced(order.code);
       void queryClient.invalidateQueries({ queryKey: cartQuery.queryKey });
     }, (error) => {
       // Đơn có thể đã tạo và giỏ đã trống. Tải lại giỏ thì form biến mất, khách không bấm lại được
@@ -146,8 +159,8 @@ function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps
   );
 
   const submitButton = (className: string) => (
-    <Button type="submit" form="dat-hang" variant="buy" size="lg" disabled={isSubmitting || isCalculating || blocked !== null} className={className}>
-      {isSubmitting ? "Đang đặt hàng" : "Đặt hàng"}
+    <Button type="submit" form="dat-hang" variant="buy" size="lg" disabled={isSending || isCalculating || blocked !== null} className={className}>
+      {isSending ? "Đang đặt hàng" : "Đặt hàng"}
     </Button>
   );
 

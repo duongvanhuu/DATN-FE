@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -38,14 +38,17 @@ function Fields({ me, orderCode }: { me: Me | undefined; orderCode: string }) {
     resolver: zodResolver(ticketSchema),
     defaultValues: { type: "QUESTION", orderCode, name: me?.fullName ?? "", email: me?.email ?? "", phone: me?.phone ?? "", subject: "", content: "" },
   });
-  const { errors, isSubmitting } = formState;
+  // Khoá nút tới khi trang của yêu cầu mở xong, bấm lần nữa lúc mạng chậm là ra yêu cầu thứ hai
+  const [isLeaving, startLeaving] = useTransition();
+  const { errors } = formState;
+  const isSubmitting = formState.isSubmitting || isLeaving;
   const { formError, submit } = useApiSubmit(setError);
   const onSubmit = handleSubmit((values) =>
     submit(async () => {
       const { code } = await createTicket({ ...values, attachmentUrls: imageUrls });
       if (!me) return setSent({ code, email: values.email });
       toast.success("Đã gửi, cửa hàng sẽ trả lời bạn ở trang này");
-      router.push(`/tai-khoan/ho-tro/${code}`);
+      startLeaving(() => router.push(`/tai-khoan/ho-tro/${code}`));
     }),
   );
   if (sent) {
