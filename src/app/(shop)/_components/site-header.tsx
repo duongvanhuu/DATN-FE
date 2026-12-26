@@ -21,7 +21,7 @@ export async function SiteHeader() {
       <a href="#noi-dung" className="sr-only z-50 rounded-md bg-card px-4 py-3 focus:not-sr-only focus:absolute focus:top-1.5 focus:left-2.5">
         Tới nội dung chính
       </a>
-      <div className="ring-on-color hidden bg-primary-dark text-xs text-[#d6ebe1] md:block [&_a:hover]:text-[#ffe08a] [&_button:hover]:text-[#ffe08a]">
+      <div className="ring-on-color hidden bg-primary-dark text-xs text-[#d6ebe1] md:block [&_a:hover]:text-highlight-light [&_button:hover]:text-highlight-light">
         <div className="wrap flex min-h-[30px] items-center justify-between gap-5">
           <span className="truncate">{store.address}</span>
           <span className="flex shrink-0 items-center gap-[18px]">
@@ -44,7 +44,7 @@ export async function SiteHeader() {
           <div className="min-w-0 flex-1">
             <SearchBox />
           </div>
-          <a href={`tel:${store.hotline}`} className="hidden h-11 items-center gap-2 text-xs leading-tight whitespace-nowrap hover:text-[#ffe08a] lg:inline-flex">
+          <a href={`tel:${store.hotline}`} className="hidden h-11 items-center gap-2 text-xs leading-tight whitespace-nowrap hover:text-highlight-light lg:inline-flex">
             <Phone size={23} strokeWidth={1.7} aria-hidden="true" />
             <span>
               Gọi mua hàng
@@ -71,7 +71,7 @@ export async function SiteHeader() {
         {/* Lề trái bằng logo cộng nút Danh mục, để từ khoá thẳng hàng với ô tìm */}
         <p className="wrap hidden h-[27px] gap-x-4 pl-[340px] text-xs leading-[18px] whitespace-nowrap lg:flex">
           {QUICK_KEYWORDS.slice(0, 10).map((keyword) => (
-            <Link key={keyword} href={`/tim-kiem?q=${encodeURIComponent(keyword)}`} className="hover:text-[#ffe08a]">
+            <Link key={keyword} href={`/tim-kiem?q=${encodeURIComponent(keyword)}`} className="hover:text-highlight-light">
               {keyword}
             </Link>
           ))}

@@ -16,12 +16,12 @@ export function OrderSteps({ status, isPickup }: { status: Order["status"]; isPi
     <ol aria-label="Các bước của đơn" className="mt-4 flex text-center text-[13px]">
       {steps.map((label, i) => (
         <li key={label} aria-current={i === reached ? "step" : undefined} className="relative flex-1">
-          {i > 0 && <span aria-hidden="true" className={cn("absolute top-[11px] right-1/2 h-0.5 w-full", i <= reached ? "bg-primary" : "bg-[#c9d1cd]")} />}
+          {i > 0 && <span aria-hidden="true" className={cn("absolute top-[11px] right-1/2 h-0.5 w-full", i <= reached ? "bg-primary" : "bg-line")} />}
           <span
             aria-hidden="true"
             className={cn(
               "relative z-1 mx-auto mb-1.5 flex size-6 items-center justify-center rounded-full border-2 text-xs",
-              i <= reached ? "border-primary bg-primary text-white" : "border-[#c9d1cd] bg-card text-muted-foreground",
+              i <= reached ? "border-primary bg-primary text-white" : "border-line bg-card text-muted-foreground",
             )}
           >
             {i <= reached ? <Check size={13} strokeWidth={3.4} /> : i + 1}

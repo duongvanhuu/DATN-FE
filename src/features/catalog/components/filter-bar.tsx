@@ -57,7 +57,7 @@ export function FilterBar({ facets, counts, total, searching = false }: { facets
             aria-pressed={sort === value}
             onClick={() => update({ sort: value })}
             className={cn(
-              "h-[34px] shrink-0 rounded-md max-lg:h-10 border border-[#c9d1cd] px-4 whitespace-nowrap hover:border-primary",
+              "h-[34px] shrink-0 rounded-md max-lg:h-10 border border-line px-4 whitespace-nowrap hover:border-primary",
               sort === value && "border-primary bg-primary text-white",
             )}
           >

@@ -32,7 +32,7 @@ export function RefundList() {
         onChange={(next) => void setFilter({ status: next, page: null })}
       />
       {waiting ? (
-        <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">
+        <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-highlight-dark bg-highlight-soft px-3 py-2">
           <b>{formatNumber(waiting)} đơn đang giữ tiền phải hoàn cho khách</b>
           <Link href="/admin/don-hang?viec=NEEDS_REFUND" className="text-link hover:underline">
             Xem các đơn này

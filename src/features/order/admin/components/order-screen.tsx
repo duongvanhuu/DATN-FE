@@ -83,7 +83,7 @@ function RefundNotice({ order, returns }: { order: AdminOrder; returns: Return[]
   const received = returns.filter(({ status }) => status === "RECEIVED");
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-buy-soft px-3 py-2 text-[#8f150d]">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-buy-soft px-3 py-2 text-buy-dark">
         <p>
           Đang giữ thừa của khách <b>{formatMoney(owed)}</b>, {left > 0 ? "cần hoàn lại" : "đã có lệnh hoàn, chờ tiền tới khách"}.{left > 0 && left < owed && ` Còn ${formatMoney(left)} chưa có lệnh hoàn.`}
           {left > 0 && !canRefund && " Báo người có quyền hoàn tiền."}

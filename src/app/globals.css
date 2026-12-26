@@ -30,6 +30,16 @@
   --highlight: #ffc629;
   --highlight-dark: #ffb400;
   --link: #1457c8;
+  /* Viền của ô chọn và đường nối các bước: đậm hơn --border, nhạt hơn viền ô nhập */
+  --line: #c9d1cd;
+  /* Chữ phụ nhưng vẫn phải dễ đọc trên nền xám, đậm hơn --muted-foreground */
+  --foreground-soft: #434b4f;
+  --highlight-soft: #fff8e1;
+  /* Chữ vàng nhạt khi rê chuột trên nền xanh của đầu trang */
+  --highlight-light: #ffe08a;
+  --star: #f5a300;
+  /* Lớp phủ sau hộp thoại và ngăn kéo */
+  --backdrop: rgb(20 32 27 / 0.45);
 }
 
 @theme inline {
@@ -58,6 +68,12 @@
   --color-highlight: var(--highlight);
   --color-highlight-dark: var(--highlight-dark);
   --color-link: var(--link);
+  --color-line: var(--line);
+  --color-foreground-soft: var(--foreground-soft);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-highlight-light: var(--highlight-light);
+  --color-star: var(--star);
+  --color-backdrop: var(--backdrop);
 
   --font-sans: var(--font-roboto), Arial, sans-serif;
   --font-display: var(--font-kanit), var(--font-roboto), sans-serif;

@@ -19,7 +19,7 @@ export function CartLink({ hasCart = false }: { hasCart?: boolean }) {
     <Link
       href="/gio-hang"
       aria-label={`Giỏ hàng, ${count} mặt hàng`}
-      className="inline-flex h-11 items-center gap-3 pr-1 text-[13px] font-bold whitespace-nowrap hover:text-[#ffe08a]"
+      className="inline-flex h-11 items-center gap-3 pr-1 text-[13px] font-bold whitespace-nowrap hover:text-highlight-light"
     >
       <span className="relative">
         <ShoppingCart size={27} strokeWidth={1.7} />

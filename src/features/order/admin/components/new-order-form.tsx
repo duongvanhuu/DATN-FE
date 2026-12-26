@@ -318,7 +318,7 @@ function Member({ customer, onPick, onClear }: { customer: CustomerRow | null; o
         <span className="block text-[13px] text-muted-foreground">{[customer.email, customer.phone].filter(Boolean).join(", ")}</span>
       </p>
       {customer.groupName && (
-        <p className="mt-2 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">
+        <p className="mt-2 rounded-lg border border-highlight-dark bg-highlight-soft px-3 py-2">
           Khách thuộc nhóm <b>{customer.groupName}</b>. Số tiền ở đây là giá chung, giá của nhóm được áp lúc tạo đơn. Xem lại tổng tiền ở trang đơn rồi hãy báo khách.
         </p>
       )}

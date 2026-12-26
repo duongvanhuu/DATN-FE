@@ -24,8 +24,8 @@ type Chooser = ComponentType<{ current: Pick<ProductCard, "slug" | "name"> | nul
 const STATUS: Record<LineStatus, { label: string; className: string }> = {
   EXACT: { label: "Đúng mã", className: "bg-primary-soft text-primary" },
   PARTIAL: { label: "Gần giống, hãy xem lại", className: "bg-highlight font-medium" },
-  NONE: { label: "Chưa có món", className: "bg-buy-soft text-[#b0170e]" },
-  GONE: { label: "Hãy chọn món khác", className: "bg-buy-soft text-[#b0170e]" },
+  NONE: { label: "Chưa có món", className: "bg-buy-soft text-buy-dark" },
+  GONE: { label: "Hãy chọn món khác", className: "bg-buy-soft text-buy-dark" },
   MANUAL: { label: "Bạn đã chọn", className: "bg-primary-soft text-primary" },
 };
 

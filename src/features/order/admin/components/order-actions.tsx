@@ -33,7 +33,7 @@ export function OrderActions({ order }: { order: AdminOrder }) {
   return (
     <section aria-label="Xử lý đơn" className="flex flex-col gap-3 rounded-lg bg-card p-4">
       {order.cancelRequestedAt && (
-        <div className="rounded-lg border border-highlight-dark bg-[#fff8e1] p-3">
+        <div className="rounded-lg border border-highlight-dark bg-highlight-soft p-3">
           <p>
             <b>Khách xin huỷ đơn</b> lúc {formatDateTime(order.cancelRequestedAt)}. Lý do nằm trong lịch sử đơn. Trả lời khách trước thì mới giao hàng đi được.
           </p>

@@ -31,7 +31,7 @@ export function QuantityField({ value, onChange, rule, label, max }: { value: nu
             // Enter cũng là gõ xong: rời ô để chạy onValueCommitted
             if (event.key === "Enter") event.currentTarget.blur();
           }}
-          className="w-[68px] border-x border-[#c9d1cd] text-center text-[15px] tabular-nums outline-offset-[-2px]"
+          className="w-[68px] border-x border-line text-center text-[15px] tabular-nums outline-offset-[-2px]"
         />
         <NumberField.Increment aria-label="Thêm" className={button}>
           <Plus size={16} />

@@ -39,7 +39,7 @@ export function PriceTable({ tabs }: { tabs: PriceTab[] }) {
           <ul className="flex flex-wrap gap-[5px] px-3 py-3">
             {tab.all.map(({ label, sku }) => (
               <li key={sku}>
-                <Link href={`/san-pham/${tab.slug}?sku=${sku}`} className="block rounded-md border border-[#c9d1cd] px-2 text-[13px] leading-[25px] hover:border-primary hover:text-primary max-sm:leading-8">
+                <Link href={`/san-pham/${tab.slug}?sku=${sku}`} className="block rounded-md border border-line px-2 text-[13px] leading-[25px] hover:border-primary hover:text-primary max-sm:leading-8">
                   {label}
                 </Link>
               </li>

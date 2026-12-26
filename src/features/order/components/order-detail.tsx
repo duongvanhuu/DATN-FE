@@ -127,7 +127,7 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
         <span className="text-[13px] text-muted-foreground">Đặt lúc {formatDateTime(order.placedAt)}</span>
       </div>
       <p className="mt-2">{orderMessage(order)}</p>
-      {isCancelRequested(order) && <p className="mt-2 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">Bạn đã xin huỷ đơn, cửa hàng đang xem và sẽ trả lời qua email.</p>}
+      {isCancelRequested(order) && <p className="mt-2 rounded-lg border border-highlight-dark bg-highlight-soft px-3 py-2">Bạn đã xin huỷ đơn, cửa hàng đang xem và sẽ trả lời qua email.</p>}
       {status !== "CANCELLED" && status !== "RETURNED" && <OrderSteps status={status} isPickup={order.fulfillmentType === "PICKUP"} />}
       {openForm === null && (
         <div className="mt-4 flex flex-wrap gap-2 empty:hidden">

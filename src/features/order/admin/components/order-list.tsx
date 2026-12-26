@@ -85,7 +85,7 @@ export function OrderList() {
         onChange={(status) => change({ status })}
       />
       {cancelRequests ? (
-        <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">
+        <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-highlight-dark bg-highlight-soft px-3 py-2">
           <b>{formatNumber(cancelRequests)} khách đang xin huỷ đơn</b>
           {filter.flag !== "CANCEL_REQUESTED" && (
             <Button variant="link" size="inline" onClick={() => change({ ...EMPTY, flag: "CANCEL_REQUESTED" })}>
@@ -152,7 +152,7 @@ export function OrderList() {
       <FormError className="mb-3">{error?.message}</FormError>
       {picked.length > 0 && <BulkBar rows={picked} canProcess={canProcess} onFailures={setFailures} onClear={() => setSelected([])} />}
       {failures.length > 0 && (
-        <div role="alert" className="mb-3 rounded-lg bg-buy-soft px-3 py-2 text-[#8f150d]">
+        <div role="alert" className="mb-3 rounded-lg bg-buy-soft px-3 py-2 text-buy-dark">
           {failures.length} đơn chưa làm được:
           <ul className="list-inside list-disc">
             {failures.map(({ key, message }) => (

@@ -122,7 +122,7 @@ function Facts({ product }: { product: ProductDetail }) {
         <span className="inline-flex items-center gap-1">
           <span className="sr-only">Điểm </span>
           <b className="text-foreground">{formatRating(product.ratingAvg)}</b>
-          <Star size={13} className="fill-[#f5a300] text-[#f5a300]" aria-hidden="true" />
+          <Star size={13} className="fill-star text-star" aria-hidden="true" />
           <span className="sr-only">trên 5 sao</span>
         </span>
       )}

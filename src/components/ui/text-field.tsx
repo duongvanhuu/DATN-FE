@@ -95,7 +95,7 @@ export function TextAreaField({ label, error, hint, className, ...textarea }: Co
 /** Lỗi chung của cả form, khi không thuộc về ô nào. */
 export function FormError({ children, className }: { children: string | null | undefined; className?: string }) {
   return (
-    <p role="alert" className={cn("rounded-md bg-buy-soft px-3 py-2 text-[#8f150d]", className, !children && "hidden")}>
+    <p role="alert" className={cn("rounded-md bg-buy-soft px-3 py-2 text-buy-dark", className, !children && "hidden")}>
       {children}
     </p>
   );

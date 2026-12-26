@@ -38,7 +38,7 @@ export function Banner({ slides }: { slides: Slide[] }) {
             aria-pressed={i === selected}
             onClick={() => embla?.scrollTo(i)}
             className={cn(
-              "min-h-11 min-w-0 flex-1 border-b-3 border-transparent px-2 py-1 text-xs leading-[1.35] text-[#434b4f] hover:text-primary",
+              "min-h-11 min-w-0 flex-1 border-b-3 border-transparent px-2 py-1 text-xs leading-[1.35] text-foreground-soft hover:text-primary",
               i === selected && "border-primary text-primary",
             )}
           >

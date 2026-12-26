@@ -14,7 +14,7 @@ export function About() {
         <h2 className="text-[15px] font-bold">Khách hay tìm</h2>
         <ul className="mt-1.5 flex flex-wrap gap-y-1 text-muted-foreground max-sm:leading-8">
           {KEYWORDS.map((keyword) => (
-            <li key={keyword} className="mr-3 border-r border-[#c9d1cd] pr-3 last:border-0">
+            <li key={keyword} className="mr-3 border-r border-line pr-3 last:border-0">
               <Link href={`/tim-kiem?q=${encodeURIComponent(keyword)}`} className="hover:text-primary">
                 {keyword}
               </Link>
@@ -22,11 +22,11 @@ export function About() {
           ))}
         </ul>
         <h1 className="mt-4 text-base font-bold">Linh kiện điện tử, module và kit cho sinh viên, thợ sửa và xưởng nhỏ</h1>
-        <p className="mt-1 text-[#434b4f]">
+        <p className="mt-1 text-foreground-soft">
           Cửa hàng bán lẻ từ một con điện trở đến cả bộ linh kiện cho đồ án: board Arduino, ESP32, STM32, cảm biến, IC, linh kiện thụ động, nguồn và dụng cụ hàn. Mỗi mặt hàng ghi rõ mã, thông số, số còn trong
           kho và giá theo số lượng.
         </p>
-        <details className="text-[#434b4f]">
+        <details className="text-foreground-soft">
           <summary className="w-fit py-1.5 text-link">Đọc thêm</summary>
           <h2 className="font-bold">Chọn board nào cho đồ án đầu tiên?</h2>
           <p>

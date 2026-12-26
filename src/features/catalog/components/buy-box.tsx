@@ -69,7 +69,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
           {discount > 0 && variant.compareAtPrice && (
             <>
               <s className="text-muted-foreground">{formatMoney(variant.compareAtPrice)}</s>
-              <b className="bg-buy-soft px-1.5 text-[13px] text-[#b0170e]">-{discount}%</b>
+              <b className="bg-buy-soft px-1.5 text-[13px] text-buy-dark">-{discount}%</b>
             </>
           )}
         </p>
@@ -223,7 +223,7 @@ function OptionPicker({ productName, option, index, variants, offers, current, o
               title={isExact ? undefined : "Loại này không bán cùng lựa chọn đang có, bấm để đổi sang loại gần nhất"}
               onClick={(event) => onPlainClick(event, () => onPick(variant))}
               className={cn(
-                "inline-flex min-h-[38px] min-w-14 items-center justify-center gap-2 rounded-md border border-[#c9d1cd] px-3 text-[13px] hover:border-primary max-md:min-h-10",
+                "inline-flex min-h-[38px] min-w-14 items-center justify-center gap-2 rounded-md border border-line px-3 text-[13px] hover:border-primary max-md:min-h-10",
                 isCurrent && "border-primary bg-[#f3faf6] font-medium shadow-[inset_0_0_0_1px_var(--primary)]",
                 !isExact && "border-dashed text-muted-foreground",
                 isSoldOut && "bg-muted text-muted-foreground",

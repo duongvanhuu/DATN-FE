@@ -12,7 +12,7 @@ export const DrawerClose = Base.Close;
 export function DrawerContent({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) {
   return (
     <Base.Portal>
-      <Base.Backdrop className="fixed inset-0 z-40 bg-[#14201b]/45 transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+      <Base.Backdrop className="fixed inset-0 z-40 bg-backdrop transition-opacity duration-300 data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <Base.Viewport className="fixed inset-0 z-40 flex items-end">
         <Base.Popup className="flex max-h-[85dvh] w-full translate-y-(--drawer-swipe-movement-y) flex-col rounded-t-xl bg-card transition-transform duration-300 outline-none data-ending-style:translate-y-full data-starting-style:translate-y-full data-swiping:transition-none">
           <div className="flex items-center justify-between border-b py-1.5 pr-1.5 pl-3.5">

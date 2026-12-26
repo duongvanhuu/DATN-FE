@@ -36,7 +36,7 @@ export function ConfirmDialog({ open, onClose, ...question }: Question & { open:
 function Popup({ title, description, confirmLabel, onConfirm }: Question) {
   return (
     <AlertDialog.Portal>
-      <AlertDialog.Backdrop className="fixed inset-0 z-40 bg-[#14201b]/45 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
+      <AlertDialog.Backdrop className="fixed inset-0 z-40 bg-backdrop transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0" />
       <AlertDialog.Popup className="pop-in fixed top-1/2 left-1/2 z-40 w-[min(400px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 rounded-lg bg-card p-5 shadow-pop outline-none">
         <AlertDialog.Title className="text-lg font-bold">{title}</AlertDialog.Title>
         {description && <AlertDialog.Description className="mt-1 text-muted-foreground">{description}</AlertDialog.Description>}

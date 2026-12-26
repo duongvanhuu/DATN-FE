@@ -52,7 +52,7 @@ function Request({ request, place }: { request: Return; place: Order["returnLoca
       </p>
       {status === "REQUESTED" && <p className="mt-2">Cửa hàng đang xem yêu cầu. Bạn giữ hàng lại, chưa gửi đi vội.</p>}
       {status === "APPROVED" && (
-        <div className="mt-2 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">
+        <div className="mt-2 rounded-lg border border-highlight-dark bg-highlight-soft px-3 py-2">
           <p>
             Gửi hàng về, hoặc mang tới{" "}
             {place ? (

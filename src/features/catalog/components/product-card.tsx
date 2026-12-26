@@ -41,7 +41,7 @@ export function ProductCard({ product, eager = false, morphs = false, className 
       <div className="relative">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
           {morphs ? <ViewTransition {...imageTransition(product.id)}>{image}</ViewTransition> : image}
-          {discount > 0 && <span className="absolute top-0 right-0 bg-buy-soft px-1.5 py-0.5 text-xs font-bold text-[#b0170e]">-{discount}%</span>}
+          {discount > 0 && <span className="absolute top-0 right-0 bg-buy-soft px-1.5 py-0.5 text-xs font-bold text-buy-dark">-{discount}%</span>}
           {!product.inStock && <span className="absolute bottom-2 left-0 rounded-r-full bg-muted-foreground py-0.5 pr-3 pl-1.5 text-[11px] font-medium text-white">Hết hàng</span>}
         </Link>
         <WishlistIcon productId={product.id} name={product.name} />
@@ -60,7 +60,7 @@ export function ProductCard({ product, eager = false, morphs = false, className 
             </span>
           )}
           {product.specs.slice(0, matched ? 1 : 2).map((spec) => (
-            <span key={spec.code} title={spec.name} className="rounded-sm bg-muted px-1.5 text-[11px] leading-5 whitespace-nowrap text-[#434b4f] last:truncate">
+            <span key={spec.code} title={spec.name} className="rounded-sm bg-muted px-1.5 text-[11px] leading-5 whitespace-nowrap text-foreground-soft last:truncate">
               {spec.text}
             </span>
           ))}
@@ -74,7 +74,7 @@ export function ProductCard({ product, eager = false, morphs = false, className 
         <div className="mt-auto flex items-center gap-1 pt-1 text-xs text-muted-foreground">
           {product.ratingCount > 0 && (
             <>
-              <Star size={13} className="fill-[#f5a300] text-[#f5a300]" aria-hidden="true" />
+              <Star size={13} className="fill-star text-star" aria-hidden="true" />
               <span className="sr-only">Điểm đánh giá </span>
               {formatRating(product.ratingAvg)}
             </>
