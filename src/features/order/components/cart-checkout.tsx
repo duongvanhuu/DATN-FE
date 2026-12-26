@@ -20,7 +20,7 @@ import { useApiSubmit } from "@/lib/use-api-submit";
 import { linesToOrder, needsFixing, toItems } from "../cart";
 import { type Checkout, checkoutSchema, type CheckoutValues, createOrderKeys, isNetworkError, paymentOptions, type PaymentMethod, sendOrder, toOrderRequest, toQuoteRequest, withFormFields } from "../checkout";
 import { clearDraft, loadDraft, saveDraft } from "../checkout-draft";
-import { cartQuery, placeOrder, useCart, useIsCartChanging, useQuote } from "../hooks";
+import { cartQuery, placeOrder, setOrderUnsure, useCart, useIsCartChanging, useQuote } from "../hooks";
 import { savePlacedOrder, toPlacedOrder } from "../placed-order";
 import { CartLines } from "./cart-lines";
 import { CouponBox } from "./coupon-box";
@@ -113,6 +113,8 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
   const [fulfillmentType, shippingAddress, warehouseId] = useWatch({ control, name: ["fulfillmentType", "shippingAddress", "warehouseId"] });
   const isPickup = fulfillmentType === "PICKUP";
 
+  // Rời trang rồi thì không còn form nào để giữ
+  useEffect(() => () => setOrderUnsure(false), []);
   useEffect(() => form.subscribe({ formState: { values: true }, callback: ({ values }) => saveDraft(owner, values) }), [form, owner]);
 
   const lines = linesToOrder(cart.items);
@@ -137,9 +139,11 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
       if (!quote || !method) return;
       const body = toOrderRequest(checkout, items, quote, method);
       const key = orderKeys.keyFor(body);
+      setOrderUnsure(true);
       const order = await sendOrder(() => placeOrder(body, key)).catch((error: unknown) => {
         throw withFormFields(error);
       });
+      setOrderUnsure(false);
       orderKeys.reset();
       clearDraft();
       savePlacedOrder(toPlacedOrder(order));
@@ -148,6 +152,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
     }, (error) => {
       // Đơn có thể đã tạo và giỏ đã trống. Tải lại giỏ thì form biến mất, khách không bấm lại được
       if (isNetworkError(error)) return;
+      setOrderUnsure(false);
       const { code } = error;
       // Khách phải đọc và đồng ý lại bản chính sách mới
       if (code === "POLICY_OUTDATED") setValue("accepted", false);

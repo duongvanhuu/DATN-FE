@@ -10,11 +10,21 @@ import { useSharedQuery } from "@/lib/use-shared-query";
 
 /* Giỏ hàng */
 
+let isOrderUnsure = false;
+/**
+ * Đã bấm Đặt hàng mà chưa có câu trả lời, hoặc mạng đứt nên không biết đơn vào chưa. Trong lúc này không tự tải lại giỏ:
+ * giỏ có thể đã trống, form biến mất trước khi khách kịp bấm lại để hỏi kết quả.
+ */
+export const setOrderUnsure = (value: boolean) => {
+  isOrderUnsure = value;
+};
+
 export const cartQuery = queryOptions<Cart, ApiError>({
   queryKey: ["cart"],
   queryFn: async () => (await unwrap(api.GET("/cart"))).data,
-  // Mạng đứt lúc đang đặt hàng rồi có lại: tải giỏ ngay thì giỏ đã trống, form biến mất trước khi khách kịp bấm lại
-  refetchOnReconnect: false,
+  refetchOnReconnect: () => !isOrderUnsure,
+  // Đặt hàng ở tab khác rồi quay lại tab này thì phải thấy giỏ đã trống, không thì bấm Đặt hàng lần nữa là ra đơn thứ hai
+  refetchOnWindowFocus: () => (isOrderUnsure ? false : "always"),
 });
 
 export const useCart = (options?: { enabled?: boolean; refetchOnMount?: "always" }) => useSharedQuery({ ...cartQuery, ...options });
