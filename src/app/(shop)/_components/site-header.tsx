@@ -21,7 +21,7 @@ export async function SiteHeader() {
       <a href="#noi-dung" className="sr-only z-50 rounded-md bg-card px-4 py-3 focus:not-sr-only focus:absolute focus:top-1.5 focus:left-2.5">
         Tới nội dung chính
       </a>
-      <div className="ring-on-color hidden bg-primary-dark text-xs text-[#d6ebe1] md:block [&_a:hover]:text-highlight-light [&_button:hover]:text-highlight-light">
+      <div className="ring-on-color hidden bg-primary-dark text-xs text-[#d6ebe1] md:block [&_a]:py-1.5 [&_a:hover]:text-highlight-light [&_button]:py-1.5 [&_button:hover]:text-highlight-light">
         <div className="wrap flex min-h-[30px] items-center justify-between gap-5">
           <span className="truncate">{store.address}</span>
           <span className="flex shrink-0 items-center gap-[18px]">

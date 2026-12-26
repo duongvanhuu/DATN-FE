@@ -26,7 +26,7 @@ export function CartLink({ hasCart = false }: { hasCart?: boolean }) {
         {count > 0 && (
           <span
             key={seen.bumps} // Khoá mới thì hoạt ảnh chạy lại từ đầu
-            className={cn("absolute -top-1.5 -right-2 min-w-[18px] rounded-full border border-primary bg-highlight px-1 text-center text-[11px] leading-[17px] text-foreground", seen.bumps > 0 && "animate-bump")}
+            className={cn("absolute -top-1.5 -right-2 min-w-[18px] rounded-full border border-primary bg-highlight px-1 text-center text-xs leading-[17px] text-foreground", seen.bumps > 0 && "animate-bump")}
           >
             {count}
           </span>
