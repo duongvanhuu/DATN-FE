@@ -13,6 +13,7 @@ import type {
   BrandInput,
   BulkProductPatch,
   BulkResult,
+  BundlePart,
   CategoryInput,
   CategorySpecInput,
   ImageMatch,
@@ -83,6 +84,24 @@ export const useSaveRelations = (productId: number) =>
   useSaveProductPart<ProductRelation[]>(productId, async (relations) => ({
     relations: (await unwrap(api.PUT("/admin/products/{productId}/relations", { ...partOf(productId), body: { relations } }))).data,
   }));
+
+/** Danh sách rỗng thì sản phẩm về lại hàng thường. Lỗi hiện ngay ở mục bộ kit, vì phải chỉ ra món nào sai. */
+export function useSaveBundleItems(productId: number) {
+  const queryClient = useQueryClient();
+  const refresh = useAfterSave(["admin", "products"]);
+  return useMutation<BundlePart[], ApiError, BundlePart[]>({
+    mutationFn: async (parts) => {
+      const items = parts.map(({ bundleVariantId, componentVariantId, quantity }) => ({ bundleVariantId, componentVariantId, quantity }));
+      return (await unwrap(api.PUT("/admin/products/{productId}/bundle-items", { ...partOf(productId), body: { items } }))).data;
+    },
+    onSuccess: (bundleItems) => {
+      const productType = bundleItems.length > 0 ? "BUNDLE" : "STANDARD";
+      queryClient.setQueryData<AdminProduct>(["admin", "product", productId], (product) => product && { ...product, bundleItems, productType });
+      toast.success(bundleItems.length > 0 ? "Đã lưu bộ kit" : "Đã chuyển về hàng thường");
+      void refresh();
+    },
+  });
+}
 
 export function useBulkPatchProducts() {
   const refresh = useAfterSave(["admin", "products"]);

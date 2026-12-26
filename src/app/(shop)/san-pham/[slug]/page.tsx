@@ -17,7 +17,7 @@ import type { ProductDetail } from "@/lib/api-types";
 import { formatCompact, formatMoney, formatNumber, formatRating } from "@/lib/format";
 
 import { DeliveryInfo, Promises } from "./_components/delivery-info";
-import { Documents, Specs } from "./_components/product-info";
+import { BundleContents, Documents, Specs } from "./_components/product-info";
 import { RelatedProducts } from "./_components/related-products";
 import { BestInGroup, SimilarProducts } from "./_components/similar-products";
 
@@ -92,6 +92,7 @@ async function ProductContent({ params }: Pick<Props, "params">) {
         </aside>
         <div className="flex min-w-0 flex-col gap-2.5 max-lg:order-4">
           <Promises warrantyMonths={product.warrantyMonths} />
+          {product.bundleItems.length > 0 && <BundleContents product={product} />}
           {product.specs.length > 0 && <Specs specs={product.specs} />}
           {product.documents.length > 0 && <Documents documents={product.documents} />}
           {product.descriptionHtml && (

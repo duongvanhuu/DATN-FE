@@ -8,6 +8,7 @@ import { useCan } from "@/features/account/hooks";
 
 import { categorySpecsQuery, useAdminProduct, useSpecDefinitions } from "../hooks";
 import { copyProduct, emptyProduct, toFormValues, withCategorySpecs } from "../product-form-values";
+import { BundleEditor } from "./bundle-editor";
 import { ProductForm } from "./product-form";
 import { ProductLinks } from "./product-links";
 
@@ -35,7 +36,14 @@ export function ProductEditor({ productId, copyFrom }: { productId?: number; cop
         initial={{ ...values, specs: withCategorySpecs(values.specs, categorySpecs.data) }}
         definitions={definitions.data}
       />
-      {saved && <ProductLinks product={saved} canWrite={canWrite} />}
+      {saved && (
+        <>
+          <ProductLinks product={saved} canWrite={canWrite} />
+          <div className="mt-3">
+            <BundleEditor product={saved} canWrite={canWrite} />
+          </div>
+        </>
+      )}
     </>
   );
 }

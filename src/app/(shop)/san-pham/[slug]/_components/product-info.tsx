@@ -1,4 +1,53 @@
-import type { Document, SpecValue } from "@/lib/api-types";
+import Link from "next/link";
+
+import type { BundlePart, Document, ProductDetail, SpecValue } from "@/lib/api-types";
+import { formatNumber } from "@/lib/format";
+
+/** Bộ có nhiều loại, như cơ bản và nâng cao, thì mỗi loại một danh sách. */
+export function BundleContents({ product: { bundleItems, variants } }: { product: ProductDetail }) {
+  const kits = variants.map((variant) => ({ ...variant, parts: bundleItems.filter((part) => part.bundleVariantId === variant.id) })).filter(({ parts }) => parts.length > 0);
+  return (
+    <section className="bg-card px-4 pt-3.5 pb-4 lg:rounded-lg">
+      <h2 className="text-[17px] font-bold">Trong bộ có gì</h2>
+      {kits.map(({ id, name, parts }) => (
+        <div key={id} className="mt-2.5">
+          {kits.length > 1 && <h3 className="mb-1.5 font-medium">{name}</h3>}
+          <table className="w-full border-t">
+            <thead className="sr-only">
+              <tr>
+                <th>Món</th>
+                <th>Số lượng</th>
+              </tr>
+            </thead>
+            <tbody>
+              {parts.map((part) => (
+                <Part key={part.componentVariantId} {...part} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Part({ slug, name, variantName, quantity }: BundlePart) {
+  return (
+    <tr className="border-b">
+      <td className="py-2 pr-3">
+        {slug ? (
+          <Link href={`/san-pham/${slug}`} className="hover:text-primary hover:underline">
+            {name}
+          </Link>
+        ) : (
+          name
+        )}
+        {variantName && <span className="block text-[13px] text-muted-foreground">{variantName}</span>}
+      </td>
+      <td className="py-2 text-right align-top font-medium whitespace-nowrap tabular-nums">× {formatNumber(quantity)}</td>
+    </tr>
+  );
+}
 
 export function Specs({ specs }: { specs: SpecValue[] }) {
   return (
