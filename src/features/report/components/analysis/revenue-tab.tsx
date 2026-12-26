@@ -6,10 +6,10 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { formatMoney, formatPercent } from "@/lib/format";
 
 import { useRevenueReport } from "../../hooks";
-import { compareParam } from "../../period";
+import { compareParam, tooLongForDays } from "../../period";
 import { pointLabels } from "../../point-labels";
 import { GROUPS, rowLabel, toTabbedText } from "../../report-table";
-import { comparisonName, dayCount, percentChange, pointInterval } from "../../series";
+import { comparisonName, percentChange, pointInterval } from "../../series";
 import type { Period } from "../../use-period";
 import { Panel } from "../panel";
 import { Choice } from "../period-picker";
@@ -33,9 +33,8 @@ function tick(key: string, groupBy: Time) {
 export function RevenueTab({ period }: { period: Period }) {
   const { range, compare, preset } = period;
   const [picked, setPicked] = useQueryState("theo", parseAsStringLiteral(TIMES).withOptions({ history: "push" }));
-  // Xem theo ngày tối đa 366 ngày, dài hơn thì backend từ chối
-  const tooLongForDays = dayCount(range) > 366;
-  const groupBy: Time = picked && !(picked === "day" && tooLongForDays) ? picked : pointInterval(range);
+  const noDays = tooLongForDays(range);
+  const groupBy: Time = picked && !(picked === "day" && noDays) ? picked : pointInterval(range);
   const query = useRevenueReport(range, groupBy, compareParam(compare));
   const than = comparisonName(preset, compare);
 
@@ -49,7 +48,7 @@ export function RevenueTab({ period }: { period: Period }) {
         action={
           <div className="flex text-[13px]" role="group" aria-label="Mỗi cột là một">
             {TIMES.map((key) => (
-              <Choice key={key} isOn={groupBy === key} disabled={key === "day" && tooLongForDays} onClick={() => void setPicked(key)} className={cn("h-9 px-2.5 disabled:cursor-not-allowed disabled:opacity-45")}>
+              <Choice key={key} isOn={groupBy === key} disabled={key === "day" && noDays} title={key === "day" && noDays ? "Xem theo ngày tối đa 92 ngày" : undefined} onClick={() => void setPicked(key)} className={cn("h-9 px-2.5 disabled:cursor-not-allowed disabled:opacity-45")}>
                 {GROUPS[key]}
               </Choice>
             ))}

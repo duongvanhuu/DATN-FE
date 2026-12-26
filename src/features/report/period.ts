@@ -44,6 +44,32 @@ export function rangeProblem({ from, to }: Range, today: string): string | null 
   return null;
 }
 
+const dayCountOf = ({ from, to }: Range) => (Date.parse(to) - Date.parse(from)) / DAY + 1;
+
+/** Dài hơn một năm thì "cùng kỳ năm trước" chồng lên chính khoảng đang xem, phần trăm ra con số vô nghĩa. */
+const overlapsLastYear = (range: Range) => dayCountOf(range) > 366;
+
+/**
+ * Xem từ 1/1 tới quá quý một thì "kỳ trước" cũng là những ngày ấy của năm trước (backend so theo lịch).
+ * Trong quý một thì không: lúc đó kỳ trước là tháng hay quý trước.
+ */
+const bothAreLastYear = ({ from, to }: Range) => from.endsWith("-01-01") && to.slice(0, 4) === from.slice(0, 4) && to.slice(5, 7) > "03";
+
+/** Các lựa chọn so sánh có nghĩa cho khoảng này. Hai lựa chọn trùng nhau thì chỉ đưa ra một. */
+export function compareOptions(range: Range) {
+  const all = (Object.keys(COMPARES) as Compare[]).map((value) => ({ value, label: COMPARES[value], isDisabled: value === "nam-truoc" && overlapsLastYear(range) }));
+  return bothAreLastYear(range) ? all.filter(({ value }) => value === "nam-truoc") : all;
+}
+
+/** Thứ thật sự đem ra so: cái ghi trên URL nếu chọn được, không thì cái còn lại. */
+export function resolveCompare(range: Range, wanted: Compare): Compare {
+  const usable = compareOptions(range).filter(({ isDisabled }) => !isDisabled);
+  return usable.some(({ value }) => value === wanted) ? wanted : usable[0].value;
+}
+
+/** Vẽ từng ngày tối đa một quý: dài hơn thì mỗi cột chỉ còn một, hai điểm ảnh. */
+export const tooLongForDays = (range: Range) => dayCountOf(range) > 92;
+
 export const describeRange = ({ from, to }: Range) => (from === to ? formatDate(from) : `${formatDate(from)} – ${formatDate(to)}`);
 
 const timeOfDay = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });

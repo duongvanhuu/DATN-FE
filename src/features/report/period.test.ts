@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addDays, describePrevious, presetRange, rangeProblem } from "./period";
+import { addDays, compareOptions, describePrevious, presetRange, rangeProblem, resolveCompare, tooLongForDays } from "./period";
 
 describe("presetRange", () => {
   it.each([
@@ -45,4 +45,31 @@ describe("describePrevious", () => {
     expect(describePrevious({ previousFrom: "2026-11-30T17:00:00Z", previousTo: "2026-12-24T02:15:00Z" }, true)).toBe("01/12/2026 – 24/12/2026, tính tới 09:14 cho bằng hôm nay");
     expect(describePrevious({ previousFrom: "2026-12-23T17:00:00Z", previousTo: "2026-12-24T02:15:00Z" }, true)).toBe("24/12/2026, tính tới 09:14 cho bằng hôm nay");
   });
+});
+
+describe("compareOptions", () => {
+  const usable = (from: string, to: string) => compareOptions({ from, to }).filter((option) => !option.isDisabled).map((option) => option.value);
+  it("offers both for an ordinary range", () => {
+    expect(usable("2026-12-01", "2026-12-27")).toEqual(["ky-truoc", "nam-truoc"]);
+    expect(usable("2025-12-27", "2026-12-27")).toEqual(["ky-truoc", "nam-truoc"]);
+  });
+  it("locks last year when the range is longer than 366 days, even if the link asks for it", () => {
+    const range = { from: "2025-01-01", to: "2026-12-27" };
+    expect(compareOptions(range).map((option) => [option.value, option.isDisabled])).toEqual([
+      ["ky-truoc", false],
+      ["nam-truoc", true],
+    ]);
+    expect(resolveCompare(range, "nam-truoc")).toBe("ky-truoc");
+  });
+  it("offers a single choice when both mean the same days", () => {
+    expect(compareOptions({ from: "2026-01-01", to: "2026-12-27" }).map((option) => option.value)).toEqual(["nam-truoc"]);
+    expect(resolveCompare({ from: "2026-01-01", to: "2026-12-27" }, "ky-truoc")).toBe("nam-truoc");
+    // Trong quý một thì kỳ trước là tháng 12 hay quý trước
+    expect(usable("2026-01-01", "2026-03-31")).toEqual(["ky-truoc", "nam-truoc"]);
+  });
+});
+
+it("draws day by day for up to 92 days", () => {
+  expect(tooLongForDays({ from: "2026-10-01", to: "2026-12-31" })).toBe(false);
+  expect(tooLongForDays({ from: "2026-09-30", to: "2026-12-31" })).toBe(true);
 });

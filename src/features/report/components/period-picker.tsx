@@ -5,13 +5,13 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { type Compare, COMPARES, describeRange, type Preset, PRESETS, rangeProblem } from "../period";
+import { type Compare, compareOptions, describeRange, type Preset, PRESETS, rangeProblem } from "../period";
 import type { Period } from "../use-period";
 
 const DATE = "h-10 rounded-md border border-input bg-card px-2.5";
 
 /** Một hàng lọc cho mọi khối bên dưới, để các con số luôn nói về cùng một khoảng ngày. */
-export function PeriodPicker({ today, preset, range, compare, setPreset, setCustom, setCompare, hasCompare = true }: Period & { hasCompare?: boolean }) {
+export function PeriodPicker({ today, preset, range, problem, compare, setPreset, setCustom, setCompare, hasCompare = true }: Period & { hasCompare?: boolean }) {
   const [isOpen, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isCustom = preset === null;
@@ -67,10 +67,15 @@ export function PeriodPicker({ today, preset, range, compare, setPreset, setCust
       ) : (
         <span className="text-muted-foreground">{describeRange(range)}</span>
       )}
+      {problem && !isCustom && !isOpen && (
+        <span role="alert" className="text-buy">
+          {problem}. Đang hiện {PRESETS[preset].toLowerCase()}.
+        </span>
+      )}
       {hasCompare && (
         <select aria-label="So sánh" value={compare} onChange={(event) => setCompare(event.target.value as Compare)} className="h-10 rounded-md border border-input bg-card px-2.5">
-          {Object.entries(COMPARES).map(([value, label]) => (
-            <option key={value} value={value}>
+          {compareOptions(range).map(({ value, label, isDisabled }) => (
+            <option key={value} value={value} disabled={isDisabled}>
               {label}
             </option>
           ))}
