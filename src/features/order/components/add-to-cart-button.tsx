@@ -1,5 +1,6 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, ShoppingCart } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -13,6 +14,7 @@ import { useAddCartItem } from "../hooks";
  */
 export function useAddToCart() {
   const add = useAddCartItem();
+  const queryClient = useQueryClient();
   const [addedId, setAddedId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -39,7 +41,11 @@ export function useAddToCart() {
               ),
             });
           },
-          onError: (error) => toast.error(error.message),
+          onError: (error) => {
+            toast.error(error.message);
+            // Người khác vừa mua mất. Hỏi lại số còn để trang sản phẩm đổi theo, thay vì vẫn ghi "Còn 1"
+            if (error.code === "OUT_OF_STOCK") void queryClient.invalidateQueries({ queryKey: ["offers"] });
+          },
         },
       ),
   };
