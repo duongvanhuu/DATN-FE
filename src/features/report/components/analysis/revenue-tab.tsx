@@ -9,7 +9,7 @@ import { useRevenueReport } from "../../hooks";
 import { compareParam, tooLongForDays } from "../../period";
 import { pointLabels } from "../../point-labels";
 import { GROUPS, rowLabel, toTabbedText } from "../../report-table";
-import { comparisonName, percentChange, pointInterval } from "../../series";
+import { comparisonName, dayCount, percentChange, pointInterval } from "../../series";
 import type { Period } from "../../use-period";
 import { Panel } from "../panel";
 import { Choice } from "../period-picker";
@@ -68,7 +68,11 @@ export function RevenueTab({ period }: { period: Period }) {
                 Cả kỳ {formatMoney(report.total.netRevenue)}, {moved}.
                 {rows.length > 1 && ` Cao nhất là ${by === "month" ? "tháng " : by === "year" ? "năm " : ""}${rowLabel(best, by)} với ${formatMoney(best.netRevenue)}.`}
               </p>
-              <TrendChart points={points} format={formatMoney} unit={GROUPS[by]} previousName={compare === "nam-truoc" ? "Năm trước" : "Kỳ trước"} />
+              {rows.length === 1 && dayCount(range) < 7 ? (
+                <p className="text-muted-foreground">Cả kỳ chỉ có một cột nên không vẽ biểu đồ. Chọn Tuần này hoặc dài hơn để thấy đi lên hay đi xuống.</p>
+              ) : (
+                <TrendChart points={points} format={formatMoney} unit={GROUPS[by]} previousName={compare === "nam-truoc" ? "Năm trước" : "Kỳ trước"} />
+              )}
             </>
           );
         }}

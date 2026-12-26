@@ -8,9 +8,10 @@ import type { ProductTrend } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 
 import { useTrends } from "../hooks";
-import { compareParam } from "../period";
-import { comparisonName } from "../series";
+import { compareParam, describeRange } from "../period";
+import { comparisonName, previousRange } from "../series";
 import { sparklinePoints } from "../sparkline";
+import { changeText, trendRange } from "../trend-items";
 import type { Period } from "../use-period";
 import { LoadError } from "./panel";
 
@@ -18,7 +19,8 @@ const EMPTY = "Chưa món nào đủ 3 đơn để so. Chọn khoảng dài hơn
 
 /** Món nào đang lên, món nào đang xuống: lượng đặt của kỳ này so với kỳ so sánh, kèm đường 8 tuần. */
 export function Trends({ period, limit, className }: { period: Period; limit: number; className?: string }) {
-  const { range, compare, preset } = period;
+  const { compare, preset, today } = period;
+  const { range, isWidened } = trendRange(period.range);
   const { data, error, isPlaceholderData, refetch } = useTrends({ ...range, compare: compareParam(compare), limit });
   const top = data?.rising[0];
   return (
@@ -26,6 +28,11 @@ export function Trends({ period, limit, className }: { period: Period; limit: nu
       <h2 id="hang-len-xuong" className="font-medium">
         Hàng đang lên, đang xuống
       </h2>
+      {isWidened && data && (
+        <p className="mt-0.5 text-[13px] font-medium">
+          Kỳ đang chọn ngắn hơn 7 ngày nên khối này tính {range.to === today ? "7 ngày gần nhất" : "7 ngày"} ({describeRange(range)}), so với {describeRange(previousRange(data))}.
+        </p>
+      )}
       {error ? (
         <LoadError error={error} onRetry={() => void refetch()} />
       ) : !data ? (
@@ -36,7 +43,7 @@ export function Trends({ period, limit, className }: { period: Period; limit: nu
         <div className={cn(isPlaceholderData && "opacity-60")}>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
             {top && `Đứng đầu đà tăng là ${top.name}, từ ${formatNumber(top.previousQuantity)} lên ${formatNumber(top.quantity)} cái. `}
-            So lượng khách đặt với {comparisonName(preset, compare)}, món bán ít được tính nhẹ hơn. Đường nhỏ là 8 tuần gần nhất.
+            So lượng khách đặt với {isWidened ? "kỳ so sánh" : comparisonName(preset, compare)}, món bán ít được tính nhẹ hơn. Đường nhỏ là 8 tuần gần nhất.
           </p>
           <div className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2">
             <Side title="Đang lên" items={data.rising} isUp />
@@ -74,9 +81,7 @@ function Side({ title, items, isUp = false }: { title: string; items: ProductTre
                 </span>
               </span>
               <Sparkline values={item.weekly} className={isUp ? "text-primary" : "text-buy"} />
-              <span className={cn("w-13 shrink-0 text-right font-medium tabular-nums", isUp ? "text-primary" : "text-buy")}>
-                {item.changePercent === null ? "Mới" : `${item.changePercent > 0 ? "+" : "−"}${formatNumber(Math.round(Math.abs(item.changePercent)))}%`}
-              </span>
+              <span className={cn("min-w-13 shrink-0 text-right font-medium whitespace-nowrap tabular-nums", isUp ? "text-primary" : "text-buy")}>{changeText(item)}</span>
             </li>
           ))}
         </ul>

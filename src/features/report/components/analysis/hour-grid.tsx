@@ -5,13 +5,29 @@ import { formatNumber } from "@/lib/format";
 
 import { useOrderReport } from "../../hooks";
 import type { Range } from "../../period";
-import { busiest, WEEKDAYS } from "../../series";
+import { busiest, dayCount, WEEKDAYS } from "../../series";
 import { Panel } from "../panel";
 
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 
 /** Lưới thứ × giờ. Ô càng đậm càng nhiều đơn, số ghi sẵn trong ô nên không phải đoán theo màu. */
 export function HourGrid({ range }: { range: Range }) {
+  // Chưa đủ một tuần thì có thứ chưa tới, lưới gần trống mà câu "đông nhất là thứ nào" chỉ là may rủi
+  if (dayCount(range) < 7) {
+    return (
+      <section aria-labelledby="gio-dat" className="rounded-lg bg-card p-4">
+        <h2 id="gio-dat" className="font-medium">
+          Khi nào khách đặt hàng
+        </h2>
+        <p className="mt-1 text-muted-foreground">Kỳ đang chọn ngắn hơn 7 ngày, chưa đủ để nói thứ nào, giờ nào đông khách. Chọn Tháng này hoặc dài hơn để xem.</p>
+      </section>
+    );
+  }
+  return <Grid range={range} />;
+}
+
+/** Tách riêng để kỳ ngắn khỏi tải báo cáo. */
+function Grid({ range }: { range: Range }) {
   return (
     <Panel title="Khi nào khách đặt hàng" query={useOrderReport(range)} isEmpty={({ hours }) => hours.length === 0} empty="Chưa có đơn nào đặt trong khoảng này.">
       {({ hours }) => {
