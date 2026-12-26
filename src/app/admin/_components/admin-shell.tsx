@@ -95,8 +95,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
       ) : (
         <div className="lg:grid lg:min-h-[calc(100dvh-56px)] lg:grid-cols-[190px_minmax(0,1fr)] print:block">
           <div className={cn("border-b bg-card lg:block lg:border-r lg:border-b-0 print:hidden", !isMenuOpen && "max-lg:hidden")}>
-            {/* Dính trên cùng và cuộn riêng: bảng dài mấy thì nhóm "Cửa hàng" ở cuối menu vẫn với tới được */}
-            <nav ref={navRef} id="menu-quan-tri" aria-label="Quản trị" className="gap-x-2 p-2 max-lg:columns-2 sm:max-lg:columns-3 lg:sticky lg:top-0 lg:max-h-dvh lg:overflow-y-auto lg:px-0">
+            {/* Dính trên cùng và cuộn riêng: bảng dài mấy thì nhóm "Cửa hàng" ở cuối menu vẫn với tới được.
+                Cao tối đa bằng màn hình trừ thanh đầu 56px, không thì lúc trang chưa cuộn, mục cuối menu nằm dưới mép màn */}
+            <nav ref={navRef} id="menu-quan-tri" aria-label="Quản trị" className="gap-x-2 p-2 max-lg:columns-2 sm:max-lg:columns-3 lg:sticky lg:top-0 lg:max-h-[calc(100dvh-56px)] lg:overflow-y-auto lg:px-0">
               {allowedGroups(me.permissions).map(({ title, links }) => (
                 <div key={title} className="mb-2 flex break-inside-avoid flex-col">
                   <span className="px-3 pt-2 pb-1 text-xs font-medium text-muted-foreground lg:px-5">{title}</span>
