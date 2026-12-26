@@ -9,11 +9,11 @@ import { FormError } from "@/components/ui/text-field";
 import type { Notification } from "@/lib/api-types";
 import { formatDateTime } from "@/lib/format";
 
-import { useMarkRead, useNotifications, useUnreadCount } from "../hooks";
+import { useFreshUnreadCount, useMarkRead, useNotifications } from "../hooks";
 
 export function NotificationList() {
   const { data: notifications, error, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications();
-  const unread = useUnreadCount();
+  const unread = useFreshUnreadCount();
   const markRead = useMarkRead();
   if (error && !notifications) return <FormError>{error.message}</FormError>;
   if (!notifications) return <div className="h-96 animate-pulse rounded-lg bg-card" />;

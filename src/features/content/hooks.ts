@@ -23,6 +23,9 @@ export const useNotifications = () =>
 /** @param enabled biết chắc đã đăng nhập thì mới hỏi, khách vãng lai không có thông báo */
 export const useUnreadCount = (enabled = true) => useMe(enabled).data?.unreadNotifications ?? 0;
 
+/** Cho trang thông báo: mở trang là đếm lại, không thì số này là của vài phút trước, lệch với danh sách vừa tải. */
+export const useFreshUnreadCount = () => useQuery({ ...meQuery, refetchOnMount: "always" }).data?.unreadNotifications ?? 0;
+
 /** Không báo lỗi: hỏng thì thông báo vẫn còn đậm, lần sau bấm lại. */
 export function useMarkRead() {
   const queryClient = useQueryClient();
