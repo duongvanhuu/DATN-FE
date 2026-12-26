@@ -192,7 +192,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
             <InvoiceSection />
           </form>
         </div>
-        <aside className="flex flex-col gap-3 lg:sticky lg:top-18">
+        <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-18">
           <CouponBox code={couponCode} onChange={setCouponCode} result={quote?.coupon} subtotal={cart.subtotal} />
           {quote?.points && <PointBox points={quote.points} wanted={pointsToUse} discount={quote.totals.pointsDiscount} rules={store.loyalty} onChange={setPointsToUse} />}
           <section aria-label="Tổng tiền" className="flex flex-col gap-3 rounded-lg bg-card p-4">

@@ -138,7 +138,7 @@ export function OrderList() {
             </option>
           ))}
         </select>
-        <span className="flex items-center gap-1.5">
+        <span className="flex flex-wrap items-center gap-1.5">
           <input type="date" aria-label="Đặt từ ngày" value={filter.from ?? ""} max={filter.to ?? undefined} onChange={(e) => change({ from: e.target.value || null })} className={SELECT} />
           tới
           <input type="date" aria-label="Đặt tới ngày" value={filter.to ?? ""} min={filter.from ?? undefined} onChange={(e) => change({ to: e.target.value || null })} className={SELECT} />
