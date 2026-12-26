@@ -118,3 +118,13 @@ export function busiest(hours: { weekday: number; hour: number; orders: number }
   const [hour, hourOrders] = sumBy("hour");
   return { weekday: WEEKDAYS[weekday - 1], weekdayOrders, hour, hourOrders };
 }
+
+/** Cộng số đơn của `size` giờ liền nhau vào một ô, khoá là `thứ-giờ bắt đầu`. Màn hẹp không đủ chỗ cho 24 cột. */
+export function hourCells(hours: { weekday: number; hour: number; orders: number }[], size: number) {
+  const cells = new Map<string, number>();
+  for (const { weekday, hour, orders } of hours) {
+    const key = `${weekday}-${hour - (hour % size)}`;
+    cells.set(key, (cells.get(key) ?? 0) + orders);
+  }
+  return cells;
+}

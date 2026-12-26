@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DashboardSummary } from "@/lib/api-types";
 
-import { bucket, busiest, comparisonName, conclusion, percentChange, pointInterval, previousRange } from "./series";
+import { bucket, busiest, comparisonName, conclusion, hourCells, percentChange, pointInterval, previousRange } from "./series";
 
 describe("pointInterval", () => {
   it.each([
@@ -92,4 +92,19 @@ it("finds the busiest weekday and hour separately", () => {
   ];
   expect(busiest(hours)).toEqual({ weekday: "Chủ nhật", weekdayOrders: 8, hour: 9, hourOrders: 7 });
   expect(busiest([])).toBeNull();
+});
+
+it("adds neighbouring hours into one cell without losing any order", () => {
+  const hours = [
+    { weekday: 1, hour: 19, orders: 2 },
+    { weekday: 1, hour: 21, orders: 5 },
+    { weekday: 1, hour: 23, orders: 1 },
+    { weekday: 2, hour: 23, orders: 4 },
+  ];
+  expect([...hourCells(hours, 3)]).toEqual([
+    ["1-18", 2],
+    ["1-21", 6],
+    ["2-21", 4],
+  ]);
+  expect(hourCells(hours, 1).get("1-21")).toBe(5);
 });
