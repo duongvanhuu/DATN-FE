@@ -113,7 +113,7 @@ export function ProductList() {
                 <th scope="col" colSpan={2}>Sản phẩm</th>
                 <th scope="col">Danh mục</th>
                 <th scope="col" className="text-right!">Giá</th>
-                <th scope="col" className="text-right!">Bán được</th>
+                <th scope="col" className="text-right!">Có thể bán</th>
                 <th scope="col">Trạng thái</th>
                 <th scope="col">Sửa lần cuối</th>
               </tr>

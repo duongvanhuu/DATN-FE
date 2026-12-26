@@ -102,7 +102,7 @@ export function ItemSearch({ inputRef, label, warehouseId, showStock, onPick, on
                   </span>
                   <span className="text-right text-[13px] whitespace-nowrap text-muted-foreground">
                     {item.binLocation && <span className="block">Kệ {item.binLocation}</span>}
-                    {showStock && `Bán được ${formatNumber(item.available)}`}
+                    {showStock && `Có thể bán ${formatNumber(item.available)}`}
                   </span>
                 </Autocomplete.Item>
               )}

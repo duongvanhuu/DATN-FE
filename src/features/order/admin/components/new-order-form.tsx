@@ -277,7 +277,7 @@ function Lines({ lines, errors, quote, onChange, onDone }: { lines: OrderLine[];
                 {item.productName}
                 {item.variantName && `, ${item.variantName}`}
               </span>
-              <span className="block text-[13px] text-muted-foreground">Kho này bán được {formatNumber(item.available)}</span>
+              <span className="block text-[13px] text-muted-foreground">Kho này có thể bán {formatNumber(item.available)}</span>
             </span>
             <button type="button" aria-label={`Bỏ ${item.sku} khỏi đơn`} onClick={() => onChange(lines.filter((l) => l !== line))} className="inline-flex size-9 items-center justify-center justify-self-end rounded-md text-muted-foreground hover:bg-muted hover:text-buy sm:order-last">
               <X size={16} />

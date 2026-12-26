@@ -34,7 +34,7 @@ export function LineTable({ type, lines, errors, onChange, onRemove, onDone }: P
           <tr className="[&>th]:px-3 [&>th]:py-2.5 [&>th]:font-medium [&>th]:whitespace-nowrap">
             <th scope="col">Hàng</th>
             {isStocktake && <th scope="col">Kệ</th>}
-            {!isPurchase && !isStocktake && <th scope="col" className="text-right">Bán được</th>}
+            {!isPurchase && !isStocktake && <th scope="col" className="text-right">Có thể bán</th>}
             <th scope="col" className="text-right">{isStocktake ? "Đếm được" : "Số lượng"}</th>
             {isPurchase && <th scope="col" className="text-right">Giá nhập</th>}
             {isPurchase && <th scope="col" className="text-right">Thành tiền</th>}
@@ -55,7 +55,7 @@ export function LineTable({ type, lines, errors, onChange, onRemove, onDone }: P
               </td>
               {isStocktake && <Cell label="Kệ" className="whitespace-nowrap md:leading-9">{line.binLocation ?? <span className="text-muted-foreground">Chưa ghi</span>}</Cell>}
               {!isPurchase && !isStocktake && (
-                <Cell label="Bán được" className="text-right tabular-nums md:leading-9">
+                <Cell label="Có thể bán" className="text-right tabular-nums md:leading-9">
                   {formatNumber(line.available)}
                 </Cell>
               )}

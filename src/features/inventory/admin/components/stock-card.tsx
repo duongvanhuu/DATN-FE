@@ -76,7 +76,7 @@ function StockSummary({ stock }: { stock: InventoryRow }) {
         {stock.binLocation && `, kệ ${stock.binLocation}`}
       </dt>
       <dd>
-        <b className="text-lg">{formatNumber(stock.onHand)}</b> trong kho, giữ cho đơn {formatNumber(stock.reserved)}, bán được <b className="font-medium">{formatNumber(stock.available)}</b>
+        <b className="text-lg">{formatNumber(stock.onHand)}</b> trong kho, giữ cho đơn {formatNumber(stock.reserved)}, có thể bán <b className="font-medium">{formatNumber(stock.available)}</b>
       </dd>
     </div>
   );

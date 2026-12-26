@@ -23,7 +23,7 @@ export type Line = {
   sku: string;
   productName: string;
   variantName: string | null;
-  /** Bán được ở kho đang chọn */
+  /** Có thể bán ở kho đang chọn */
   available: number;
   binLocation: string | null;
   quantity: string;

@@ -122,7 +122,7 @@ export function InventoryList() {
                 <th scope="col">Kho</th>
                 <th scope="col" className="text-right!">Tồn</th>
                 <th scope="col" className="text-right!">Đang giữ</th>
-                <th scope="col" className="text-right!">Bán được</th>
+                <th scope="col" className="text-right!">Có thể bán</th>
                 <th scope="col" className="text-right!">Đang về</th>
                 <th scope="col" className="text-right!">Báo khi còn</th>
                 <th scope="col">Kệ</th>
