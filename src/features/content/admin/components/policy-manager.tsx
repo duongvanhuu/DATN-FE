@@ -15,6 +15,7 @@ import type { Policy, PolicyInput } from "@/lib/api-types";
 import { formatDateTime, fromVietnamTime } from "@/lib/format";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { POLICIES } from "../../policies";
 import { policiesKey, publishPolicy, usePolicies } from "../hooks";
@@ -56,8 +57,9 @@ function PolicyEditor({ type, versions }: { type: Policy["type"]; versions: Retu
   const { register, handleSubmit, setError, control, reset, formState } = useForm<FormValues>({
     defaultValues: { title: latest?.title ?? "", contentHtml: latest?.contentHtml ?? "", effectiveFrom: "" },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
   const { formError, submit } = useApiSubmit(setError);
+  useLeaveWarning(isDirty && !isSubmitting);
   // Trình soạn thảo chỉ đọc nội dung lúc mở, nên chép bản cũ vào thì phải mở lại nó
   const [editorNumber, setEditorNumber] = useState(1);
 
@@ -65,6 +67,8 @@ function PolicyEditor({ type, versions }: { type: Policy["type"]; versions: Retu
     submit(async () => {
       const saved = await publishPolicy({ ...values, type, effectiveFrom: effectiveFrom ? fromVietnamTime(effectiveFrom) : undefined });
       toast.success(effectiveFrom ? `Đã hẹn bản ${saved.version}, áp dụng từ ${formatDateTime(saved.effectiveFrom)}` : `Đã đăng bản ${saved.version}`);
+      // Bản vừa đăng thành mốc mới, để rời trang không bị hỏi "chưa lưu"
+      reset({ ...values, effectiveFrom: "" });
       await afterSave();
     }),
   );

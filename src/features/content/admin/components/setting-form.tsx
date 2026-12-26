@@ -9,6 +9,7 @@ import { FormError, TextField } from "@/components/ui/text-field";
 import { Section } from "@/features/account/components/section";
 import { ApiError } from "@/lib/api-client";
 import { useAfterSave } from "@/lib/use-after-save";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { saveSettings, type Settings, settingsKey, useSettings } from "../hooks";
 import { METHODS_KEY, PAYMENT_METHODS, SETTING_GROUPS } from "../setting-fields";
@@ -31,6 +32,7 @@ function Fields({ saved }: { saved: Settings }) {
   const [isSaving, setSaving] = useState(false);
   const valueOf = (key: string) => edits[key] ?? saved[key] ?? "";
   const changed = Object.entries(edits).filter(([key, value]) => value.trim() !== (saved[key] ?? ""));
+  useLeaveWarning(changed.length > 0 && !isSaving);
   const change = (key: string, value: string) => {
     setEdits({ ...edits, [key]: value });
     setErrors({ ...errors, [key]: "" });
