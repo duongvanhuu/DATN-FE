@@ -5,7 +5,7 @@ import type { StockItem } from "@/lib/api-types";
 
 import { checkLines, itemsOf, lineErrorsOf, type NewOrder, newOrderSchema, type NewOrderValues, type OrderLine, toCreateRequest } from "./new-order";
 
-const item = (variantId: number, available = 100): StockItem => ({ variantId, sku: `SKU-${variantId}`, barcode: null, productName: "Trở", variantName: null, onHand: available, available, binLocation: null });
+const item = (variantId: number, available = 100): StockItem => ({ variantId, sku: `SKU-${variantId}`, barcode: null, productName: "Trở", variantName: null, onHand: available, available, binLocation: null, minOrderQty: 1 });
 const line = (variantId: number, quantity: string, available?: number): OrderLine => ({ item: item(variantId, available), quantity });
 
 const values: NewOrderValues = {

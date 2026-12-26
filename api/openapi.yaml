@@ -18131,6 +18131,7 @@ components:
       - onHand
       - available
       - binLocation
+      - minOrderQty
       properties:
         variantId:
           type: integer
@@ -18173,6 +18174,11 @@ components:
           - 'null'
           description: Vị trí kệ ở kho đang chọn
           example: A-03-12
+        minOrderQty:
+          type: integer
+          format: int32
+          description: Số lượng mua tối thiểu của món này. Trang tạo đơn tại quầy điền sẵn số này
+          example: 10
     StockLookupRequest:
       type: object
       required:

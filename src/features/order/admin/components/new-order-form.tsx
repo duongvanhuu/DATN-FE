@@ -119,17 +119,17 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
     setLineErrors({});
     setNoLines(false);
   };
-  /** Chọn từ gợi ý thì nhảy tới ô số lượng; quét mã thì cộng một rồi quét tiếp. */
+  /** Chọn từ gợi ý thì nhảy tới ô số lượng; quét mã thì cộng một rồi quét tiếp. Dòng mới bắt đầu từ mức mua tối thiểu của món. */
   const add = (item: StockItem, isScan: boolean) => {
     const line = lines.find((l) => l.item.variantId === item.variantId);
     if (isScan) {
-      const quantity = formatNumber((line ? (parseCount(line.quantity) ?? 0) : 0) + 1);
+      const quantity = formatNumber(line ? (parseCount(line.quantity) ?? 0) + 1 : item.minOrderQty);
       changeLines(line ? lines.map((l) => (l === line ? { ...l, quantity } : l)) : [...lines, { item, quantity }]);
       searchRef.current?.focus();
       return;
     }
-    // Ghi sẵn 1: phần lớn khách tại quầy mua một cái. Bôi đen luôn để gõ số khác là thay được ngay
-    if (!line) changeLines([...lines, { item, quantity: "1" }]);
+    // Ghi sẵn mức mua tối thiểu, thường là 1: phần lớn khách tại quầy mua một cái. Bôi đen luôn để gõ số khác là thay được ngay
+    if (!line) changeLines([...lines, { item, quantity: formatNumber(item.minOrderQty) }]);
     // Dòng mới chưa vẽ xong, đợi một nhịp mới đặt con trỏ được
     requestAnimationFrame(() => {
       const input = document.getElementById(quantityId(item.variantId));

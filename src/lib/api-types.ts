@@ -17805,6 +17805,12 @@ export interface StockItem {
      * @example A-03-12
      */
     binLocation: string | null;
+    /**
+     * Format: int32
+     * @description Số lượng mua tối thiểu của món này. Trang tạo đơn tại quầy điền sẵn số này
+     * @example 10
+     */
+    minOrderQty: number;
 }
 export interface StockLookupRequest {
     /**
