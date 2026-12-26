@@ -16,8 +16,9 @@ import { GRID, ProductGrid } from "./product-card";
 /** Cột lọc, thanh sắp xếp, lưới hàng, số trang. Dùng chung cho trang danh mục và trang tìm kiếm. */
 export async function ProductListing({ path, scope, filter }: { path: string; scope: Scope; filter: Filter }) {
   const query = toProductQuery(filter, scope);
-  const [{ data: products, meta }, facets, counts] = await Promise.all([listProducts(query), getFacets(query), getFilterCounts(query)]);
+  const [{ data: products, meta }, allFacets, counts] = await Promise.all([listProducts(query), getFacets(query), getFilterCounts(query)]);
   const { category, ...params } = scope; // danh mục đã nằm trong `path`
+  const facets = category ? allFacets.filter(({ code }) => code !== "category") : allFacets;
   const firstPage = Object.keys(params).length > 0 ? `${path}?${new URLSearchParams(params)}` : path;
   return (
     <div className="group/listing wrap flex items-start gap-3 pt-3">

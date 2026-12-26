@@ -19,7 +19,15 @@ const OPEN_FACETS = 2;
 export function FilterPanel({ facets, counts }: { facets: Facet[]; counts: FilterCounts }) {
   const { filter, update, isPending } = useFilter();
   const { minPrice, maxPrice } = filter;
-  const isUsed = ({ code }: Facet) => (code === "brand" ? filter.brand.length > 0 : filter.spec.some((s) => s.startsWith(`${code}:`)));
+  const isUsed = ({ code }: Facet) =>
+    code === "category" ? filter.category !== null : code === "brand" ? filter.brand.length > 0 : filter.spec.some((s) => s.startsWith(`${code}:`));
+  /** Nhóm hàng chỉ chọn được một, bấm nhóm khác là đổi. Thương hiệu và thông số chọn được nhiều. */
+  const choice = (code: string, value: string): { checked: boolean; patch: Parameters<typeof update>[0] } => {
+    if (code === "category") return { checked: filter.category === value, patch: { category: filter.category === value ? null : value } };
+    if (code === "brand") return { checked: filter.brand.includes(value), patch: { brand: toggle(filter.brand, value) } };
+    const spec = `${code}:${value}`;
+    return { checked: filter.spec.includes(spec), patch: { spec: toggle(filter.spec, spec) } };
+  };
   return (
     <div data-pending={isPending} className="text-[13px]">
       <div className="flex items-center justify-between px-3 py-3 max-lg:hidden">
@@ -63,15 +71,9 @@ export function FilterPanel({ facets, counts }: { facets: Facet[]; counts: Filte
         ) : (
           <Section key={facet.code} title={facet.name} isOpen={i < OPEN_FACETS || isUsed(facet)}>
             {facet.options.map((option) => {
-              const isBrand = facet.code === "brand";
-              const value = isBrand ? option.value : `${facet.code}:${option.value}`;
+              const { checked, patch } = choice(facet.code, option.value);
               return (
-                <Option
-                  key={option.value}
-                  checked={(isBrand ? filter.brand : filter.spec).includes(value)}
-                  onChange={() => update(isBrand ? { brand: toggle(filter.brand, value) } : { spec: toggle(filter.spec, value) })}
-                  count={option.count}
-                >
+                <Option key={option.value} checked={checked} onChange={() => update(patch)} count={option.count}>
                   {option.label}
                 </Option>
               );

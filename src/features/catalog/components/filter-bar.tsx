@@ -100,6 +100,11 @@ function activeChips(filter: Filter, facets: Facet[]): Chip[] {
   const chips: Chip[] = [];
   if (filter.inStock) chips.push({ id: "inStock", label: "Còn hàng", without: { inStock: false } });
   if (filter.discounted) chips.push({ id: "discounted", label: "Đang giảm giá", without: { discounted: false } });
+  // Trang danh mục không có nhóm lọc này, ?category= gõ tay vào thì không có tác dụng nên cũng không hiện
+  const groups = facets.find((f) => f.code === "category")?.options;
+  if (filter.category && groups) {
+    chips.push({ id: "category", label: groups.find((o) => o.value === filter.category)?.label ?? filter.category, without: { category: null } });
+  }
   for (const slug of filter.brand) {
     const brand = facets.find((f) => f.code === "brand")?.options.find((o) => o.value === slug);
     chips.push({ id: slug, label: brand?.label ?? slug, without: { brand: toggle(filter.brand, slug) } });

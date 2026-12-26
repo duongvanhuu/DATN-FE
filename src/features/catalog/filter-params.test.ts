@@ -22,6 +22,11 @@ it("đọc đủ các mục lọc trên URL", () => {
   });
 });
 
+it("nhóm hàng chọn ở bộ lọc không thay được danh mục đang xem", () => {
+  expect(toProductQuery(read("category=led"), { q: "arduino" }).category).toBe("led");
+  expect(toProductQuery(read("category=led"), { category: "board-mach" }).category).toBe("board-mach");
+});
+
 it("tìm theo từ khoá thì mặc định xếp theo độ khớp", () => {
   expect(toProductQuery(read(""), { q: "esp32" }).sort).toBe("relevance");
 });
@@ -35,6 +40,7 @@ it("chuyển trang không phải là lọc", () => {
   expect(isRefined(read("page=2"))).toBe(false);
   expect(isRefined(read("spec=dong_chip:AVR"))).toBe(true);
   expect(isRefined(read("discounted=true"))).toBe(true);
+  expect(isRefined(read("category=led"))).toBe(true);
 });
 
 it("link chuyển trang giữ nguyên bộ lọc", () => {

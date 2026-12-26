@@ -13137,7 +13137,7 @@ export interface SpecValue {
 }
 export interface FacetOption {
     /**
-     * @description Giá trị để gửi lại ở tham số `spec`
+     * @description Giá trị để gửi lại ở tham số `spec`, `category` hoặc `brand`
      * @example 600
      */
     value: string;
@@ -13155,7 +13155,7 @@ export interface FacetOption {
 }
 export interface Facet {
     /**
-     * @description Mã thông số, dùng ở tham số `spec`. Riêng `brand` là thương hiệu, gửi ở tham số `brand`
+     * @description Mã thông số, dùng ở tham số `spec`. Riêng `category` là nhóm hàng lớn, gửi ở tham số `category`, mỗi lần một nhóm; `brand` là thương hiệu, gửi ở tham số `brand`
      * @example dong_toi_da
      */
     code: string;

@@ -16,6 +16,8 @@ export const SORTS = ["relevance", "bestselling", "newest", "price", "-price"] a
 
 /** Bộ lọc nằm trên URL. Tên tham số trùng tên tham số của GET /products. */
 export const filterParams = {
+  /** Nhóm hàng chọn ở trang tìm kiếm. Trang danh mục đã có danh mục trên đường dẫn nên bỏ qua mục này. */
+  category: parseAsString,
   brand: parseAsArrayOf(parseAsString).withDefault([]),
   minPrice: parseAsInteger,
   maxPrice: parseAsInteger,
@@ -34,7 +36,7 @@ export const loadFilter = createLoader(filterParams);
 export const linkTo = createSerializer(filterParams);
 
 /** Bỏ mọi mục lọc, giữ cách sắp xếp. */
-export const NO_FILTER = { brand: null, minPrice: null, maxPrice: null, inStock: null, discounted: null, spec: null, page: null };
+export const NO_FILTER = { category: null, brand: null, minPrice: null, maxPrice: null, inStock: null, discounted: null, spec: null, page: null };
 
 export const PAGE_SIZE = 20;
 
@@ -44,6 +46,7 @@ export type Scope = { category?: string; q?: string; tag?: string };
 /** Đổi bộ lọc trên URL thành tham số gọi API, bỏ những mục khách không chọn. */
 export function toProductQuery(filter: Filter, scope: Scope): ProductQuery {
   return {
+    ...(filter.category !== null && { category: filter.category }),
     ...scope,
     ...(filter.brand.length > 0 && { brand: filter.brand.join(",") }),
     ...(filter.minPrice !== null && { minPrice: filter.minPrice }),
@@ -81,6 +84,7 @@ export function toPriceRange(from: string, to: string): PriceRange {
 /** Trang đã lọc hoặc đổi cách sắp xếp thì Google không cần lập chỉ mục. */
 export const isRefined = (filter: Filter) =>
   filter.sort !== null ||
+  filter.category !== null ||
   filter.inStock ||
   filter.discounted ||
   filter.brand.length > 0 ||
