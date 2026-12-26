@@ -15,7 +15,7 @@ import { toValidQuantity } from "@/lib/quantity";
 import { bandColors } from "@/lib/resistor-bands";
 
 import { useOffers } from "../hooks";
-import { priceSteps, type PriceStep, unitPriceFor } from "../pricing";
+import { type CheaperStep, nextCheaperStep, priceSteps, type PriceStep, unitPriceFor } from "../pricing";
 import { useVariant } from "../use-variant";
 import { switchOption } from "../variants";
 import { StockAlertForm } from "./stock-alert-form";
@@ -89,6 +89,9 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
               <span role="alert" className="w-full text-[13px] text-buy">
                 Kho chỉ còn {formatNumber(available)} {unit}. Bớt số lượng hoặc gọi {hotline} để đặt thêm.
               </span>
+            )}
+            {quantity <= available && (
+              <TierHint next={nextCheaperStep(quantity, price, tiers, variant, available)} quantity={quantity} unit={unit} saved={(price - unitPrice) * quantity} onPick={setTyped} />
             )}
           </div>
           <div ref={setButtons} className="flex gap-2 max-md:hidden">
@@ -166,6 +169,28 @@ function PriceSteps({ steps, unit, quantity, onPick }: { steps: PriceStep[]; uni
         );
       })}
     </div>
+  );
+}
+
+/** Mời mua thêm để được giá rẻ hơn. Hết mốc thì vẫn còn dòng chữ, để hai nút mua bên dưới không nhảy lên đúng lúc khách đang bấm. */
+function TierHint({ next, quantity, unit, saved, onPick }: { next: CheaperStep | null; quantity: number; unit: string; saved: number; onPick: (quantity: number) => void }) {
+  if (!next && saved <= 0) return null;
+  return (
+    <p className="flex min-h-10 w-full items-center gap-2 text-[13px] text-primary">
+      {next ? (
+        <>
+          <span>
+            Thêm {formatNumber(next.quantity - quantity)} {unit} để được giá <b>{formatMoney(next.unitPrice)}</b>/{unit}
+            {next.extraCost < 0 && `, tổng tiền còn ít hơn ${formatMoney(-next.extraCost)}`}
+          </span>
+          <Button variant="outline" size="sm" className="px-2.5 max-md:h-10" onClick={() => onPick(next.quantity)}>
+            Lấy {formatNumber(next.quantity)} {unit}
+          </Button>
+        </>
+      ) : (
+        `Đang được giá sỉ, rẻ hơn mua lẻ ${formatMoney(saved)}`
+      )}
+    </p>
   );
 }
 
