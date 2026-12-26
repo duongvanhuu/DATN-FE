@@ -18473,6 +18473,12 @@ export type AdminOrder = Order & {
      */
     grossProfit: number | null;
     /**
+     * Format: int32
+     * @description Số món của đơn chưa có giá vốn, nên lợi nhuận gộp đang cao hơn thật. `null` khi `grossProfit` là `null`
+     * @example 0
+     */
+    itemsWithoutCost: number | null;
+    /**
      * Format: date-time
      * @description Khách xin huỷ lúc, `null` nếu không
      * @example null
@@ -19720,6 +19726,12 @@ export interface RevenueRow {
      * @example 3474074
      */
     profit: number | null;
+    /**
+     * Format: int32
+     * @description Số dòng hàng đã bán mà chưa có giá vốn, nên lợi nhuận gộp của dòng này đang cao hơn thật. `null` nếu không có quyền `report.profit`
+     * @example 0
+     */
+    itemsWithoutCost: number | null;
 }
 export interface RevenueReport {
     /** @description Chỉ gồm những dòng có đơn đã giao */

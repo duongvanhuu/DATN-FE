@@ -16,6 +16,7 @@ const row = (patch: Partial<RevenueRow>): RevenueRow => ({
   netBeforeTax: 6667,
   cost: 2400,
   profit: 4267,
+  itemsWithoutCost: 0,
   ...patch,
 });
 const report = (rows: RevenueRow[], total: Partial<RevenueRow> = {}): RevenueReport => ({ rows, total: row({ key: null, ...total }) });

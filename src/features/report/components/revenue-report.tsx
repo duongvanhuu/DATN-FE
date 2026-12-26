@@ -63,6 +63,12 @@ export function RevenueReport() {
             {data.report.total.profit !== null && " Lãi gộp = doanh thu chưa VAT − giá vốn, giá vốn gồm cả hàng khách trả về bị hỏng."}
             {(data.groupBy === "product" || data.groupBy === "category") && " Một đơn có nhiều món nằm ở nhiều dòng, nên cộng cột Số đơn có thể lớn hơn dòng tổng."}
           </p>
+          {!!data.report.total.itemsWithoutCost && (
+            <p className="text-[13px] leading-relaxed text-buy">
+              {formatNumber(data.report.total.itemsWithoutCost)} dòng hàng đã bán chưa có giá vốn, nên lãi thật thấp hơn số trong bảng. Dòng có dấu * là dòng có món như vậy. Lập phiếu nhập có ghi giá để những lần bán
+              sau tính đúng.
+            </p>
+          )}
         </>
       )}
     </div>
@@ -81,6 +87,12 @@ function ReportTable({ report, groupBy }: { report: Report; groupBy: GroupBy }) 
       return (
         <td key={key} className={cn("text-right whitespace-nowrap", key === "netRevenue" && "font-medium", value < 0 && "text-buy")}>
           {money ? formatMoney(value) : formatNumber(value)}
+          {key === "profit" && !!row.itemsWithoutCost && (
+            <span className="text-buy" title="Có món chưa có giá vốn">
+              <span aria-hidden="true">*</span>
+              <span className="sr-only"> có món chưa có giá vốn</span>
+            </span>
+          )}
         </td>
       );
     });

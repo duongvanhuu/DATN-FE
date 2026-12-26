@@ -185,6 +185,7 @@ function Items({ order }: { order: AdminOrder }) {
         {order.grossProfit !== null && (
           <p className="mt-2 text-right text-[13px] text-muted-foreground">
             Lãi gộp của đơn: <span className="tabular-nums">{formatMoney(order.grossProfit)}</span>
+            {!!order.itemsWithoutCost && <span className="block text-buy">{order.itemsWithoutCost} món chưa có giá vốn, nên lãi thật thấp hơn số này.</span>}
           </p>
         )}
       </div>
