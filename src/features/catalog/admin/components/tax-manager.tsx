@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -61,10 +61,12 @@ type Values = TaxRate & { taxClassId: number };
 
 function RateForm({ classes }: { classes: TaxClass[] }) {
   const refresh = useAfterSave(taxClassesKey);
-  const { register, handleSubmit, setError, reset, formState } = useForm<Values>({ defaultValues: { taxClassId: classes[0]?.id, validFrom: "" } });
-  const { errors, isSubmitting, dirtyFields } = formState;
-  // Không dùng `isDirty`: ô chọn và ô số chưa có giá trị mặc định đã bị tính là khác, form chưa đụng tới cũng thành "đã sửa"
-  useLeaveWarning(Object.keys(dirtyFields).length > 0 && !isSubmitting);
+  const { register, handleSubmit, setError, reset, control, formState } = useForm<Values>({ defaultValues: { taxClassId: classes[0]?.id, validFrom: "" } });
+  const { errors, isSubmitting } = formState;
+  // So thẳng giá trị đang có: `isDirty`, `dirtyFields` coi ô số trống (NaN) là đã sửa, gõ rồi xoá vẫn bị hỏi khi rời
+  const [taxClassId, ratePercent, validFrom] = useWatch({ control, name: ["taxClassId", "ratePercent", "validFrom"] });
+  const hasInput = Boolean(validFrom) || Number.isFinite(ratePercent) || (taxClassId !== undefined && taxClassId !== classes[0]?.id);
+  useLeaveWarning(hasInput && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const [asking, setAsking] = useState<Values | null>(null);
 
