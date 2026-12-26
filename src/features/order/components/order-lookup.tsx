@@ -32,7 +32,7 @@ export function OrderLookup() {
   });
   return (
     <div className="stack-face">
-      <form onSubmit={onSubmit} noValidate aria-label="Tra cứu đơn" className="mx-auto flex w-full max-w-[420px] flex-col gap-4 px-4 py-6">
+      <form onSubmit={onSubmit} noValidate aria-label="Tra cứu đơn" className="flex flex-col gap-4 px-4 py-5">
         <FormError>{formError}</FormError>
         <TextField label="Mã đơn" placeholder="DH261225000001" autoComplete="off" autoCapitalize="characters" required error={errors.code?.message} {...register("code")} />
         <TextField label="Số điện thoại đặt hàng" type="tel" autoComplete="tel" required error={errors.phone?.message} {...register("phone")} />
