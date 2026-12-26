@@ -22,7 +22,7 @@ export function Floor({ title, href, color, links, children }: { title: string; 
               {name}
             </Link>
           ))}
-          <Link href={href} className="flex items-center gap-0.5 font-medium" style={{ color }}>
+          <Link href={href} className="flex h-full shrink-0 items-center gap-0.5 font-medium" style={{ color }}>
             Xem tất cả
             <ChevronRight size={14} />
           </Link>

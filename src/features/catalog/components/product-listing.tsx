@@ -31,7 +31,7 @@ export async function ProductListing({ path, scope, filter }: { path: string; sc
         {/* Dính dưới đầu trang để thấy được cả khi khách bấm lọc lúc đã cuộn xuống. Chờ 120ms mới hiện, lọc nhanh thì khỏi nháy. */}
         <div aria-hidden="true" className="pointer-events-none sticky top-[72px] z-20 -mb-2 hidden h-0 justify-center group-has-data-[pending=true]/listing:flex">
           <span className="animate-in fade-in fill-mode-backwards mt-3 h-fit rounded-lg bg-card px-4 py-3 shadow-pop delay-120 duration-150">
-            <LoadingBands label="Đang lọc" />
+            <LoadingBands label="Đang lọc…" />
           </span>
         </div>
         <div className="flex flex-col gap-2">
@@ -89,7 +89,7 @@ export function ListingSkeleton() {
       <div className="hidden h-[600px] w-[222px] shrink-0 rounded-lg bg-card lg:block" />
       <div className="flex-1">
         <div className="flex h-[50px] items-center rounded-lg bg-card px-4">
-          <LoadingBands label="Đang tải hàng" />
+          <LoadingBands label="Đang tải hàng…" />
         </div>
         <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-5">
           {Array.from({ length: 10 }, (_, i) => (
