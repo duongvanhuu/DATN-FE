@@ -185,6 +185,19 @@
   }
 }
 
+/*
+ * Khung cuộn ngang của bảng: mép nào còn cột bị khuất thì mép đó có bóng mờ, cuộn hết thì bóng tự mất.
+ * Hai lớp bóng đứng yên theo khung; hai lớp màu nền trôi theo nội dung và che bóng đi khi đã tới mép.
+ */
+@utility scroll-hint {
+  background:
+    linear-gradient(to right, var(--card) 40%, transparent) left / 36px 100% no-repeat local,
+    linear-gradient(to left, var(--card) 40%, transparent) right / 36px 100% no-repeat local,
+    linear-gradient(to right, rgb(20 32 27 / 0.16), transparent) left / 12px 100% no-repeat scroll,
+    linear-gradient(to left, rgb(20 32 27 / 0.16), transparent) right / 12px 100% no-repeat scroll,
+    var(--card);
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
