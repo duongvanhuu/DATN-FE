@@ -5,7 +5,8 @@ import { Search } from "lucide-react";
 import Form from "next/form";
 import Image from "next/image";
 import Link from "next/link";
-import { useDeferredValue, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { Suspense, useDeferredValue, useEffect, useRef, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { useSuggestions } from "@/features/catalog/hooks";
@@ -23,6 +24,7 @@ const QUICK: Group = { value: "Tìm nhanh", items: QUICK_KEYWORDS.slice(0, 8).ma
 export function SearchBox() {
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
   const keyword = useDeferredValue(text.trim());
   const { data, isFetching } = useSuggestions(keyword);
 
@@ -34,9 +36,18 @@ export function SearchBox() {
           { value: "Sản phẩm", items: data.products.map((p) => ({ label: p.name, href: `/san-pham/${p.slug}`, product: p })) },
         ].filter((group) => group.items.length > 0);
 
+  /** Đầu trang giữ nguyên khi sang trang khác, nên phải tự đóng hộp gợi ý. Rời ô nhập để điện thoại hạ bàn phím. */
+  function leave() {
+    setOpen(false);
+    input.current?.blur();
+  }
+
   return (
     // Bấm Enter hay nút tìm khi chưa chọn gợi ý nào thì sang trang kết quả, tắt JavaScript vẫn chạy
-    <Form action="/tim-kiem" role="search" className="relative" onSubmit={() => setOpen(false)}>
+    <Form action="/tim-kiem" role="search" className="relative" onSubmit={leave}>
+      <Suspense>
+        <SearchedKeyword onChange={setText} />
+      </Suspense>
       <Autocomplete.Root
         items={groups}
         value={text}
@@ -49,6 +60,7 @@ export function SearchBox() {
       >
         <Autocomplete.InputGroup className="flex h-[42px] rounded-lg bg-card text-foreground">
           <Autocomplete.Input
+            ref={input}
             name="q"
             aria-label="Tìm linh kiện"
             placeholder="Tìm mã, trị số hoặc tên hàng, ví dụ: atmega328p, cảm biến nhiệt độ"
@@ -80,7 +92,7 @@ export function SearchBox() {
                         <Autocomplete.Item
                           key={entry.href}
                           value={entry}
-                          render={<Link href={entry.href} />}
+                          render={<Link href={entry.href} onClick={leave} />}
                           className="flex min-h-10 items-center gap-3 px-3.5 py-1 leading-snug outline-none data-highlighted:bg-primary-soft"
                         >
                           {entry.product?.imageUrl ? (
@@ -97,7 +109,7 @@ export function SearchBox() {
                 )}
               </Autocomplete.List>
               {keyword.length >= 2 && groups.length > 0 && (
-                <Link href={searchHref(keyword)} onClick={() => setOpen(false)} className="mt-1.5 block border-t py-2.5 text-center text-link hover:bg-primary-soft">
+                <Link href={searchHref(keyword)} onClick={leave} className="mt-1.5 block border-t py-2.5 text-center text-link hover:bg-primary-soft">
                   Xem tất cả kết quả cho “{keyword}”
                 </Link>
               )}
@@ -107,4 +119,14 @@ export function SearchBox() {
       </Autocomplete.Root>
     </Form>
   );
+}
+
+/** Đang ở trang kết quả thì ô tìm ghi sẵn từ khoá, để khách sửa tiếp. Đọc địa chỉ trang nên phải nằm trong `<Suspense>`. */
+function SearchedKeyword({ onChange }: { onChange: (keyword: string) => void }) {
+  const isResults = usePathname() === "/tim-kiem";
+  const keyword = useSearchParams().get("q");
+  useEffect(() => {
+    if (isResults && keyword) onChange(keyword);
+  }, [isResults, keyword, onChange]);
+  return null;
 }
