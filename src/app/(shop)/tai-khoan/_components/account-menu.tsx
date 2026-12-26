@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 import { useLogout } from "@/features/account/hooks";
 import { useUnreadCount } from "@/features/content/hooks";
@@ -24,9 +25,16 @@ export function AccountMenu() {
   const pathname = usePathname();
   const logout = useLogout();
   const unread = useUnreadCount();
+  const nav = useRef<HTMLElement>(null);
+  // Điện thoại: mục đang xem có thể nằm ngoài màn hình. Chỉ cuộn ngang trong thanh, không kéo cả trang
+  useEffect(() => {
+    const bar = nav.current;
+    const current = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (bar && current) bar.scrollLeft = current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
+  }, [pathname]);
   const item = "block w-full shrink-0 px-3 py-3 text-left whitespace-nowrap md:px-4";
   return (
-    <nav aria-label="Tài khoản" className="no-scrollbar flex overflow-x-auto rounded-lg bg-card md:flex-col md:py-2">
+    <nav ref={nav} aria-label="Tài khoản" className="no-scrollbar relative flex overflow-x-auto rounded-lg bg-card md:flex-col md:py-2">
       {LINKS.map(({ href, label }) => {
         const isCurrent = href === "/tai-khoan" ? pathname === href : pathname.startsWith(href);
         return (
