@@ -2,9 +2,10 @@
 
 import { cn } from "cn";
 import Link from "next/link";
-import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
+import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { Fragment, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
@@ -20,11 +21,13 @@ import { type OpenPayment, PaymentButtons, PaymentForm } from "./payment-tools";
 const STATUSES = ["PENDING", "REVIEW", "SUCCEEDED", "FAILED", "EXPIRED"] as const;
 const PROVIDERS = ["BANK_TRANSFER", "VNPAY", "MOMO", "COD", "CASH"] as const;
 
-const params = { status: parseAsStringLiteral(STATUSES), provider: parseAsStringLiteral(PROVIDERS), page: parseAsInteger.withDefault(1) };
+const params = { q: parseAsString.withDefault(""), status: parseAsStringLiteral(STATUSES), provider: parseAsStringLiteral(PROVIDERS), page: parseAsInteger.withDefault(1) };
+
+const FIELD = "h-10 rounded-md border border-input bg-card px-2.5";
 
 export function PaymentList() {
-  const [{ status, provider, page }, setFilter] = useQueryStates(params, { history: "push", urlKeys: { status: "trang-thai", provider: "cach-tra", page: "trang" } });
-  const { data, error, isPlaceholderData } = usePayments({ status: status ?? undefined, provider: provider ?? undefined, page, size: 30 });
+  const [{ q, status, provider, page }, setFilter] = useQueryStates(params, { history: "push", urlKeys: { status: "trang-thai", provider: "cach-tra", page: "trang" } });
+  const { data, error, isPlaceholderData } = usePayments({ q: q || undefined, status: status ?? undefined, provider: provider ?? undefined, page, size: 30 });
   return (
     <>
       <StatusTabs
@@ -33,22 +36,35 @@ export function PaymentList() {
         current={status}
         onChange={(next) => void setFilter({ status: next, page: null })}
       />
-      <select
-        aria-label="Cách thanh toán"
-        value={provider ?? ""}
-        onChange={(event) => void setFilter({ provider: params.provider.parse(event.target.value), page: null })}
-        className="mb-3 h-10 rounded-md border border-input bg-card px-2.5"
+      <form
+        className="mb-3 flex flex-wrap items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void setFilter({ q: String(new FormData(event.currentTarget).get("q") ?? "").trim(), page: null });
+        }}
       >
-        <option value="">Mọi cách thanh toán</option>
-        {PROVIDERS.map((value) => (
-          <option key={value} value={value}>
-            {PAYMENT_LABELS[value]}
-          </option>
-        ))}
-      </select>
+        {/* Khách báo "em chuyển rồi" thì nhân viên chỉ có mã đơn hoặc mã trên sao kê */}
+        <input key={q} name="q" type="search" defaultValue={q} maxLength={50} placeholder="Mã đơn hoặc mã giao dịch trên sao kê" aria-label="Tìm khoản thanh toán" className={cn(FIELD, "min-w-0 flex-[1_1_240px]")} />
+        <Button type="submit" variant="outline">
+          Tìm
+        </Button>
+        <select aria-label="Cách thanh toán" value={provider ?? ""} onChange={(event) => void setFilter({ provider: params.provider.parse(event.target.value), page: null })} className={FIELD}>
+          <option value="">Mọi cách thanh toán</option>
+          {PROVIDERS.map((value) => (
+            <option key={value} value={value}>
+              {PAYMENT_LABELS[value]}
+            </option>
+          ))}
+        </select>
+        {q && (
+          <Button variant="link" size="inline" onClick={() => void setFilter({ q: null, page: null })}>
+            Bỏ tìm
+          </Button>
+        )}
+      </form>
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
-      {data?.data.length === 0 && <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title="Không có khoản nào khớp" />}
+      {data?.data.length === 0 && <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={q ? `Không có khoản nào có mã chứa “${q}”` : "Không có khoản nào khớp"} />}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>
           <PaymentTable rows={data.data} />
