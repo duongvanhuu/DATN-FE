@@ -15,6 +15,7 @@ import { Section } from "@/features/account/components/section";
 import type { RedirectInput } from "@/lib/api-types";
 import { formatDate } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { toPath } from "../../redirects";
 import { useAddRedirect, useRedirects, useRemoveRedirect } from "../redirects";
@@ -84,7 +85,8 @@ export function RedirectManager() {
 function RedirectForm({ onDone }: { onDone: () => void }) {
   const add = useAddRedirect();
   const { register, handleSubmit, setError, reset, formState } = useForm<RedirectInput>({ defaultValues: { oldPath: "", newPath: "" } });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
+  useLeaveWarning(isDirty && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const onSubmit = handleSubmit(({ oldPath, newPath }) =>
     submit(async () => {

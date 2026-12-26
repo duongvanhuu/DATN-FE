@@ -14,6 +14,7 @@ import { useCan } from "@/features/account/hooks";
 import type { Warehouse } from "@/lib/api-types";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { saveWarehouse, useWarehouses } from "../hooks";
 
@@ -72,7 +73,8 @@ function WarehouseForm({ warehouse, onDone }: { warehouse: Warehouse | null; onD
       ? { ...warehouse, phone: warehouse.phone ?? "", provinceId: warehouse.provinceId ?? 0, wardId: warehouse.wardId ?? 0, street: warehouse.street ?? "" }
       : EMPTY,
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
+  useLeaveWarning(isDirty && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const [provinceId, wardId] = useWatch({ control, name: ["provinceId", "wardId"] });
 

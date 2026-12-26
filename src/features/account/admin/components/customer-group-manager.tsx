@@ -13,6 +13,7 @@ import type { CustomerGroup, CustomerGroupInput } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { Section } from "../../components/section";
 import { useCan } from "../../hooks";
@@ -71,7 +72,8 @@ function GroupForm({ group, onDone }: { group: CustomerGroup | null; onDone: () 
   const { register, handleSubmit, setError, reset, formState } = useForm<CustomerGroupInput>({
     defaultValues: group ? { code: group.code, name: group.name, isActive: group.isActive } : { code: "", name: "", isActive: true },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
+  useLeaveWarning(isDirty && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const onSubmit = handleSubmit((values) =>
     submit(async () => {

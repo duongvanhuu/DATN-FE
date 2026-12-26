@@ -14,6 +14,7 @@ import { useCan } from "@/features/account/hooks";
 import type { Supplier } from "@/lib/api-types";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { saveSupplier, useSuppliers } from "../hooks";
 
@@ -87,7 +88,8 @@ function SupplierForm({ supplier, onDone }: { supplier: Supplier | null; onDone:
       isActive: supplier?.isActive ?? true,
     },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
+  useLeaveWarning(isDirty && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
 
   const onSubmit = handleSubmit(({ phone, email, address, taxCode, ...values }) =>

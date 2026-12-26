@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
 import type { Permission, Role } from "@/lib/api-types";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { usePermissions, useRoles, useSaveRoles } from "../hooks";
 import { groupPermissions } from "../permission-groups";
@@ -26,6 +27,7 @@ function PermissionTable({ saved, permissions }: { saved: Role[]; permissions: P
   const [roles, setRoles] = useState(saved);
   const save = useSaveRoles();
   const changed = roles.filter((role, i) => role !== saved[i]);
+  useLeaveWarning(changed.length > 0 && !save.isPending);
 
   const toggle = (roleId: number, code: string, isOn: boolean) =>
     setRoles(

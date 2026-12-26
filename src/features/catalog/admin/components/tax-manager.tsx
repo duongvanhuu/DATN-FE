@@ -12,6 +12,7 @@ import type { TaxClass, TaxRate } from "@/lib/api-types";
 import { formatDate, formatPercent, todayInVietnam } from "@/lib/format";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { addTaxRate, taxClassesKey, useTaxClasses } from "../hooks";
 
@@ -61,7 +62,9 @@ type Values = TaxRate & { taxClassId: number };
 function RateForm({ classes }: { classes: TaxClass[] }) {
   const refresh = useAfterSave(taxClassesKey);
   const { register, handleSubmit, setError, reset, formState } = useForm<Values>({ defaultValues: { taxClassId: classes[0]?.id, validFrom: "" } });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, dirtyFields } = formState;
+  // Không dùng `isDirty`: ô chọn và ô số chưa có giá trị mặc định đã bị tính là khác, form chưa đụng tới cũng thành "đã sửa"
+  useLeaveWarning(Object.keys(dirtyFields).length > 0 && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const [asking, setAsking] = useState<Values | null>(null);
 

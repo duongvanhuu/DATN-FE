@@ -14,6 +14,7 @@ import type { AdminCategory, CategoryInput } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { categoryOptions } from "../category-options";
 import { saveCategory, useAdminCategories, useDeleteCategory } from "../hooks";
@@ -93,7 +94,9 @@ function CategoryForm({ category, tree, canWrite, onDeleted }: { category?: Admi
         }
       : { name: "", slug: "", description: "", sortOrder: 0, isActive: true },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, dirtyFields } = formState;
+  // Không dùng `isDirty`: ô chọn và ô số chưa có giá trị mặc định đã bị tính là khác, form chưa đụng tới cũng thành "đã sửa"
+  useLeaveWarning(Object.keys(dirtyFields).length > 0 && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const parentId = useWatch({ control, name: "parentId" });
   const parents = categoryOptions(tree).filter((c) => c.id !== category?.id);
@@ -104,7 +107,8 @@ function CategoryForm({ category, tree, canWrite, onDeleted }: { category?: Admi
       await saveCategory({ ...values, slug: values.slug || undefined }, category?.id);
       toast.success(category ? "Đã lưu danh mục" : `Đã thêm danh mục ${values.name}`);
       await refresh();
-      if (!category) reset();
+      // Thêm mới thì dọn form cho mục kế tiếp; sửa thì lấy bản vừa lưu làm mốc, để rời trang không bị hỏi "chưa lưu"
+      reset(category ? values : undefined);
     }),
   );
 

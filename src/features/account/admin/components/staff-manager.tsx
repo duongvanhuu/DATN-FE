@@ -12,6 +12,7 @@ import { FormError, TextField } from "@/components/ui/text-field";
 import type { Role, Staff, StaffInput } from "@/lib/api-types";
 import { formatDateTime } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { Section } from "../../components/section";
 import { useMe } from "../../hooks";
@@ -115,7 +116,8 @@ function StaffForm({ person, roles, onDone }: { person: Staff | null; roles: Rol
   const { register, handleSubmit, setError, clearErrors, reset, control, formState } = useForm<StaffInput>({
     defaultValues: person ? { fullName: person.fullName, email: person.email, roleIds: person.roleIds } : { fullName: "", email: "", phone: "", roleIds: [] },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
+  useLeaveWarning(isDirty && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const onSubmit = handleSubmit((values) =>
     submit(async () => {

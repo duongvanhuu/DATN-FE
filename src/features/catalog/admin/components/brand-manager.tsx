@@ -14,6 +14,7 @@ import type { AdminBrand, BrandInput } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { saveBrand, useAdminBrands, useDeleteBrand } from "../hooks";
 
@@ -76,7 +77,8 @@ function BrandForm({ brand, onDone }: { brand: AdminBrand | null; onDone: () => 
   const { register, handleSubmit, setError, reset, formState } = useForm<BrandInput>({
     defaultValues: brand ? { name: brand.name, slug: brand.slug, logoUrl: brand.logoUrl ?? undefined, isActive: brand.isActive } : { name: "", slug: "", isActive: true },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
+  useLeaveWarning(isDirty && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const onSubmit = handleSubmit((values) =>
     submit(async () => {

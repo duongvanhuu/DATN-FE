@@ -13,6 +13,7 @@ import { useCan } from "@/features/account/hooks";
 import type { SpecDef, SpecDefInput } from "@/lib/api-types";
 import { useAfterSave } from "@/lib/use-after-save";
 import { useApiSubmit } from "@/lib/use-api-submit";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { saveSpecDefinition, specsKey, useSpecDefinitions } from "../hooks";
 
@@ -69,7 +70,8 @@ function SpecForm({ spec, onDone }: { spec: SpecDef | null; onDone: () => void }
   const { register, handleSubmit, setError, control, reset, formState } = useForm<Values>({
     defaultValues: spec ? { code: spec.code, name: spec.name, dataType: spec.dataType, unit: spec.unit ?? "", isFilterable: spec.isFilterable } : { code: "", name: "", dataType: "TEXT", unit: "", isFilterable: true },
   });
-  const { errors, isSubmitting } = formState;
+  const { errors, isSubmitting, isDirty } = formState;
+  useLeaveWarning(isDirty && !isSubmitting);
   const { formError, submit } = useApiSubmit(setError);
   const dataType = useWatch({ control, name: "dataType" });
   const hasUnit = dataType === "NUMBER" || dataType === "RANGE";
