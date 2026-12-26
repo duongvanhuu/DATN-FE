@@ -25,7 +25,7 @@ export function ProductCard({ product, eager = false, morphs = false, className 
   const href = matched ? `/san-pham/${product.slug}?sku=${encodeURIComponent(matched.sku)}` : `/san-pham/${product.slug}`;
   const discount = discountPercent(product.priceFrom, product.compareAtPrice);
   const image = product.imageUrl ? (
-    <Image src={product.imageUrl} alt="" width={240} height={240} loading={eager ? "eager" : "lazy"} sizes="(max-width: 768px) 50vw, 200px" className="aspect-square w-full object-cover" />
+    <Image src={product.imageUrl} alt="" width={240} height={240} loading={eager ? "eager" : "lazy"} sizes="(max-width: 768px) 50vw, 200px" className="aspect-square w-full object-cover p-2" />
   ) : (
     <span className="block aspect-square bg-muted" />
   );
