@@ -12,12 +12,14 @@ type Props = {
   submitLabel: string;
   onSend: (content: string) => Promise<unknown>;
   onCancel?: () => void;
+  /** Ô viết vừa được khách bấm mở ra thì đưa con trỏ vào luôn */
+  autoFocus?: boolean;
 };
 
 const MAX_LENGTH = 1000;
 
 /** Một ô viết câu hỏi hoặc câu trả lời, khách và nhân viên dùng chung. */
-export function QuestionForm({ label, placeholder, submitLabel, onSend, onCancel }: Props) {
+export function QuestionForm({ label, placeholder, submitLabel, onSend, onCancel, autoFocus }: Props) {
   const [content, setContent] = useState("");
   const send = useMutation<unknown, ApiError, string>({ mutationFn: onSend, onSuccess: () => setContent("") });
   const error = send.error?.fields[0]?.message ?? send.error?.message;
@@ -31,6 +33,7 @@ export function QuestionForm({ label, placeholder, submitLabel, onSend, onCancel
         aria-label={label}
         placeholder={placeholder}
         rows={2}
+        autoFocus={autoFocus}
         maxLength={MAX_LENGTH}
         value={content}
         onChange={(event) => setContent(event.target.value)}

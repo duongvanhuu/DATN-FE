@@ -12,12 +12,12 @@ async function bestSellers({ category, exclude }: Props, count: number) {
   return data.filter((product) => product.id !== exclude).slice(0, count);
 }
 
-/** Cột phải: vài món cùng loại, kèm thông số để khách so nhanh. Điện thoại đã có dãy hàng cuối trang nên bỏ. */
+/** Vài món cùng loại, kèm thông số để khách so nhanh. Điện thoại đã có dãy hàng cuối trang nên bỏ. */
 export async function SimilarProducts(props: Props) {
-  const products = await bestSellers(props, 5);
+  const products = await bestSellers(props, 4);
   if (products.length === 0) return null;
   return (
-    <section className="rounded-lg bg-card px-4 pt-3 pb-1.5 max-md:hidden">
+    <section className="@container px-4 pt-4 pb-2 max-md:hidden">
       <SectionHead title={`Cùng nhóm ${props.name}`} />
       <ProductList products={products} />
     </section>

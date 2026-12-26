@@ -7,9 +7,9 @@ import { formatMoney } from "@/lib/format";
 /** Danh sách dọc cho cột bên phải: ảnh nhỏ, tên, giá và vài thông số để khách so nhanh. */
 export function ProductList({ products }: { products: ProductCard[] }) {
   return (
-    <ul className="divide-y">
+    <ul className="grid gap-x-6 @xl:grid-cols-2">
       {products.map((product) => (
-        <li key={product.id}>
+        <li key={product.id} className="min-w-0">
           <Link href={`/san-pham/${product.slug}`} className="flex gap-3 py-2 text-[13px] leading-snug hover:text-primary">
             {product.imageUrl && <Image src={product.imageUrl} alt="" width={68} height={68} className="size-[68px] shrink-0 object-cover" />}
             <span className="min-w-0">

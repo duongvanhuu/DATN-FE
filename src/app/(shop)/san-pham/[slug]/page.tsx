@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,7 +18,7 @@ import { getPickupLocations, getQuestions, getStore, movedOrNotFound } from "@/f
 import type { ProductDetail } from "@/lib/api-types";
 import { formatCompact, formatMoney, formatNumber, formatRating } from "@/lib/format";
 
-import { DeliveryInfo, Promises } from "./_components/delivery-info";
+import { DeliveryInfo } from "./_components/delivery-info";
 import { BundleContents, Documents, Specs } from "./_components/product-info";
 import { RelatedProducts } from "./_components/related-products";
 import { BestInGroup, SimilarProducts } from "./_components/similar-products";
@@ -26,7 +27,7 @@ type Props = PageProps<"/san-pham/[slug]">;
 
 /** Điện thoại: ảnh, tên, khối mua, rồi thông tin. Từ máy tính bảng: tên ở trên, khối mua là cột phải. */
 const LAYOUT =
-  "mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-[auto_auto_1fr] md:px-3 lg:grid-cols-[minmax(0,1fr)_410px]";
+  "mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-y-3 md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-[auto_auto_1fr] md:gap-x-3 md:gap-y-0 md:px-3 lg:grid-cols-[minmax(0,1fr)_380px]";
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -79,34 +80,37 @@ async function ProductContent({ params, searchParams }: Props) {
     <>
       <Breadcrumbs steps={[...product.breadcrumbs.map((crumb) => ({ name: crumb.name, href: `/danh-muc/${crumb.slug}` })), { name: product.name }]} />
       <div className={LAYOUT}>
-        <header className="max-md:order-2 max-md:-mb-3 max-md:bg-card max-md:px-4 max-md:pt-3 md:col-span-2">
+        <header className="max-md:order-2 max-md:-mb-3 max-md:bg-card max-md:px-4 max-md:pt-3 md:col-span-2 md:pb-3">
           <h1 className="text-lg leading-snug font-bold md:text-[21px]">{product.name}</h1>
           <Facts product={product} />
         </header>
         <div className="max-md:order-1">
           <ProductGallery productId={product.id} name={product.name} images={product.images} variants={product.variants} />
         </div>
-        <aside className="flex flex-col gap-3 max-md:order-3 md:row-span-2">
-          <BuyBox product={product} initialOffers={offers} hotline={store.hotline} />
-          {isSoldOut && alternatives}
-          <DeliveryInfo store={store} pickup={pickup} />
-          <RelatedProducts slug={slug} type="ACCESSORY" title="Phụ kiện đi kèm" />
-          {!isSoldOut && alternatives}
-          {group && <SimilarProducts category={group.slug} name={group.name} exclude={product.id} />}
+        <aside className="max-md:order-3 md:row-span-2">
+          {/* Dính theo khi đọc thông số bên trái. Màn thấp, hoặc còn hàng thay thế bên dưới, thì cột dài quá màn hình nên để trôi */}
+          <div className={cn("stack-face max-md:rounded-none", !isSoldOut && "md:[@media(min-height:720px)]:sticky md:[@media(min-height:720px)]:top-18")}>
+            <BuyBox product={product} initialOffers={offers} hotline={store.hotline} />
+            {isSoldOut && alternatives}
+            <DeliveryInfo store={store} pickup={pickup} warrantyMonths={product.warrantyMonths} />
+          </div>
         </aside>
-        <div className="flex min-w-0 flex-col gap-3 max-md:order-4">
-          <Promises warrantyMonths={product.warrantyMonths} />
+        {/* Cột trái là một mặt: ảnh ở trên, các phần này nối liền ngay dưới */}
+        <div className="flex min-w-0 flex-col divide-y self-start bg-card max-md:order-4 md:overflow-clip md:rounded-b-lg md:border-t">
           {product.bundleItems.length > 0 && <BundleContents product={product} />}
           {product.specs.length > 0 && <Specs specs={product.specs} />}
           {product.documents.length > 0 && <Documents documents={product.documents} />}
           {product.descriptionHtml && (
-            <section className="bg-card px-4 py-4 md:rounded-lg">
+            <section className="px-4 py-4">
               <SectionHead title="Mô tả" />
               {/* Backend đã lọc mã độc trước khi lưu, xem HtmlCleaner */}
               <div className="rich-text" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
             </section>
           )}
+          <RelatedProducts slug={slug} type="ACCESSORY" title="Phụ kiện đi kèm" />
+          {!isSoldOut && alternatives}
           <ProductQuestions slug={slug} initial={questions} canAsk={product.status === "ACTIVE"} />
+          {group && <SimilarProducts category={group.slug} name={group.name} exclude={product.id} />}
         </div>
       </div>
       {root && <BestInGroup category={root.slug} name={root.name} exclude={product.id} />}

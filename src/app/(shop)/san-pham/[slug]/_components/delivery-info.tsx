@@ -5,48 +5,43 @@ import type { ReactNode } from "react";
 import type { PickupLocation, StoreInfo } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 
-export function DeliveryInfo({ store, pickup }: { store: StoreInfo; pickup: PickupLocation[] }) {
+/** Cách nhận hàng và những điều cửa hàng cam kết, cùng một chỗ ngay dưới nút mua. */
+export function DeliveryInfo({ store, pickup, warrantyMonths }: { store: StoreInfo; pickup: PickupLocation[]; warrantyMonths: number }) {
   return (
-    <section aria-label="Cách nhận hàng" className="bg-card px-4 py-1 text-[13px] md:rounded-lg">
-      <ul className="divide-y">
+    <section aria-label="Giao hàng và cam kết" className="bg-card px-4 py-2 text-[13px]">
+      <ul>
         <Line icon={Truck} title="Giao tận nơi">
-          {store.freeShippingThreshold ? `Miễn phí khi đơn từ ${formatMoney(store.freeShippingThreshold)}. ` : ""}
-          <Link href="/chinh-sach/giao-hang" className="text-link hover:underline">
-            Xem phí ship
-          </Link>
+          <span className="block">
+            {store.freeShippingThreshold ? `Miễn phí khi đơn từ ${formatMoney(store.freeShippingThreshold)}. ` : ""}
+            <Link href="/chinh-sach/giao-hang" className="text-link hover:underline">
+              Xem phí ship
+            </Link>
+          </span>
         </Line>
         {pickup.length > 0 && (
           <Line icon={Store} title="Nhận tại cửa hàng">
-            {pickup.length === 1 ? `${pickup[0].name}, ${pickup[0].address}` : `${pickup.map((place) => place.name).join(", ")}. Chọn nơi lấy lúc đặt hàng`}
+            <span className="block">{pickup.length === 1 ? `${pickup[0].name}, ${pickup[0].address}` : `${pickup.map((place) => place.name).join(", ")}. Chọn nơi lấy lúc đặt hàng`}</span>
           </Line>
         )}
         <Line icon={Phone} title="Đặt qua điện thoại">
-          Gọi{" "}
+          {" "}
           <a href={`tel:${store.hotline}`} className="text-link hover:underline">
             {store.hotline}
           </a>
         </Line>
       </ul>
-    </section>
-  );
-}
-
-/** Những điều cửa hàng cam kết, lấy từ chính sách đang áp dụng. */
-export function Promises({ warrantyMonths }: { warrantyMonths: number }) {
-  return (
-    <section aria-label="Cam kết" className="bg-card px-4 py-1 text-[13px] md:rounded-lg">
-      <ul className="grid gap-x-6 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 max-sm:divide-y">
-        <Line icon={PackageOpen} title="Được mở hộp kiểm hàng">
-          Đếm số món, xem đúng mã
-        </Line>
-        <Line icon={RefreshCcw} title="Sai mã, lỗi thì được đổi">
+      <ul className="mt-1 border-t pt-1">
+        <Line icon={PackageOpen} title="Được mở hộp kiểm hàng" />
+        <Line icon={RefreshCcw} title="Sai mã, lỗi thì được đổi.">
+          {" "}
           <Link href="/chinh-sach/doi-tra" className="text-link hover:underline">
-            Xem cách đổi trả
+            Cách đổi trả
           </Link>
         </Line>
-        <Line icon={ShieldCheck} title={warrantyMonths > 0 ? `Bảo hành ${warrantyMonths} tháng` : "Kiểm tra khi nhận"}>
+        <Line icon={ShieldCheck} title={warrantyMonths > 0 ? `Bảo hành ${warrantyMonths} tháng.` : "Kiểm tra khi nhận."}>
+          {" "}
           <Link href="/chinh-sach/bao-hanh" className="text-link hover:underline">
-            Xem điều kiện bảo hành
+            Điều kiện
           </Link>
         </Line>
       </ul>
@@ -54,12 +49,12 @@ export function Promises({ warrantyMonths }: { warrantyMonths: number }) {
   );
 }
 
-function Line({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children: ReactNode }) {
+function Line({ icon: Icon, title, children }: { icon: LucideIcon; title: string; children?: ReactNode }) {
   return (
-    <li className="flex gap-3 py-3 leading-snug">
-      <Icon size={21} strokeWidth={1.7} className="mt-px shrink-0 text-primary" aria-hidden="true" />
+    <li className="flex gap-3 py-1.5 leading-snug">
+      <Icon size={18} strokeWidth={1.7} className="mt-px shrink-0 text-primary" aria-hidden="true" />
       <span>
-        <span className="block font-medium">{title}</span>
+        <span className="font-medium">{title}</span>
         <span className="text-muted-foreground">{children}</span>
       </span>
     </li>

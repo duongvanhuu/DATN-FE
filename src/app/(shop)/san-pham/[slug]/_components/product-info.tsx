@@ -9,7 +9,7 @@ import { formatNumber } from "@/lib/format";
 export function BundleContents({ product: { bundleItems, variants } }: { product: ProductDetail }) {
   const kits = variants.map((variant) => ({ ...variant, parts: bundleItems.filter((part) => part.bundleVariantId === variant.id) })).filter(({ parts }) => parts.length > 0);
   return (
-    <section className="bg-card px-4 pt-4 pb-4 md:rounded-lg">
+    <section className="px-4 py-4">
       <SectionHead title="Trong bộ có gì" />
       {kits.map(({ id, name, parts }) => (
         <div key={id} className="mt-3">
@@ -53,7 +53,7 @@ function Part({ slug, name, variantName, quantity }: BundlePart) {
 
 export function Specs({ specs }: { specs: SpecValue[] }) {
   return (
-    <section className="bg-card px-4 pt-4 pb-4 md:rounded-lg">
+    <section className="px-4 py-4">
       <SectionHead title="Thông số kỹ thuật" />
       <dl className="mt-3 grid border-t border-l sm:grid-cols-2 xl:grid-cols-3">
         {specs.map((spec) => (
@@ -77,7 +77,7 @@ const DOCUMENT_TYPES: Record<Document["type"], { label: string; color: string }>
 
 export function Documents({ documents }: { documents: Document[] }) {
   return (
-    <section className="bg-card px-4 pt-4 pb-4 md:rounded-lg">
+    <section className="px-4 py-4">
       <SectionHead title="Tài liệu" />
       <ul className="mt-3 flex flex-wrap gap-2">
         {documents.map((document) => {

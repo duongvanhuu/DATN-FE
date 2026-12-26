@@ -162,6 +162,19 @@
   padding-inline: 12px;
 }
 
+/* Một mặt trắng nhiều phần, ngăn bằng nét mảnh. Khe xám chỉ để tách những thứ khác hẳn nhau */
+@utility stack-face {
+  overflow: clip;
+  border-radius: var(--radius);
+  background: var(--card);
+  & > * {
+    border-radius: 0;
+  }
+  & > * + * {
+    border-top: 1px solid var(--border);
+  }
+}
+
 /* Tiêu đề trang và tiêu đề khối viết bằng chữ của thương hiệu, trang nào cũng vậy */
 @utility brand-headings {
   & :is(h1, h2) {

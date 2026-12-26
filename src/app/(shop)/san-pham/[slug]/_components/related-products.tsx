@@ -12,7 +12,7 @@ export async function RelatedProducts({ slug, title, note, type }: Props) {
   const products = await getRelated(slug, type);
   if (products.length === 0) return null;
   return (
-    <section className="bg-card px-4 pt-3 pb-1.5 md:rounded-lg">
+    <section className="@container bg-card px-4 pt-4 pb-2">
       <SectionHead title={title} description={note} />
       <div>
         <ProductList products={products.toSorted((a, b) => Number(b.inStock) - Number(a.inStock)).slice(0, LIMIT)} />

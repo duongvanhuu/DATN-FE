@@ -31,13 +31,36 @@ export function ProductQuestions({ slug, initial, canAsk }: Props) {
   const { data = initial, isPlaceholderData } = useQuestions(slug, page, initial);
   const ask = useAskQuestion(slug);
   const isSignedIn = useMe(false).data !== undefined;
+  // "dismissed": vừa bấm Thôi, nút mở ô viết nhận lại tiêu điểm
+  const [asking, setAsking] = useState<"closed" | "open" | "dismissed">("closed");
   const [replyingTo, setReplyingTo] = useState<number | null>(null);
   if (!canAsk && data.meta.totalItems === 0) return null;
 
+  const isEmpty = data.meta.totalItems === 0;
+  const loginHref = withReturnTo("/dang-nhap", `/san-pham/${slug}#hoi-dap`);
+  // Chưa ai hỏi thì cả mục chỉ là một dòng, khách bấm mới mở ô viết
+  if (isEmpty && asking !== "open") {
+    return (
+      <section id="hoi-dap" className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-card px-4 py-3">
+        <h2 className="text-[17px] leading-6 font-bold">Hỏi đáp</h2>
+        <p className="text-muted-foreground">Chưa có ai hỏi món này.</p>
+        {isSignedIn ? (
+          <Button variant="outline" size="sm" className="ml-auto max-md:h-10" autoFocus={asking === "dismissed"} onClick={() => setAsking("open")}>
+            Đặt câu hỏi
+          </Button>
+        ) : (
+          <Link href={loginHref} className="ml-auto inline-flex min-h-8 items-center font-medium text-link hover:underline max-md:min-h-10">
+            Đăng nhập để hỏi
+          </Link>
+        )}
+      </section>
+    );
+  }
+
   return (
-    <section id="hoi-dap" className="bg-card px-4 py-4 md:rounded-lg">
+    <section id="hoi-dap" className="bg-card px-4 py-4">
       <SectionHead title={data.meta.totalItems > 0 ? `Hỏi đáp (${data.meta.totalItems})` : "Hỏi đáp"} />
-      <div className="mt-2">
+      <div className="mt-3">
         {!canAsk ? (
           <p className="text-muted-foreground">Mặt hàng này đã ngừng bán nên không nhận câu hỏi mới.</p>
         ) : isSignedIn ? (
@@ -48,15 +71,18 @@ export function ProductQuestions({ slug, initial, canAsk }: Props) {
             onSend={async (content) => {
               await ask({ content });
               setPage(1);
+              setAsking("closed");
               toast.success("Đã gửi. Cửa hàng trả lời thì bạn nhận được thông báo");
             }}
+            autoFocus={isEmpty}
+            onCancel={isEmpty ? () => setAsking("dismissed") : undefined}
           />
         ) : (
           <p>
-            <Link href={withReturnTo("/dang-nhap", `/san-pham/${slug}#hoi-dap`)} className="font-medium text-link hover:underline">
+            <Link href={loginHref} className="font-medium text-link hover:underline">
               Đăng nhập
             </Link>{" "}
-            để đặt câu hỏi. {data.meta.totalItems === 0 && "Món này chưa có ai hỏi."}
+            để đặt câu hỏi.
           </p>
         )}
       </div>

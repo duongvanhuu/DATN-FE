@@ -23,9 +23,9 @@ export function ProductGallery({ productId, name, images, variants }: { productI
     if (index >= 0) embla?.scrollTo(index);
   }, [embla, images, variant]);
 
-  if (images.length === 0) return <div className="flex h-[300px] items-center justify-center bg-card text-muted-foreground md:rounded-lg">Chưa có ảnh</div>;
+  if (images.length === 0) return <div className="flex h-[300px] items-center justify-center bg-card text-muted-foreground md:rounded-t-lg">Chưa có ảnh</div>;
   return (
-    <section aria-label="Ảnh sản phẩm" className="bg-card px-4 pt-3 pb-4 md:rounded-lg">
+    <section aria-label="Ảnh sản phẩm" className="bg-card px-4 pt-3 pb-4 md:rounded-t-lg">
       <div className="relative">
         <div ref={ref} className="overflow-hidden">
           <div className="flex">
@@ -39,7 +39,7 @@ export function ProductGallery({ productId, name, images, variants }: { productI
                   sizes="(max-width: 767px) 100vw, 760px"
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "auto"}
-                  className="aspect-square h-auto w-full object-contain md:aspect-auto md:h-[380px] lg:h-[430px]"
+                  className="aspect-square h-auto w-full object-contain md:aspect-auto md:h-[420px] lg:h-[540px]"
                 />
               );
               return (
