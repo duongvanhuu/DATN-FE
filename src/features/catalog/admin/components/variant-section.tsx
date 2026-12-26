@@ -100,7 +100,7 @@ export function VariantSection({ product }: { product?: AdminProduct }) {
         </table>
       </div>
       {variants.length > 1 && (
-        <Button variant="plain" size="sm" className="mt-3" onClick={fillDown}>
+        <Button variant="plain" size="sm" className="mt-3 h-auto min-h-8 py-1 text-left whitespace-normal" onClick={fillDown}>
           Chép giá, số mua, khối lượng của dòng đầu xuống
         </Button>
       )}
