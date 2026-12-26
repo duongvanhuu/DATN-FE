@@ -100,3 +100,21 @@ export function conclusion(key: MetricKey, summary: DashboardSummary, than: stri
   const [main, other, otherEffect] = byOrders >= byValue ? [count, size, byValue] : [size, count, byOrders];
   return `${head}, chủ yếu do ${main}${otherEffect < 0 ? `, dù ${other}` : ""}.`;
 }
+
+/** Phần trăm tăng giảm, một số lẻ. `null` khi số để so bằng 0 hay âm, như backend. */
+export const percentChange = (value: number, previous: number) => (previous > 0 ? Math.round(((value - previous) / previous) * 1000) / 10 : null);
+
+export const WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
+
+/** Thứ và giờ có nhiều đơn đặt nhất, tính riêng từng chiều. `null` khi không có đơn. */
+export function busiest(hours: { weekday: number; hour: number; orders: number }[]) {
+  if (hours.length === 0) return null;
+  const sumBy = (key: "weekday" | "hour") => {
+    const sums = new Map<number, number>();
+    for (const cell of hours) sums.set(cell[key], (sums.get(cell[key]) ?? 0) + cell.orders);
+    return [...sums].reduce((best, next) => (next[1] > best[1] ? next : best));
+  };
+  const [weekday, weekdayOrders] = sumBy("weekday");
+  const [hour, hourOrders] = sumBy("hour");
+  return { weekday: WEEKDAYS[weekday - 1], weekdayOrders, hour, hourOrders };
+}

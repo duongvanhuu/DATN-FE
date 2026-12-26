@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { DashboardSummary, DashboardTodo, paths, PaymentShare, ProductTrends, RevenuePoint, RevenueReport } from "@/lib/api-types";
+import type { CouponReport, CustomerReport, InventoryReport, OrderReport, DashboardSummary, DashboardTodo, paths, PaymentShare, ProductTrends, RevenuePoint, RevenueReport } from "@/lib/api-types";
 
 import type { Range } from "./period";
 import type { Interval } from "./series";
@@ -58,4 +58,34 @@ export const useRevenueReport = (range: Range, groupBy: GroupBy, compare: Compar
     queryFn: async () => ({ report: (await unwrap(api.GET("/admin/reports/revenue", { params: { query: { ...range, groupBy, compare } } }))).data, groupBy }),
     placeholderData: keepPreviousData,
     enabled,
+  });
+
+const reportsKey = ["admin", "reports"];
+
+export const useInventoryReport = (days: number) =>
+  useQuery<InventoryReport, ApiError>({
+    queryKey: [...reportsKey, "inventory", days],
+    queryFn: async () => (await unwrap(api.GET("/admin/reports/inventory", { params: { query: { days } } }))).data,
+    placeholderData: keepPreviousData,
+  });
+
+export const useCustomerReport = (query: Range) =>
+  useQuery<CustomerReport, ApiError>({
+    queryKey: [...reportsKey, "customers", query],
+    queryFn: async () => (await unwrap(api.GET("/admin/reports/customers", { params: { query } }))).data,
+    placeholderData: keepPreviousData,
+  });
+
+export const useOrderReport = (query: Range) =>
+  useQuery<OrderReport, ApiError>({
+    queryKey: [...reportsKey, "orders", query],
+    queryFn: async () => (await unwrap(api.GET("/admin/reports/orders", { params: { query } }))).data,
+    placeholderData: keepPreviousData,
+  });
+
+export const useCouponReport = (query: Range) =>
+  useQuery<CouponReport, ApiError>({
+    queryKey: [...reportsKey, "coupons", query],
+    queryFn: async () => (await unwrap(api.GET("/admin/reports/coupons", { params: { query } }))).data,
+    placeholderData: keepPreviousData,
   });

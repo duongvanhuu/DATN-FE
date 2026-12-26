@@ -14,6 +14,8 @@ const COLUMNS = [
   { key: "discount", label: "Giảm giá", money: true },
   { key: "returned", label: "Hàng trả", money: true },
   { key: "netRevenue", label: "Doanh thu", money: true },
+  // Chỉ có khi gom theo thời gian, cách gom khác backend trả `null` nên cột tự ẩn
+  { key: "previousNetRevenue", label: "Kỳ so sánh", money: true },
   { key: "netBeforeTax", label: "Chưa VAT", money: true },
   { key: "cost", label: "Giá vốn", money: true },
   { key: "profit", label: "Lãi gộp", money: true },
@@ -50,9 +52,13 @@ export function rowLabel({ key, name }: RevenueRow, groupBy: GroupBy): string {
  */
 export function toTabbedText(report: RevenueReport, groupBy: GroupBy): string {
   const columns = columnsOf(report);
-  const lines = [...report.rows, report.total].map((row) => [cell(rowLabel(row, groupBy)), ...columns.map(({ key }) => row[key])]);
-  return [[GROUPS[groupBy], ...columns.map(({ label }) => label)], ...lines].map((line) => line.join("\t")).join("\r\n");
+  const lines = [...report.rows, report.total].map((row) => [rowLabel(row, groupBy), ...columns.map(({ key }) => row[key])]);
+  return tabbed([GROUPS[groupBy], ...columns.map(({ label }) => label)], lines);
 }
+
+/** Một dòng tiêu đề rồi tới các dòng số. Ô chữ được làm sạch, ô số để nguyên. */
+export const tabbed = (header: string[], lines: (string | number | null)[][]) =>
+  [header, ...lines].map((line) => line.map((value) => (typeof value === "string" ? cell(value) : value)).join("\t")).join("\r\n");
 
 /** Tên bắt đầu bằng `=` `+` `-` `@` bị Excel chạy như công thức, thêm dấu nháy để nó chỉ là chữ. */
 const cell = (text: string) => text.replace(/[\s"]+/g, " ").trim().replace(/^(?=[=+\-@])/, "'");

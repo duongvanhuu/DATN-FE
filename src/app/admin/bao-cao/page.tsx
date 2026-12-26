@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 
-import { RevenueReport } from "@/features/report/components/revenue-report";
+import { Analysis } from "@/features/report/components/analysis/analysis";
 
 import { AdminHeading } from "../_components/admin-heading";
 
-export const metadata: Metadata = { title: "Báo cáo doanh thu" };
+export const metadata: Metadata = { title: "Phân tích" };
 export const instant = false;
 
-export default function ReportPage() {
+export default function AnalysisPage() {
   return (
     <>
-      <AdminHeading title="Báo cáo doanh thu" />
-      <RevenueReport />
+      <AdminHeading title="Phân tích" />
+      <Analysis />
     </>
   );
 }

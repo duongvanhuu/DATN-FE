@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DashboardSummary } from "@/lib/api-types";
 
-import { bucket, comparisonName, conclusion, pointInterval, previousRange } from "./series";
+import { bucket, busiest, comparisonName, conclusion, percentChange, pointInterval, previousRange } from "./series";
 
 describe("pointInterval", () => {
   it.each([
@@ -77,4 +77,19 @@ describe("conclusion", () => {
     expect(conclusion("average", data, than)).toBe("Trung bình một đơn bằng tuần trước.");
     expect(conclusion("profit", data, than)).toBe("Lãi gộp tăng 50% so với tuần trước, còn doanh thu tăng 25%.");
   });
+});
+
+it("has no percentage when there is nothing to compare with", () => {
+  expect(percentChange(150, 100)).toBe(50);
+  expect(percentChange(150, 0)).toBeNull();
+});
+
+it("finds the busiest weekday and hour separately", () => {
+  const hours = [
+    { weekday: 1, hour: 9, orders: 5 },
+    { weekday: 7, hour: 9, orders: 2 },
+    { weekday: 7, hour: 20, orders: 6 },
+  ];
+  expect(busiest(hours)).toEqual({ weekday: "Chủ nhật", weekdayOrders: 8, hour: 9, hourOrders: 7 });
+  expect(busiest([])).toBeNull();
 });
