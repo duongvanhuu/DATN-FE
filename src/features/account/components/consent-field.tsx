@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import type { ComponentProps } from "react";
+import { type ComponentProps, useId } from "react";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
 
@@ -18,10 +18,11 @@ export function useSignupPolicies() {
 }
 
 export function ConsentField({ error, ...input }: ComponentProps<"input"> & { error?: string }) {
+  const errorId = useId();
   return (
     <div>
       <label className="flex gap-3 text-[13px] leading-relaxed">
-        <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-primary" aria-invalid={error ? true : undefined} {...input} />
+        <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-primary" aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined} {...input} />
         <span>
           Tôi đã đọc và đồng ý với{" "}
           <Link href="/chinh-sach/dieu-khoan" target="_blank" className="text-link underline">
@@ -33,7 +34,11 @@ export function ConsentField({ error, ...input }: ComponentProps<"input"> & { er
           </Link>
         </span>
       </label>
-      {error && <p className="mt-1 text-[13px] text-buy">{error}</p>}
+      {error && (
+        <p id={errorId} className="mt-1 text-[13px] text-buy">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
