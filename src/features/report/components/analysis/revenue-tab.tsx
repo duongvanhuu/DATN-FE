@@ -9,7 +9,7 @@ import { useRevenueReport } from "../../hooks";
 import { compareParam, tooLongForDays } from "../../period";
 import { pointLabels } from "../../point-labels";
 import { GROUPS, rowLabel, toTabbedText } from "../../report-table";
-import { comparisonName, dayCount, percentChange, pointInterval } from "../../series";
+import { comparisonName, dayCount, keyDay, partialNote, percentChange, pointInterval } from "../../series";
 import type { Period } from "../../use-period";
 import { Panel } from "../panel";
 import { Choice } from "../period-picker";
@@ -31,7 +31,7 @@ function tick(key: string, groupBy: Time) {
 
 /** Shop có đang lớn lên không, và lúc nào đông khách. */
 export function RevenueTab({ period }: { period: Period }) {
-  const { range, compare, preset } = period;
+  const { range, compare, preset, today } = period;
   const [picked, setPicked] = useQueryState("theo", parseAsStringLiteral(TIMES).withOptions({ history: "push" }));
   const noDays = tooLongForDays(range);
   const groupBy: Time = picked && !(picked === "day" && noDays) ? picked : pointInterval(range);
@@ -58,7 +58,14 @@ export function RevenueTab({ period }: { period: Period }) {
         {({ report, groupBy: shown }) => {
           const by = shown as Time;
           const rows = [...report.rows].sort((a, b) => (a.key ?? "").localeCompare(b.key ?? ""));
-          const points: TrendPoint[] = rows.map((row) => ({ key: row.key!, tick: tick(row.key!, by), label: rowLabel(row, by), value: row.netRevenue, previous: row.previousNetRevenue ?? 0 }));
+          const points: TrendPoint[] = rows.map((row) => ({
+            key: row.key!,
+            tick: tick(row.key!, by),
+            label: rowLabel(row, by),
+            value: row.netRevenue,
+            previous: row.previousNetRevenue ?? 0,
+            partial: by === "day" ? undefined : partialNote(keyDay(row.key!, by), by, range, today),
+          }));
           const best = rows.reduce((top, row) => (row.netRevenue > top.netRevenue ? row : top), rows[0]);
           const change = percentChange(report.total.netRevenue, report.total.previousNetRevenue ?? 0);
           const moved = change === null ? `${than} chưa có doanh thu để so` : change === 0 ? `bằng ${than}` : `${change > 0 ? "tăng" : "giảm"} ${formatPercent(Math.abs(change))} so với ${than}`;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DashboardSummary } from "@/lib/api-types";
 
-import { bucket, busiest, comparisonName, conclusion, hourCells, percentChange, pointInterval, previousRange } from "./series";
+import { bucket, bucketSpan, busiest, comparisonName, conclusion, hourCells, keyDay, partialNote, percentChange, pointInterval, previousRange } from "./series";
 
 describe("pointInterval", () => {
   it.each([
@@ -107,4 +107,37 @@ it("adds neighbouring hours into one cell without losing any order", () => {
     ["2-21", 4],
   ]);
   expect(hourCells(hours, 1).get("1-21")).toBe(5);
+});
+
+describe("bucketSpan", () => {
+  const range = { from: "2026-10-01", to: "2026-12-27" };
+  const today = "2026-12-27";
+  it("marks the first week of a quarter that only has its last 4 days", () => {
+    expect(bucketSpan("2026-10-01", "week", range, today)).toEqual({ from: "2026-10-01", to: "2026-10-04", isPartial: true });
+    expect(bucketSpan("2026-10-05", "week", range, today)).toEqual({ from: "2026-10-05", to: "2026-10-11", isPartial: false });
+  });
+  it("marks the month that is still running", () => {
+    expect(bucketSpan("2026-12-01", "month", range, today)).toEqual({ from: "2026-12-01", to: "2026-12-27", isPartial: true });
+    expect(bucketSpan("2026-11-01", "month", range, today).isPartial).toBe(false);
+    expect(bucketSpan("2026-10-01", "quarter", range, today).isPartial).toBe(true);
+  });
+  it("treats a week ending today as unfinished, but not a month that ended in the past", () => {
+    expect(bucketSpan("2026-12-21", "week", range, today).isPartial).toBe(true);
+    expect(bucketSpan("2025-11-01", "month", { from: "2025-01-01", to: "2025-11-30" }, today).isPartial).toBe(false);
+  });
+});
+
+it.each([
+  ["2026-W40", "week", "2026-09-28"],
+  ["2026-W01", "week", "2025-12-29"],
+  ["2026-12", "month", "2026-12-01"],
+  ["2026-Q4", "quarter", "2026-10-01"],
+  ["2026", "year", "2026-01-01"],
+] as const)("reads the report key %s", (key, unit, day) => {
+  expect(keyDay(key, unit)).toBe(day);
+});
+
+it("says which days an unfinished column really holds", () => {
+  expect(partialNote("2026-10-01", "week", { from: "2026-10-01", to: "2026-12-27" }, "2026-12-27")).toBe("Chưa trọn: 01/10/2026 – 04/10/2026");
+  expect(partialNote("2026-11-01", "month", { from: "2026-10-01", to: "2026-12-27" }, "2026-12-27")).toBeUndefined();
 });

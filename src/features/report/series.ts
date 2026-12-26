@@ -2,7 +2,7 @@
 import type { DashboardSummary } from "@/lib/api-types";
 import { formatMoney, formatNumber, formatPercent, vietnamDay } from "@/lib/format";
 
-import { addDays, type Compare, type Preset, type Range } from "./period";
+import { addDays, type Compare, describeRange, type Preset, type Range } from "./period";
 
 export type Interval = "day" | "week" | "month";
 
@@ -127,4 +127,41 @@ export function hourCells(hours: { weekday: number; hour: number; orders: number
     cells.set(key, (cells.get(key) ?? 0) + orders);
   }
   return cells;
+}
+
+export type Unit = "week" | "month" | "quarter" | "year";
+
+const mondayOf = (day: string) => addDays(day, -((new Date(day).getUTCDay() + 6) % 7));
+/** Ngày đầu của tháng cách tháng chứa `day` một số tháng. */
+const monthStart = (year: number, monthIndex: number) => new Date(Date.UTC(year, monthIndex, 1)).toISOString().slice(0, 10);
+
+/** Một ngày nằm trong đoạn mà dòng báo cáo nói tới: `2026-W40`, `2026-10`, `2026-Q4`, `2026`. */
+export function keyDay(key: string, unit: Unit): string {
+  const year = Number(key.slice(0, 4));
+  // Ngày 4/1 luôn nằm trong tuần 1 theo ISO, cách đánh số tuần của backend
+  if (unit === "week") return addDays(mondayOf(`${year}-01-04`), (Number(key.slice(6)) - 1) * 7);
+  if (unit === "month") return `${key}-01`;
+  if (unit === "quarter") return monthStart(year, (Number(key.slice(6)) - 1) * 3);
+  return `${key}-01-01`;
+}
+
+/**
+ * Những ngày thật sự được cộng vào cột chứa `day`. Cột chưa trọn là khi khoảng đang xem cắt mất một phần, hoặc đoạn đó chưa trôi
+ * qua hết (tính cả hôm nay, vì hôm nay còn đang bán).
+ */
+export function bucketSpan(day: string, unit: Unit, range: Range, today: string) {
+  const year = Number(day.slice(0, 4));
+  const month = Number(day.slice(5, 7)) - 1;
+  const months = unit === "month" ? 1 : unit === "quarter" ? 3 : 12;
+  const first = unit === "week" ? mondayOf(day) : monthStart(year, month - (month % months));
+  const last = unit === "week" ? addDays(first, 6) : addDays(monthStart(year, month - (month % months) + months), -1);
+  const from = first < range.from ? range.from : first;
+  const to = last > range.to ? range.to : last;
+  return { from, to, isPartial: from > first || to < last || last >= today };
+}
+
+/** Ghi kèm cột chưa trọn, `undefined` là cột trọn. */
+export function partialNote(day: string, unit: Unit, range: Range, today: string) {
+  const span = bucketSpan(day, unit, range, today);
+  return span.isPartial ? `Chưa trọn: ${describeRange(span)}` : undefined;
 }

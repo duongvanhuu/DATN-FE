@@ -10,7 +10,7 @@ import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
 import { useRevenuePoints, useRevenueReport, useSummary } from "../hooks";
 import { compareParam, describePrevious } from "../period";
 import { pointLabels, UNITS } from "../point-labels";
-import { bucket, comparisonName, conclusion, dayCount, type MetricKey, pointInterval, previousRange } from "../series";
+import { bucket, comparisonName, conclusion, dayCount, type MetricKey, partialNote, pointInterval, previousRange } from "../series";
 import type { Period } from "../use-period";
 import { LoadError } from "./panel";
 import { TrendChart, type TrendPoint } from "./trend-chart";
@@ -94,7 +94,7 @@ export function Results({ period }: { period: Period }) {
  * Doanh thu có API riêng trả đủ hai đường. Ba số còn lại lấy từ báo cáo doanh thu của từng kỳ rồi ghép vào cùng các điểm,
  * nên chỉ tải khi người xem bấm sang.
  */
-function Series({ period: { range, compare }, summary, metric, format }: { period: Period; summary: DashboardSummary; metric: MetricKey; format: (value: number) => string }) {
+function Series({ period: { range, compare, today }, summary, metric, format }: { period: Period; summary: DashboardSummary; metric: MetricKey; format: (value: number) => string }) {
   const interval = pointInterval(range);
   const groupBy = interval === "month" ? "month" : "day";
   const before = previousRange(summary);
@@ -118,7 +118,12 @@ function Series({ period: { range, compare }, summary, metric, format }: { perio
     const pick = ({ orders, netRevenue, profit }: (typeof current)[number]) => (metric === "orders" ? orders : metric === "profit" ? profit : orders && Math.round(netRevenue / orders));
     values = current.map((total, index) => ({ value: pick(total), previous: pick(earlier[index]) }));
   }
-  const data: TrendPoint[] = starts.map((day, index) => ({ key: day, ...pointLabels(day, interval), ...values[index] }));
+  const data: TrendPoint[] = starts.map((day, index) => ({
+    key: day,
+    ...pointLabels(day, interval),
+    ...values[index],
+    partial: interval === "day" ? undefined : partialNote(day, interval, range, today),
+  }));
   if (data.every((point) => point.value === 0 && point.previous === 0)) {
     return <p className="py-10 text-center text-muted-foreground">Chưa có đơn nào giao xong trong khoảng này và kỳ so sánh.</p>;
   }

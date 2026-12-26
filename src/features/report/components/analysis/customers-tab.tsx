@@ -12,11 +12,12 @@ import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
 import { useCouponReport, useCustomerReport, useOrderReport, usePaymentShares } from "../../hooks";
 import type { Range } from "../../period";
 import { pointLabels } from "../../point-labels";
+import { partialNote } from "../../series";
 import { tabbed } from "../../report-table";
 import type { Period } from "../../use-period";
 import { Panel } from "../panel";
 import { ShareBar } from "../share-bar";
-import { BEFORE, Key, NOW, TICK } from "../trend-chart";
+import { BEFORE, columnShape, Key, NOW, PartialKey, TICK } from "../trend-chart";
 import { Download } from "./download";
 
 const REASONS: Record<OrderReport["returnReasons"][number]["reason"], string> = {
@@ -30,10 +31,10 @@ const REASONS: Record<OrderReport["returnReasons"][number]["reason"], string> = 
 const monthName = (month: string) => pointLabels(`${month}-01`, "month").label;
 
 /** Khách có quay lại không, đơn hỏng ở đâu, mã giảm giá mang về bao nhiêu. */
-export function CustomersTab({ period: { range } }: { period: Period }) {
+export function CustomersTab({ period: { range, today } }: { period: Period }) {
   return (
     <div className="flex flex-col gap-3">
-      <Customers range={range} />
+      <Customers range={range} today={today} />
       {/* Ba cách nhìn cùng một nhóm đơn: nằm chung một mặt */}
       <div className="grid divide-y rounded-lg bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
         <Returns range={range} />
@@ -44,7 +45,7 @@ export function CustomersTab({ period: { range } }: { period: Period }) {
   );
 }
 
-function Customers({ range }: { range: Range }) {
+function Customers({ range, today }: { range: Range; today: string }) {
   const query = useCustomerReport(range);
   const [asTable, setAsTable] = useState(false);
   const data = query.data;
@@ -64,27 +65,33 @@ function Customers({ range }: { range: Range }) {
         )
       }
     >
-      {({ months, customers, repeatCustomers, repeatPercent }) => (
-        <>
-          <p className="mb-3 text-base font-medium text-balance">
-            {formatNumber(customers)} khách mua trong kỳ, {formatNumber(repeatCustomers)} người trong đó ({formatPercent(repeatPercent ?? 0)}) đã mua từ hai đơn trở lên.
-          </p>
-          <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
-            <Key kind="bar" color={NOW}>Khách quay lại</Key>
-            <Key kind="bar" color={BEFORE}>Khách mới</Key>
-            <Button variant="link" size="inline" className="ml-auto min-h-8" onClick={() => setAsTable(!asTable)}>
-              {asTable ? "Xem biểu đồ" : "Xem dạng bảng"}
-            </Button>
-          </div>
-          {asTable ? <MonthTable months={months} /> : <MonthChart months={months} />}
-          <p className="mt-2 text-[13px] text-muted-foreground">Một số điện thoại là một khách. Tính theo ngày đặt, bỏ đơn huỷ.</p>
-        </>
-      )}
+      {({ months, customers, repeatCustomers, repeatPercent }) => {
+        const rows = months.map((row) => ({ ...row, partial: partialNote(`${row.month}-01`, "month", range, today) }));
+        return (
+          <>
+            <p className="mb-3 text-base font-medium text-balance">
+              {formatNumber(customers)} khách mua trong kỳ, {formatNumber(repeatCustomers)} người trong đó ({formatPercent(repeatPercent ?? 0)}) đã mua từ hai đơn trở lên.
+            </p>
+            <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+              <Key kind="bar" color={NOW}>Khách quay lại</Key>
+              <Key kind="bar" color={BEFORE}>Khách mới</Key>
+              {rows.some((row) => row.partial) && <PartialKey />}
+              <Button variant="link" size="inline" className="ml-auto min-h-8" onClick={() => setAsTable(!asTable)}>
+                {asTable ? "Xem biểu đồ" : "Xem dạng bảng"}
+              </Button>
+            </div>
+            {asTable ? <MonthTable months={rows} /> : <MonthChart months={rows} />}
+            <p className="mt-2 text-[13px] text-muted-foreground">Một số điện thoại là một khách. Tính theo ngày đặt, bỏ đơn huỷ.</p>
+          </>
+        );
+      }}
     </Panel>
   );
 }
 
-function MonthChart({ months }: { months: CustomerMonth[] }) {
+type MonthRow = CustomerMonth & { partial?: string };
+
+function MonthChart({ months }: { months: MonthRow[] }) {
   return (
     <ResponsiveContainer width="100%" height={240} initialDimension={{ width: 600, height: 240 }}>
       <BarChart data={months.map((row) => ({ ...row, tick: pointLabels(`${row.month}-01`, "month").tick }))} margin={{ top: 8, right: 4, bottom: 0, left: 0 }}>
@@ -95,11 +102,12 @@ function MonthChart({ months }: { months: CustomerMonth[] }) {
           cursor={{ fill: "var(--color-muted)" }}
           isAnimationActive={false}
           content={({ active, payload }) => {
-            const row: CustomerMonth | undefined = active ? payload[0]?.payload : undefined;
+            const row: MonthRow | undefined = active ? payload[0]?.payload : undefined;
             return (
               row && (
                 <div className="rounded-md border bg-card px-3 py-2 text-[13px] shadow-pop">
                   <p className="mb-1 text-muted-foreground">{monthName(row.month)}</p>
+                  {row.partial && <p className="mb-1 font-medium">{row.partial}</p>}
                   <p>Khách quay lại <b className="font-medium">{formatNumber(row.returningCustomers)}</b></p>
                   <p>Khách mới <b className="font-medium">{formatNumber(row.newCustomers)}</b></p>
                 </div>
@@ -107,14 +115,14 @@ function MonthChart({ months }: { months: CustomerMonth[] }) {
             );
           }}
         />
-        <Bar dataKey="returningCustomers" stackId="khach" fill={NOW} maxBarSize={36} isAnimationActive={false} />
-        <Bar dataKey="newCustomers" stackId="khach" fill={BEFORE} maxBarSize={36} isAnimationActive={false} />
+        <Bar dataKey="returningCustomers" stackId="khach" fill={NOW} shape={columnShape} maxBarSize={36} isAnimationActive={false} />
+        <Bar dataKey="newCustomers" stackId="khach" fill={BEFORE} shape={columnShape} maxBarSize={36} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   );
 }
 
-const MonthTable = ({ months }: { months: CustomerMonth[] }) => (
+const MonthTable = ({ months }: { months: MonthRow[] }) => (
   <div className="h-60 overflow-y-auto">
     <Table className="[&_td]:py-1.5">
       <thead className="sticky top-0 bg-card">
@@ -127,7 +135,10 @@ const MonthTable = ({ months }: { months: CustomerMonth[] }) => (
       <tbody className="tabular-nums">
         {months.map((row) => (
           <tr key={row.month}>
-            <td>{monthName(row.month)}</td>
+            <td>
+              {monthName(row.month)}
+              {row.partial && <span className="block text-[13px] text-muted-foreground">{row.partial}</span>}
+            </td>
             <td className="text-right">{formatNumber(row.newCustomers)}</td>
             <td className="text-right">{formatNumber(row.returningCustomers)}</td>
           </tr>

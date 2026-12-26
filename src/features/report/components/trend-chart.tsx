@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, type BarShapeProps, CartesianGrid, ComposedChart, Line, Rectangle, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { Button } from "@/components/ui/button";
 import { Table } from "@/components/ui/table";
@@ -20,7 +20,19 @@ export type TrendPoint = {
   label: string;
   value: number;
   previous: number;
+  /** Có khi cột này chưa đủ ngày, ghi rõ gồm những ngày nào */
+  partial?: string;
 };
+
+/** Cột chưa đủ ngày tô nhạt, để khỏi đọc thành doanh thu tụt. */
+export const columnShape = (props: BarShapeProps) => <Rectangle {...props} fillOpacity={(props.payload as { partial?: string }).partial ? 0.4 : 1} />;
+
+export const PartialKey = () => (
+  <span className="flex items-center gap-1.5">
+    <span aria-hidden className="size-2.5 shrink-0 opacity-40" style={{ background: NOW }} />
+    <span>Nhạt: chưa trọn</span>
+  </span>
+);
 
 type Props = { points: TrendPoint[]; format: (value: number) => string; previousName: string; unit: string };
 
@@ -32,6 +44,7 @@ export function TrendChart({ points, format, previousName, unit }: Props) {
       <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
         <Key kind="bar">Kỳ này</Key>
         <Key kind="line">{previousName}</Key>
+        {points.some((point) => point.partial) && <PartialKey />}
         <Button variant="link" size="inline" className="ml-auto min-h-8" onClick={() => setAsTable(!asTable)}>
           {asTable ? "Xem biểu đồ" : "Xem dạng bảng"}
         </Button>
@@ -49,7 +62,10 @@ export function TrendChart({ points, format, previousName, unit }: Props) {
             <tbody className="tabular-nums">
               {points.map((point) => (
                 <tr key={point.key}>
-                  <td>{point.label}</td>
+                  <td>
+                    {point.label}
+                    {point.partial && <span className="block text-[13px] text-muted-foreground">{point.partial}</span>}
+                  </td>
                   <td className="text-right whitespace-nowrap">{format(point.value)}</td>
                   <td className="text-right whitespace-nowrap text-muted-foreground">{format(point.previous)}</td>
                 </tr>
@@ -72,6 +88,7 @@ export function TrendChart({ points, format, previousName, unit }: Props) {
                   point && (
                     <div className="rounded-md border bg-card px-3 py-2 text-[13px] shadow-pop">
                       <p className="mb-1 text-muted-foreground">{point.label}</p>
+                      {point.partial && <p className="mb-1 font-medium">{point.partial}</p>}
                       <Key kind="bar">
                         Kỳ này <b className="font-medium">{format(point.value)}</b>
                       </Key>
@@ -83,7 +100,7 @@ export function TrendChart({ points, format, previousName, unit }: Props) {
                 );
               }}
             />
-            <Bar dataKey="value" fill={NOW} maxBarSize={36} isAnimationActive={false} />
+            <Bar dataKey="value" fill={NOW} shape={columnShape} maxBarSize={36} isAnimationActive={false} />
             <Line dataKey="previous" stroke={BEFORE} strokeWidth={2} dot={points.length === 1} isAnimationActive={false} activeDot={{ r: 4, stroke: "var(--color-card)", strokeWidth: 2 }} />
           </ComposedChart>
         </ResponsiveContainer>
