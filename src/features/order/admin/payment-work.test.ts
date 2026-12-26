@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AdminPayment } from "@/lib/api-types";
 
-import { amountNote, canConfirm, canReconcile } from "./payment-work";
+import { amountNote, canConfirm, canReconcile, canReject } from "./payment-work";
 
 const STATUSES: AdminPayment["status"][] = ["PENDING", "SUCCEEDED", "FAILED", "EXPIRED", "REVIEW"];
 const allowed = (rule: typeof canConfirm, provider: AdminPayment["provider"]) => STATUSES.filter((status) => rule({ provider, status }));
@@ -21,7 +21,7 @@ describe("canConfirm", () => {
 
 describe("canReconcile", () => {
   it("only asks gateways, and only until the money is in", () => {
-    expect(allowed(canReconcile, canReject, "MOMO")).toEqual(["PENDING", "FAILED", "EXPIRED", "REVIEW"]);
+    expect(allowed(canReconcile, "MOMO")).toEqual(["PENDING", "FAILED", "EXPIRED", "REVIEW"]);
     expect(allowed(canReconcile, "BANK_TRANSFER")).toEqual([]);
   });
 });
@@ -42,7 +42,6 @@ describe("amountNote", () => {
 
 describe("canReject", () => {
   it("closes only payments the gateway reported with a wrong amount", () => {
-    expect(canReject({ provider: "VNPAY", status: "REVIEW" })).toBe(true);
-    for (const status of ["PENDING", "SUCCEEDED", "FAILED", "EXPIRED"] as const) expect(canReject({ provider: "VNPAY", status })).toBe(false);
+    expect(allowed(canReject, "VNPAY")).toEqual(["REVIEW"]);
   });
 });
