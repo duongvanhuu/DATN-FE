@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 
 import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-button";
 import { Photos } from "@/components/ui/photos";
 import { QuantityField } from "@/components/ui/quantity-field";
 import { Table } from "@/components/ui/table";
@@ -147,12 +148,23 @@ function ReceiptForm({ request }: { request: Return }) {
   const [counted, setCounted] = useState(() => expectAll(request));
   const total = countAll(counted);
   const asked = countAll(expectAll(request));
+  const damaged = Object.values(counted).reduce((sum, line) => sum + line.damaged, 0);
+  // Ghi rồi là tồn kho đổi ngay và không sửa lại được, nên hỏi lại kèm đúng con số vừa đếm
+  const [isAsking, setAsking] = useState(false);
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    action.mutate({ run: () => receiveReturn(request.code, toReceipt(counted)), done: "Đã nhận hàng, còn hoàn tiền cho khách" });
+    setAsking(true);
   };
   return (
     <form onSubmit={onSubmit} aria-label="Nhận hàng" className="rounded-lg bg-card p-4">
+      <ConfirmDialog
+        open={isAsking}
+        onClose={() => setAsking(false)}
+        title={`Ghi nhận ${formatNumber(total)} cái, trong đó ${formatNumber(damaged)} cái hỏng?`}
+        description={`${formatNumber(total - damaged)} cái tốt cộng vào tồn kho ngay. Cả hàng tốt lẫn hàng hỏng đều hoàn tiền cho khách. Ghi rồi thì không sửa lại được.`}
+        confirmLabel="Ghi nhận"
+        onConfirm={() => action.mutate({ run: () => receiveReturn(request.code, toReceipt(counted)), done: "Đã nhận hàng, còn hoàn tiền cho khách" })}
+      />
       <h2 className="text-base font-bold">Nhận hàng về kho</h2>
       <p className="text-[13px] text-muted-foreground">Mở gói, đếm và thử. Hàng tốt cộng vào tồn kho ngay, hàng hỏng thì không, cả hai đều hoàn tiền. Ghi rồi thì không sửa lại được.</p>
       <ul className="mt-3 divide-y border-y">
