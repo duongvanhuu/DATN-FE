@@ -30,12 +30,12 @@ export function About() {
         </p>
         <details className="text-foreground-soft">
           <summary className="w-fit py-1.5 text-link">Đọc thêm</summary>
-          <h2 className="font-bold">Chọn board nào cho đồ án đầu tiên?</h2>
+          <h3 className="font-bold">Chọn board nào cho đồ án đầu tiên?</h3>
           <p>
             Mạch chỉ đọc cảm biến và bật tắt thiết bị thì Arduino Uno R3 là đủ và dễ tìm tài liệu nhất. Cần đưa dữ liệu lên điện thoại thì chọn ESP32 hoặc ESP8266 vì đã có sẵn Wi-Fi. Cần tốc độ xử lý cao thì
             xem STM32.
           </p>
-          <h2 className="mt-2 font-bold">Mua lẻ hay mua theo gói?</h2>
+          <h3 className="mt-2 font-bold">Mua lẻ hay mua theo gói?</h3>
           <p>Điện trở, tụ, diode bán theo bội số 10 con. Từ 100 con có giá sỉ, trang sản phẩm ghi sẵn từng mốc.</p>
         </details>
       </div>
