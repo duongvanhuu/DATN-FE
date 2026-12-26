@@ -103,17 +103,22 @@ function Line({ line }: { line: CartLine }) {
       </div>
       <RemoveButton line={line} className="md:order-last" />
       <div className="col-span-2 col-start-3 mt-2 flex flex-wrap items-center justify-between gap-2 md:contents">
-        <p className="leading-tight tabular-nums md:text-right">
-          <span className="font-bold text-buy md:font-normal md:text-foreground">{formatMoney(line.unitPrice)}</span>
+        {/* Điện thoại: đơn giá nằm riêng một dòng nhỏ, để dòng dưới còn chỗ cho ô số lượng và thành tiền */}
+        <p className="leading-tight tabular-nums max-md:w-full max-md:text-[13px] max-md:text-muted-foreground md:text-right">
+          <span className="md:hidden">Đơn giá </span>
+          <span className="text-foreground">{formatMoney(line.unitPrice)}</span>
           {line.listPrice > line.unitPrice && (
-            <s className="block text-xs text-muted-foreground">
+            <s className="text-xs text-muted-foreground max-md:ml-1.5 md:block">
               <span className="sr-only">Giá niêm yết </span>
               {formatMoney(line.listPrice)}
             </s>
           )}
         </p>
         {canBuy ? <QuantityField value={line.quantity} onChange={setQuantity} rule={line} max={maxQuantity(line)} label={`Số lượng ${name}`} /> : <span className="hidden md:block" />}
-        <b className="hidden text-right text-buy tabular-nums md:block">{canBuy && formatMoney(line.lineTotal)}</b>
+        <b className={cn("text-right text-buy tabular-nums", !canBuy && "max-md:hidden")}>
+          {canBuy && <span className="sr-only">Thành tiền </span>}
+          {canBuy && formatMoney(line.lineTotal)}
+        </b>
       </div>
     </li>
   );
