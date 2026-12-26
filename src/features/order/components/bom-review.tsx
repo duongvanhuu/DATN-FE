@@ -14,17 +14,18 @@ import { QuantityField } from "@/components/ui/quantity-field";
 import type { Bom, BomLine, CartLine, ProductCard } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 
-import { countItems, MAX_CART_ITEMS, reviewOrder, statusOf } from "../bom";
+import { countItems, type LineStatus, MAX_CART_ITEMS, needsPick, reviewOrder, statusOf } from "../bom";
 import { bomKey, useBom, useUpdateBomLine } from "../boms";
 import { useAddBomToCart } from "../hooks";
 
 /** Ô chọn món cho một dòng. Trang ở `app/` đưa vào, vì khối này không được gọi khối catalog. */
 type Chooser = ComponentType<{ current: Pick<ProductCard, "slug" | "name"> | null; candidates: ProductCard[]; disabled: boolean; onPick: (variantId: number) => void }>;
 
-const STATUS: Record<BomLine["matchStatus"], { label: string; className: string }> = {
+const STATUS: Record<LineStatus, { label: string; className: string }> = {
   EXACT: { label: "Đúng mã", className: "bg-primary-soft text-primary" },
   PARTIAL: { label: "Gần giống, hãy xem lại", className: "bg-highlight font-medium" },
   NONE: { label: "Chưa có món", className: "bg-buy-soft text-[#b0170e]" },
+  GONE: { label: "Hãy chọn món khác", className: "bg-buy-soft text-[#b0170e]" },
   MANUAL: { label: "Bạn đã chọn", className: "bg-primary-soft text-primary" },
 };
 
@@ -61,8 +62,9 @@ function Review({ bom, Chooser }: { bom: Bom; Chooser: Chooser }) {
   // Xếp một lần lúc mở. Xếp lại sau mỗi lần chọn thì dòng vừa sửa nhảy đi chỗ khác, khách mất dấu
   const [order] = useState(() => reviewOrder(bom.lines));
   const lines = new Map(bom.lines.map((line) => [line.lineNo, line]));
-  const unsure = bom.lines.filter((line) => statusOf(line) === "PARTIAL").length;
-  const missing = bom.lines.length - bom.matchedCount;
+  const count = (status: LineStatus) => bom.lines.filter((line) => statusOf(line) === status).length;
+  const [unsure, missing, gone] = [count("PARTIAL"), count("NONE"), count("GONE")];
+  const found = bom.lines.length - missing - gone;
   return (
     <>
       <p className="mb-1 text-[13px]">
@@ -72,13 +74,14 @@ function Review({ bom, Chooser }: { bom: Bom; Chooser: Chooser }) {
       </p>
       <h1 className="text-xl font-bold wrap-anywhere">{bom.name}</h1>
       <p className="mt-1 mb-3">
-        Tìm được {formatNumber(bom.matchedCount)} trong {formatNumber(bom.lines.length)} dòng.
+        Tìm được {formatNumber(found)} trong {formatNumber(bom.lines.length)} dòng.
         {unsure > 0 && (
           <>
             {" "}
             <b>{formatNumber(unsure)} dòng chỉ gần giống</b>, bạn xem lại có đúng món không.
           </>
         )}
+        {gone > 0 && ` ${formatNumber(gone)} dòng có món đã ngừng bán.`}
         {missing > 0 && ` ${formatNumber(missing)} dòng chưa có món thì không vào giỏ.`}
       </p>
       <ul className="rounded-lg bg-card [&>li:first-child]:rounded-t-lg [&>li:first-child]:border-t-0">
@@ -87,7 +90,7 @@ function Review({ bom, Chooser }: { bom: Bom; Chooser: Chooser }) {
           return line && <Line key={lineNo} bomId={bom.id} line={line} Chooser={Chooser} />;
         })}
       </ul>
-      <Total bom={bom} unsure={unsure} />
+      <Total bom={bom} found={found} unsure={unsure} />
     </>
   );
 }
@@ -97,6 +100,7 @@ function Line({ bomId, line, Chooser }: { bomId: number; line: BomLine; Chooser:
   const [isChoosing, setChoosing] = useState(false);
   const { lineNo, match, rawCode, rawText, designators, quantity } = line;
   const status = statusOf(line);
+  const mustPick = needsPick(status);
   const label = rawCode ?? rawText ?? `dòng ${lineNo}`;
   const pick = (variantId: number) => {
     setChoosing(false);
@@ -129,12 +133,12 @@ function Line({ bomId, line, Chooser }: { bomId: number; line: BomLine; Chooser:
               Đúng món này
             </Button>
           )}
-          {match && !isChoosing && (
+          {!mustPick && !isChoosing && (
             <Button variant="plain" size="sm" className="max-md:h-10" onClick={() => setChoosing(true)}>
               Chọn món khác
             </Button>
           )}
-          {match && isChoosing && (
+          {!mustPick && isChoosing && (
             <Button variant="plain" size="sm" className="max-md:h-10" onClick={() => setChoosing(false)}>
               Giữ món đang chọn
             </Button>
@@ -145,9 +149,9 @@ function Line({ bomId, line, Chooser }: { bomId: number; line: BomLine; Chooser:
             </Button>
           )}
         </div>
-        {(isChoosing || !match) && (
+        {(isChoosing || mustPick) && (
           <div className="mt-2.5">
-            <Chooser current={match?.variantName ? { slug: match.productSlug, name: match.name } : null} candidates={line.candidates} disabled={update.isPending} onPick={pick} />
+            <Chooser current={match?.variantName && !mustPick ? { slug: match.productSlug, name: match.name } : null} candidates={line.candidates} disabled={update.isPending} onPick={pick} />
           </div>
         )}
       </div>
@@ -157,7 +161,7 @@ function Line({ bomId, line, Chooser }: { bomId: number; line: BomLine; Chooser:
           <span className="mb-1 block text-xs text-muted-foreground">Số lượng cần</span>
           <QuantityField value={quantity} onChange={(next) => next !== quantity && update.mutate({ lineNo, quantity: next })} rule={ANY_QUANTITY} max={MAX_QUANTITY} label={`Số lượng cần, ${label}`} />
         </div>
-        {match && (
+        {match && !mustPick && (
           <div className={cn("text-right tabular-nums", update.isPending && "opacity-50")}>
             {match.quantity !== quantity && <p className="text-[13px]">Phải mua {formatNumber(match.quantity)}</p>}
             <b className="text-buy">{formatMoney(match.lineTotal)}</b>
@@ -194,13 +198,13 @@ function Match({ item }: { item: CartLine }) {
 }
 
 /** Dính ở đáy màn hình vì danh sách có thể dài vài trăm dòng. Trên điện thoại nằm ngay trên thanh điều hướng. */
-function Total({ bom, unsure }: { bom: Bom; unsure: number }) {
+function Total({ bom, found, unsure }: { bom: Bom; found: number; unsure: number }) {
   const router = useRouter();
   const add = useAddBomToCart(bom.id);
   const isChanging = useIsMutating({ mutationKey: bomKey(bom.id) }) > 0;
   const items = countItems(bom.lines);
   const isTooMany = items > MAX_CART_ITEMS;
-  const button = { variant: "buy", size: "lg", className: "max-md:h-11 max-md:px-4 max-md:text-sm", disabled: items === 0 || isTooMany || isChanging || add.isPending } as const;
+  const button = { variant: "buy", size: "lg", className: "max-md:h-11 max-md:px-4 max-md:text-sm", disabled: found === 0 || isTooMany || isChanging || add.isPending } as const;
   const addAll = () => add.mutate(undefined, { onSuccess: () => router.push("/gio-hang") });
   return (
     <div className="sticky bottom-0 z-20 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2.5 shadow-pop md:px-4 md:py-3 max-md:bottom-[calc(56px+env(safe-area-inset-bottom))]">
@@ -210,7 +214,7 @@ function Total({ bom, unsure }: { bom: Bom; unsure: number }) {
         </p>
       )}
       <p className={cn("tabular-nums", isChanging && "opacity-50")}>
-        Tạm tính {formatNumber(bom.matchedCount)} dòng: <b className="text-lg text-buy max-md:block">{formatMoney(bom.estimatedTotal)}</b>
+        Tạm tính {formatNumber(found)} dòng: <b className="text-lg text-buy max-md:block">{formatMoney(bom.estimatedTotal)}</b>
         <span className="block text-[13px] text-muted-foreground max-md:hidden">Chưa gồm phí giao hàng</span>
       </p>
       {unsure > 0 ? (

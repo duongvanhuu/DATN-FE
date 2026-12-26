@@ -45,6 +45,12 @@ it("treats a line as empty when its product is no longer on the site", () => {
   expect(statusOf(line(1, "EXACT", null))).toBe("NONE");
 });
 
+it("does not call a line an exact match once its product stops selling, and asks for another one", () => {
+  const gone = { ...item, issues: [{ code: "DISCONTINUED" as const, message: "Sản phẩm đã ngừng bán", suggestedQuantity: null }] };
+  expect(statusOf(line(1, "EXACT", gone))).toBe("GONE");
+  expect(reviewOrder([line(1, "EXACT"), line(2, "MANUAL", gone), line(3, "PARTIAL")])).toEqual([3, 2, 1]);
+});
+
 it("counts a product asked for on two lines once, and skips lines with nothing to buy", () => {
   expect(countItems([line(1, "EXACT"), line(2, "MANUAL"), line(3, "EXACT", { ...item, variantId: 2 }), line(4, "NONE")])).toBe(2);
 });
