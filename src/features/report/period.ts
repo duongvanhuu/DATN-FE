@@ -3,28 +3,34 @@ import { formatDate, vietnamDay } from "@/lib/format";
 /** Hai đầu đều tính, dạng `2026-12-25`, giờ Việt Nam. */
 export type Range = { from: string; to: string };
 
-export const PRESETS = { "hom-nay": "Hôm nay", "7-ngay": "7 ngày", "30-ngay": "30 ngày", "thang-nay": "Tháng này", "thang-truoc": "Tháng trước" } as const;
+export const PRESETS = { "hom-nay": "Hôm nay", "tuan-nay": "Tuần này", "thang-nay": "Tháng này", "quy-nay": "Quý này", "nam-nay": "Năm nay" } as const;
 export type Preset = keyof typeof PRESETS;
 
+/** Tên trên URL của thứ đem ra so. `ky-truoc` là kỳ liền trước theo lịch, `nam-truoc` là cùng những ngày năm trước. */
+export const COMPARES = { "ky-truoc": "So với kỳ trước", "nam-truoc": "So với cùng kỳ năm trước" } as const;
+export type Compare = keyof typeof COMPARES;
+export const compareParam = (compare: Compare): "PREVIOUS" | "LAST_YEAR" => (compare === "nam-truoc" ? "LAST_YEAR" : "PREVIOUS");
+
 const DAY = 86_400_000;
-const MAX_DAYS = 366;
+const MAX_DAYS = 1100;
 export const addDays = (day: string, days: number) => new Date(Date.parse(day) + days * DAY).toISOString().slice(0, 10);
 
 export function presetRange(preset: Preset, today: string): Range {
-  const monthStart = `${today.slice(0, 7)}-01`;
+  const year = today.slice(0, 4);
   switch (preset) {
     case "hom-nay":
       return { from: today, to: today };
-    case "7-ngay":
-      return { from: addDays(today, -6), to: today };
-    case "30-ngay":
-      return { from: addDays(today, -29), to: today };
+    case "tuan-nay":
+      // getUTCDay: Chủ nhật là 0, mà tuần ở đây bắt đầu từ thứ Hai
+      return { from: addDays(today, -((new Date(today).getUTCDay() + 6) % 7)), to: today };
     case "thang-nay":
-      return { from: monthStart, to: today };
-    case "thang-truoc": {
-      const lastDay = addDays(monthStart, -1);
-      return { from: `${lastDay.slice(0, 7)}-01`, to: lastDay };
+      return { from: `${today.slice(0, 7)}-01`, to: today };
+    case "quy-nay": {
+      const firstMonth = Math.floor((Number(today.slice(5, 7)) - 1) / 3) * 3 + 1;
+      return { from: `${year}-${String(firstMonth).padStart(2, "0")}-01`, to: today };
     }
+    case "nam-nay":
+      return { from: `${year}-01-01`, to: today };
   }
 }
 

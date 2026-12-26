@@ -4,7 +4,7 @@ import { formatDate } from "@/lib/format";
 
 import type { GroupBy } from "./hooks";
 
-export const GROUPS: Record<GroupBy, string> = { day: "Ngày", month: "Tháng", product: "Sản phẩm", category: "Danh mục", payment: "Cách thanh toán" };
+export const GROUPS: Record<GroupBy, string> = { day: "Ngày", week: "Tuần", month: "Tháng", quarter: "Quý", year: "Năm", product: "Sản phẩm", category: "Danh mục", brand: "Thương hiệu", payment: "Cách thanh toán" };
 
 /** Doanh thu bằng tiền hàng trừ giảm giá trừ hàng trả, nên ba cột đó đứng liền trước nó để cộng nhẩm được. */
 const COLUMNS = [
@@ -27,8 +27,16 @@ export function rowLabel({ key, name }: RevenueRow, groupBy: GroupBy): string {
   switch (groupBy) {
     case "day":
       return formatDate(key);
+    case "week": {
+      const [year, week] = key.split("-W");
+      return `Tuần ${Number(week)}/${year}`;
+    }
     case "month":
       return key.split("-").reverse().join("/");
+    case "quarter":
+      return key.split("-").reverse().join("/");
+    case "brand":
+      return key === "0" ? "Không có thương hiệu" : (name ?? key);
     case "payment":
       return key in PAYMENT_LABELS ? PAYMENT_LABELS[key as PaymentShare["method"]] : key;
     default:

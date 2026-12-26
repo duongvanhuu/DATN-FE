@@ -1,0 +1,102 @@
+// Phần tính toán của biểu đồ kết quả: khoảng cách giữa các điểm, ghép số của hai kỳ, và câu kết luận dưới các con số
+import type { DashboardSummary } from "@/lib/api-types";
+import { formatMoney, formatNumber, formatPercent, vietnamDay } from "@/lib/format";
+
+import { addDays, type Compare, type Preset, type Range } from "./period";
+
+export type Interval = "day" | "week" | "month";
+
+const dayNumber = (day: string) => Date.parse(day) / 86_400_000;
+const monthNumber = (day: string) => Number(day.slice(0, 4)) * 12 + Number(day.slice(5, 7));
+export const dayCount = ({ from, to }: Range) => dayNumber(to) - dayNumber(from) + 1;
+
+/** Mỗi điểm một ngày tới khoảng 45 ngày, một tuần tới khoảng 6 tháng, dài hơn thì một tháng: để cột không mảnh như sợi tóc. */
+export function pointInterval(range: Range): Interval {
+  const days = dayCount(range);
+  return days <= 45 ? "day" : days <= 186 ? "week" : "month";
+}
+
+/** Ngày đầu và ngày cuối của kỳ so sánh theo giờ Việt Nam. `previousTo` không tính vào kỳ. */
+export const previousRange = ({ previousFrom, previousTo }: { previousFrom: string; previousTo: string }): Range => ({
+  from: vietnamDay(new Date(previousFrom)),
+  to: vietnamDay(new Date(Date.parse(previousTo) - 1)),
+});
+
+export type Totals = { orders: number; netRevenue: number; profit: number };
+
+/**
+ * Cộng các dòng báo cáo (mỗi dòng một ngày `2026-12-25` hoặc một tháng `2026-12`) vào các điểm của biểu đồ.
+ * Ghép theo thứ tự như backend: ngày thứ n của kỳ so sánh đứng ở ngày thứ n của kỳ này, phần thừa dồn vào điểm cuối.
+ * @param starts ngày đầu của từng điểm
+ * @param sourceFrom ngày đầu của kỳ mà các dòng thuộc về
+ */
+export function bucket(starts: string[], rows: { key: string | null; orders: number; netRevenue: number; profit: number | null }[], interval: Interval, sourceFrom: string): Totals[] {
+  const totals = starts.map(() => ({ orders: 0, netRevenue: 0, profit: 0 }));
+  for (const row of rows) {
+    if (!row.key || starts.length === 0) continue;
+    let index: number;
+    if (interval === "month") {
+      index = monthNumber(row.key) - monthNumber(sourceFrom);
+    } else {
+      const day = addDays(starts[0], dayNumber(row.key) - dayNumber(sourceFrom));
+      index = starts.findLastIndex((start) => start <= day);
+    }
+    const total = totals[Math.min(Math.max(index, 0), starts.length - 1)];
+    total.orders += row.orders;
+    total.netRevenue += row.netRevenue;
+    total.profit += row.profit ?? 0;
+  }
+  return totals;
+}
+
+const PREVIOUS_NAMES: Record<Preset, string> = {
+  "hom-nay": "hôm qua cùng giờ",
+  "tuan-nay": "cùng những ngày tuần trước",
+  "thang-nay": "cùng những ngày tháng trước",
+  "quy-nay": "cùng những ngày quý trước",
+  "nam-nay": "cùng những ngày năm trước",
+};
+
+/** Gọi tên thứ đang đem ra so, để đặt sau chữ "so với". */
+export const comparisonName = (preset: Preset | null, compare: Compare) => (compare === "nam-truoc" ? "cùng kỳ năm trước" : preset ? PREVIOUS_NAMES[preset] : "kỳ trước");
+
+export type MetricKey = "revenue" | "orders" | "average" | "profit";
+
+/** "tăng 26,8%", hoặc "tăng 120.000đ" khi kỳ so sánh bằng 0 hay âm nên không có phần trăm. */
+function moved({ value, previous, changePercent }: DashboardSummary["netRevenue"], format: (n: number) => string) {
+  return `${value > previous ? "tăng" : "giảm"} ${changePercent === null ? format(Math.abs(value - previous)) : formatPercent(Math.abs(changePercent))}`;
+}
+
+/** Một câu trả lời "thay đổi ra sao và do đâu", tính từ chính bốn con số đang hiện. */
+export function conclusion(key: MetricKey, summary: DashboardSummary, than: string): string {
+  const { netRevenue: revenue, deliveredOrders: orders, averageOrderValue: average, grossProfit: profit } = summary;
+  if (orders.previous === 0 && revenue.previous === 0) return `Chưa có đơn nào ở ${than} để so.`;
+  if (key === "profit" && profit) {
+    if (profit.value === profit.previous) return `Lãi gộp bằng ${than}.`;
+    const also = revenue.value === revenue.previous ? "còn doanh thu không đổi" : `còn doanh thu ${moved(revenue, formatMoney)}`;
+    return `Lãi gộp ${moved(profit, formatMoney)} so với ${than}, ${also}.`;
+  }
+  if (key === "orders") {
+    if (orders.value === orders.previous) return `Số đơn đã giao bằng ${than}.`;
+    const more = orders.value > orders.previous ? "thêm" : "bớt";
+    return `Số đơn đã giao ${moved(orders, formatNumber)} (${more} ${formatNumber(Math.abs(orders.value - orders.previous))} đơn) so với ${than}.`;
+  }
+  if (key === "average") {
+    if (average.value === average.previous) return `Trung bình một đơn bằng ${than}.`;
+    const more = average.value > average.previous ? "thêm" : "bớt";
+    return `Trung bình một đơn ${moved(average, formatMoney)} (${more} ${formatMoney(Math.abs(average.value - average.previous))}) so với ${than}.`;
+  }
+  if (revenue.value === revenue.previous) return `Doanh thu bằng ${than}.`;
+  const head = `Doanh thu ${moved(revenue, formatMoney)} so với ${than}`;
+  if (orders.value === 0 || orders.previous === 0) return `${head}.`;
+
+  // Doanh thu = số đơn × trung bình đơn. Tách phần đổi ra hai nguyên nhân, xem cái nào đẩy mạnh hơn theo hướng đang đổi
+  const direction = Math.sign(revenue.value - revenue.previous);
+  const byOrders = (orders.value - orders.previous) * average.previous * direction;
+  const byValue = (average.value - average.previous) * orders.value * direction;
+  const count = `${orders.value > orders.previous ? "thêm" : "bớt"} ${formatNumber(Math.abs(orders.value - orders.previous))} đơn`;
+  const size = `mỗi đơn ${average.value > average.previous ? "lớn" : "nhỏ"} hơn ${formatMoney(Math.abs(average.value - average.previous))}`;
+  if (byOrders > 0 && byValue > 0 && Math.min(byOrders, byValue) >= 0.6 * Math.max(byOrders, byValue)) return `${head}, do cả hai: ${count} và ${size}.`;
+  const [main, other, otherEffect] = byOrders >= byValue ? [count, size, byValue] : [size, count, byOrders];
+  return `${head}, chủ yếu do ${main}${otherEffect < 0 ? `, dù ${other}` : ""}.`;
+}

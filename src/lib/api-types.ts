@@ -1978,7 +1978,7 @@ export interface paths {
         };
         /**
          * Tồn kho theo biến thể và kho
-         * @description Mỗi dòng là một biến thể ở một kho, gồm cả hàng đang về mà chưa từng có trong kho. `lowStock=true` chỉ lấy hàng đang bán, ở kho đang dùng, tồn đã xuống tới ngưỡng.
+         * @description Mỗi dòng là một biến thể ở một kho, gồm cả hàng đang về mà chưa từng có trong kho. `lowStock=true` chỉ lấy hàng đang bán, ở kho đang dùng, tồn đã xuống tới ngưỡng, xếp theo độ gấp, hết sạch trước, rồi tới tỷ lệ còn bán được trên ngưỡng tăng dần, bằng nhau thì món bán nhiều trong 30 ngày đứng trên. Không lọc thì xếp theo mã hàng.
          */
         get: operations["adminListInventory"];
         put?: never;
@@ -2651,7 +2651,7 @@ export interface paths {
         };
         /**
          * Chỉ số kỳ này so với kỳ trước
-         * @description Tính theo ngày giao xong, không gồm phí ship, đã trừ hàng trả. Kỳ trước là số ngày y hệt nằm ngay trước đó. Ngày cuối là hôm nay thì kỳ trước cũng dừng ở cùng giờ này, để không so nửa ngày với cả ngày. Chọn tối đa 366 ngày.
+         * @description Tính theo ngày giao xong, không gồm phí ship, đã trừ hàng trả. Khoảng bắt đầu từ ngày 1 của tháng, quý hay năm và nằm trong tháng, quý, năm đó thì kỳ trước là cùng những ngày của tháng, quý, năm liền trước (tháng ngắn hơn thì dừng ở ngày cuối tháng). Khoảng khác thì lùi đúng số ngày. Kỳ đang xem chưa hết thì kỳ trước cũng chỉ tính tới cùng thời điểm, để không so nửa ngày với cả ngày. `compare=LAST_YEAR` thì kỳ trước là cùng những ngày của năm trước, 29/2 thành 28/2. Chọn tối đa 1.100 ngày.
          */
         get: operations["dashboardSummary"];
         put?: never;
@@ -2670,8 +2670,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Doanh thu theo ngày
-         * @description Cùng cách tính với chỉ số chính, nên cộng các ngày lại đúng bằng doanh thu của kỳ. Ngày không có đơn vẫn có, bằng 0.
+         * Doanh thu theo ngày, tuần hoặc tháng
+         * @description Cùng cách tính với chỉ số chính, nên cộng các điểm lại đúng bằng doanh thu của kỳ. Đoạn không có đơn vẫn có, bằng 0. Đường so sánh ghép theo thứ tự: ngày, tuần theo ngày thứ mấy của khoảng (so với năm trước thì cùng ngày tháng), tháng theo tháng thứ mấy. Gộp theo ngày chọn tối đa 366 ngày, theo tuần, tháng tối đa 1.100 ngày. Tuần bắt đầu thứ Hai.
          */
         get: operations["dashboardRevenue"];
         put?: never;
@@ -2731,9 +2731,109 @@ export interface paths {
         };
         /**
          * Báo cáo doanh thu dạng bảng
-         * @description Cùng cách tính với trang tổng quan. Mỗi dòng: tiền hàng − giảm giá − hàng trả = doanh thu. Ngày, tháng xếp theo thời gian, còn lại xếp theo doanh thu giảm dần. Chọn tối đa 366 ngày.
+         * @description Cùng cách tính với trang tổng quan. Mỗi dòng: tiền hàng − giảm giá − hàng trả = doanh thu. Cách chia theo thời gian xếp theo thời gian và có thêm doanh thu của kỳ so sánh, còn lại xếp theo doanh thu giảm dần. Chỉ có dòng của đoạn có đơn, nên cộng cột so sánh các dòng có thể nhỏ hơn dòng tổng. Chia theo ngày chọn tối đa 366 ngày, các cách khác tối đa 1.100 ngày. Tuần theo ISO, bắt đầu thứ Hai.
          */
         get: operations["revenueReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/dashboard/product-trends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hàng đang lên, đang xuống
+         * @description So lượng bán của kỳ với kỳ so sánh, theo ngày đặt, bỏ đơn huỷ và đơn chờ thanh toán, trừ hàng trả. Chỉ xét món có từ 3 đơn trong cả hai kỳ. Xếp theo (kỳ này − kỳ trước) / (kỳ trước + 5), để món bán ít không chiếm đầu bảng chỉ vì tăng từ 1 lên 4. Chọn tối đa 1.100 ngày.
+         */
+        get: operations["dashboardProductTrends"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/inventory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Vốn tồn kho và hàng lâu không bán
+         * @description Số của lúc này, cộng mọi kho. Giá trị tồn tính theo giá vốn bình quân. Hàng đọng là loại còn tồn mà `days` ngày gần nhất (tính cả hôm nay) không ai đặt, kể cả đặt qua bộ kit, và đã có trên hệ thống lâu hơn từng đó ngày. Người không có quyền `report.profit` vẫn xem được danh sách, nhưng các trường về tiền là `null`.
+         */
+        get: operations["inventoryReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Khách mới và khách quay lại
+         * @description Một khách là một số điện thoại trên đơn. Tính theo ngày đặt, bỏ đơn huỷ và đơn chờ thanh toán. Khách mới của tháng là khách có đơn đầu tiên trong tháng đó. Chọn tối đa 1.100 ngày.
+         */
+        get: operations["customerReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tỷ lệ huỷ, trả và giờ đặt đơn
+         * @description Chọn đơn theo ngày đặt. Đơn chờ thanh toán chưa đếm. Tỷ lệ huỷ chia cho số đơn đặt, tỷ lệ trả chia cho số đơn đã giao. Lưới thứ x giờ không tính đơn huỷ. Chọn tối đa 1.100 ngày.
+         */
+        get: operations["orderReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/reports/coupons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Hiệu quả mã giảm giá
+         * @description Tính trên đơn đã giao trong khoảng, cùng cách tính doanh thu; đơn trả lại hết không tính. Chỉ liệt kê mã có lượt dùng, mã mang về nhiều doanh thu nhất đứng trên. Chọn tối đa 1.100 ngày.
+         */
+        get: operations["couponReport"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3573,6 +3673,17 @@ export interface components {
         PaymentShare: PaymentShare;
         RevenueRow: RevenueRow;
         RevenueReport: RevenueReport;
+        ProductTrend: ProductTrend;
+        ProductTrends: ProductTrends;
+        IdleItem: IdleItem;
+        InventoryReport: InventoryReport;
+        CustomerMonth: CustomerMonth;
+        CustomerReport: CustomerReport;
+        ReturnReasonCount: ReturnReasonCount;
+        OrderHour: OrderHour;
+        OrderReport: OrderReport;
+        CouponRow: CouponRow;
+        CouponReport: CouponReport;
         ProductRelation: ProductRelation;
         RelatedProduct: RelatedProduct;
         Tag: Tag;
@@ -3805,6 +3916,11 @@ export interface components {
         };
     };
     parameters: {
+        /**
+         * @description Đem so với kỳ nào. `PREVIOUS` là kỳ liền trước, `LAST_YEAR` là cùng những ngày của năm trước
+         * @example LAST_YEAR
+         */
+        Compare: "PREVIOUS" | "LAST_YEAR";
         /**
          * @description Bắt đầu từ 1
          * @example 1
@@ -10726,6 +10842,11 @@ export interface operations {
                  * @example 2026-12-25
                  */
                 to: string;
+                /**
+                 * @description Đem so với kỳ nào. `PREVIOUS` là kỳ liền trước, `LAST_YEAR` là cùng những ngày của năm trước
+                 * @example LAST_YEAR
+                 */
+                compare?: components["parameters"]["Compare"];
             };
             header?: never;
             path?: never;
@@ -10796,6 +10917,16 @@ export interface operations {
                  * @example 2026-12-25
                  */
                 to: string;
+                /**
+                 * @description Đem so với kỳ nào. `PREVIOUS` là kỳ liền trước, `LAST_YEAR` là cùng những ngày của năm trước
+                 * @example LAST_YEAR
+                 */
+                compare?: components["parameters"]["Compare"];
+                /**
+                 * @description Mỗi điểm là một ngày, một tuần hay một tháng
+                 * @example week
+                 */
+                interval?: "day" | "week" | "month";
             };
             header?: never;
             path?: never;
@@ -10919,10 +11050,15 @@ export interface operations {
                  */
                 to: string;
                 /**
-                 * @description Mỗi dòng là một ngày, tháng, sản phẩm, danh mục cấp một, hay cách thanh toán
+                 * @description Mỗi dòng là một ngày, tuần, tháng, quý, năm, sản phẩm, danh mục cấp một, thương hiệu, hay cách thanh toán
                  * @example product
                  */
-                groupBy?: "day" | "month" | "product" | "category" | "payment";
+                groupBy?: "day" | "week" | "month" | "quarter" | "year" | "product" | "category" | "brand" | "payment";
+                /**
+                 * @description Đem so với kỳ nào. `PREVIOUS` là kỳ liền trước, `LAST_YEAR` là cùng những ngày của năm trước
+                 * @example LAST_YEAR
+                 */
+                compare?: components["parameters"]["Compare"];
             };
             header?: never;
             path?: never;
@@ -10940,6 +11076,206 @@ export interface operations {
                         /** @constant */
                         success: true;
                         data: RevenueReport;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    dashboardProductTrends: {
+        parameters: {
+            query: {
+                /**
+                 * @description Ngày đầu, giờ Việt Nam
+                 * @example 2026-12-01
+                 */
+                from: string;
+                /**
+                 * @description Ngày cuối, tính cả ngày này
+                 * @example 2026-12-25
+                 */
+                to: string;
+                /**
+                 * @description Đem so với kỳ nào. `PREVIOUS` là kỳ liền trước, `LAST_YEAR` là cùng những ngày của năm trước
+                 * @example LAST_YEAR
+                 */
+                compare?: components["parameters"]["Compare"];
+                /**
+                 * @description Nhiều nhất bao nhiêu món mỗi phía
+                 * @example 5
+                 */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: ProductTrends;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    inventoryReport: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Bao nhiêu ngày không bán thì coi là hàng đọng
+                 * @example 60
+                 */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: InventoryReport;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    customerReport: {
+        parameters: {
+            query: {
+                /**
+                 * @description Ngày đầu, giờ Việt Nam
+                 * @example 2026-12-01
+                 */
+                from: string;
+                /**
+                 * @description Ngày cuối, tính cả ngày này
+                 * @example 2026-12-25
+                 */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: CustomerReport;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    orderReport: {
+        parameters: {
+            query: {
+                /**
+                 * @description Ngày đầu, giờ Việt Nam
+                 * @example 2026-12-01
+                 */
+                from: string;
+                /**
+                 * @description Ngày cuối, tính cả ngày này
+                 * @example 2026-12-25
+                 */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: OrderReport;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    couponReport: {
+        parameters: {
+            query: {
+                /**
+                 * @description Ngày đầu, giờ Việt Nam
+                 * @example 2026-12-01
+                 */
+                from: string;
+                /**
+                 * @description Ngày cuối, tính cả ngày này
+                 * @example 2026-12-25
+                 */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: CouponReport;
                         meta: null;
                     };
                 };
@@ -14241,7 +14577,7 @@ export interface Notification {
      */
     id: number;
     /**
-     * @description Loại thông báo, như `ORDER_PAID`, `ORDER_READY`, `ORDER_SHIPPED`, `ORDER_CANCELLED`, `ORDER_KEPT`, `SUPPORT_REPLIED`, `QUESTION_ANSWERED`. Có thể thêm loại mới, gặp loại lạ thì hiện như bình thường
+     * @description Loại thông báo, như `ORDER_PAID`, `ORDER_READY`, `ORDER_SHIPPED`, `ORDER_CANCELLED`, `ORDER_KEPT`, `SUPPORT_REPLIED`, `QUESTION_ANSWERED`, `LOW_STOCK` (gửi cho nhân viên). Có thể thêm loại mới, gặp loại lạ thì hiện như bình thường
      * @example ORDER_SHIPPED
      */
     type: string;
@@ -17747,6 +18083,12 @@ export interface InventoryRow {
      * @example 812.5
      */
     avgCost: number | null;
+    /**
+     * Format: int32
+     * @description Số lượng khách đặt ở kho này trong 30 ngày gần nhất, gồm cả món nằm trong bộ kit. Không tính đơn huỷ, đơn chờ thanh toán, hàng trả
+     * @example 25
+     */
+    soldLast30Days: number;
 }
 export interface InventoryPatch {
     /**
@@ -19535,6 +19877,12 @@ export interface DashboardTodo {
     toPack: number;
     /**
      * Format: int32
+     * @description Đơn khách xin huỷ, chờ shop trả lời
+     * @example 1
+     */
+    cancelRequests: number;
+    /**
+     * Format: int32
      * @description Đơn giao có vấn đề
      * @example 1
      */
@@ -19626,19 +19974,19 @@ export interface DashboardSummary {
 export interface RevenuePoint {
     /**
      * Format: date
-     * @description Ngày, giờ Việt Nam
+     * @description Ngày đầu của đoạn (ngày, tuần, tháng), giờ Việt Nam. Đoạn đầu chưa trọn thì là ngày đầu của khoảng đang xem
      * @example 2026-12-25
      */
     day: string;
     /**
      * Format: int64
-     * @description Doanh thu thuần trong ngày. Đồng, có thể âm
+     * @description Doanh thu thuần trong đoạn. Đồng, có thể âm
      * @example 410000
      */
     netRevenue: number;
     /**
      * Format: int64
-     * @description Doanh thu cùng ngày của kỳ trước. Đồng, có thể âm
+     * @description Doanh thu của đoạn cùng thứ tự trong kỳ so sánh. Kỳ so sánh dài hơn thì phần thừa cộng vào điểm cuối. Đồng, có thể âm
      * @example 380000
      */
     previousNetRevenue: number;
@@ -19695,12 +20043,12 @@ export interface PaymentShare {
 }
 export interface RevenueRow {
     /**
-     * @description Ngày `2026-12-25`, tháng `2026-12`, mã sản phẩm, mã danh mục, hoặc cách thanh toán. `null` ở dòng tổng
+     * @description Ngày `2026-12-25`, tuần `2026-W52`, tháng `2026-12`, quý `2026-Q4`, năm `2026`, mã sản phẩm, mã danh mục, mã thương hiệu (`0` là không có thương hiệu), hoặc cách thanh toán. `null` ở dòng tổng
      * @example 2026-12-25
      */
     key: string | null;
     /**
-     * @description Tên sản phẩm hoặc danh mục, `null` với các cách chia khác
+     * @description Tên sản phẩm, danh mục hoặc thương hiệu, `null` với các cách chia khác
      * @example Transistor 2N2222 NPN
      */
     name: string | null;
@@ -19742,6 +20090,12 @@ export interface RevenueRow {
     netRevenue: number;
     /**
      * Format: int64
+     * @description Doanh thu của đoạn tương ứng trong kỳ so sánh. `null` nếu không chia theo thời gian. Đồng
+     * @example 11800000
+     */
+    previousNetRevenue: number | null;
+    /**
+     * Format: int64
      * @description Doanh thu thuần chưa VAT. Đồng
      * @example 11574074
      */
@@ -19770,6 +20124,303 @@ export interface RevenueReport {
     rows: RevenueRow[];
     /** @description Tổng cả kỳ */
     total: RevenueRow;
+}
+export interface ProductTrend {
+    /**
+     * Format: int64
+     * @description Mã sản phẩm
+     * @example 15
+     */
+    productId: number;
+    /**
+     * @description Tên sản phẩm
+     * @example Cảm biến DHT22
+     */
+    name: string;
+    /**
+     * Format: int32
+     * @description Số lượng đặt trong kỳ này
+     * @example 21
+     */
+    quantity: number;
+    /**
+     * Format: int32
+     * @description Số lượng đặt trong kỳ so sánh
+     * @example 13
+     */
+    previousQuantity: number;
+    /**
+     * @description Tăng giảm, phần trăm. `null` nếu kỳ so sánh không bán cái nào
+     * @example 61.5
+     */
+    changePercent: number | null;
+    /**
+     * @description 8 số: lượng bán từng đoạn 7 ngày, cũ trước mới sau, đoạn cuối kết thúc ở ngày cuối đang xem (không quá hôm nay)
+     * @example [
+     *       3,
+     *       4,
+     *       2,
+     *       5,
+     *       6,
+     *       4,
+     *       8,
+     *       9
+     *     ]
+     */
+    weekly: number[];
+}
+export interface ProductTrends {
+    /** @description Bán nhiều hơn kỳ so sánh, đứng đầu là tăng mạnh nhất */
+    rising: ProductTrend[];
+    /** @description Bán ít hơn kỳ so sánh, đứng đầu là giảm mạnh nhất */
+    falling: ProductTrend[];
+    /**
+     * Format: date-time
+     * @description Kỳ so sánh bắt đầu từ lúc này
+     * @example 2026-10-31T17:00:00Z
+     */
+    previousFrom: string;
+    /**
+     * Format: date-time
+     * @description Kỳ so sánh tính tới trước lúc này
+     * @example 2026-11-25T17:00:00Z
+     */
+    previousTo: string;
+}
+export interface IdleItem {
+    /**
+     * Format: int64
+     * @description Mã biến thể
+     * @example 15
+     */
+    variantId: number;
+    /**
+     * @description Mã hàng
+     * @example TR-2N2222
+     */
+    sku: string;
+    /**
+     * @description Tên sản phẩm
+     * @example Transistor 2N2222 NPN
+     */
+    productName: string;
+    /**
+     * @description Tên biến thể, `null` nếu chỉ có một
+     * @example TO-92
+     */
+    variantName: string | null;
+    /**
+     * Format: int32
+     * @description Số đang nằm trong kho
+     * @example 120
+     */
+    onHand: number;
+    /**
+     * Format: int64
+     * @description Tiền đang đọng: số tồn × giá vốn. `null` nếu không có quyền `report.profit`
+     * @example 1500000
+     */
+    value: number | null;
+    /**
+     * Format: date-time
+     * @description Lần cuối có người đặt, `null` là chưa lần nào
+     * @example 2026-09-01T03:00:00Z
+     */
+    lastSoldAt: string | null;
+}
+export interface InventoryReport {
+    /**
+     * Format: int32
+     * @description Số ngày đã dùng để lọc hàng đọng
+     * @example 60
+     */
+    days: number;
+    /**
+     * Format: int64
+     * @description Giá trị cả kho theo giá vốn. `null` nếu không có quyền `report.profit`
+     * @example 85000000
+     */
+    stockValue: number | null;
+    /**
+     * Format: int32
+     * @description Số loại hàng còn tồn mà chưa có giá vốn, nên giá trị tồn đang thấp hơn thật. `null` nếu không có quyền `report.profit`
+     * @example 0
+     */
+    itemsWithoutCost: number | null;
+    /**
+     * Format: int64
+     * @description Tổng tiền đọng ở hàng trong danh sách. `null` nếu không có quyền `report.profit`
+     * @example 12000000
+     */
+    idleValue: number | null;
+    /** @description Hàng đọng, đọng nhiều tiền nhất đứng trên. Không có quyền `report.profit` thì xếp theo số tồn */
+    idleItems: IdleItem[];
+}
+export interface CustomerMonth {
+    /**
+     * @description Tháng
+     * @example 2026-12
+     */
+    month: string;
+    /**
+     * Format: int32
+     * @description Khách mua lần đầu trong tháng này
+     * @example 52
+     */
+    newCustomers: number;
+    /**
+     * Format: int32
+     * @description Khách đã mua từ tháng trước đó
+     * @example 31
+     */
+    returningCustomers: number;
+}
+export interface CustomerReport {
+    /** @description Mỗi tháng trong khoảng một dòng, kể cả tháng không có đơn */
+    months: CustomerMonth[];
+    /**
+     * Format: int32
+     * @description Số khách có mua trong khoảng
+     * @example 180
+     */
+    customers: number;
+    /**
+     * Format: int32
+     * @description Trong đó đã mua từ hai đơn trở lên, tính tới hết ngày cuối
+     * @example 47
+     */
+    repeatCustomers: number;
+    /**
+     * @description Tỷ lệ mua lại, phần trăm. `null` nếu không có khách nào
+     * @example 26.1
+     */
+    repeatPercent: number | null;
+}
+export interface ReturnReasonCount {
+    /**
+     * @description Lý do trả: hàng lỗi, giao nhầm, không đúng mô tả, đổi ý, khác
+     * @example DEFECTIVE
+     * @enum {string}
+     */
+    reason: "DEFECTIVE" | "WRONG_ITEM" | "NOT_AS_DESCRIBED" | "CHANGED_MIND" | "OTHER";
+    /**
+     * Format: int32
+     * @description Số yêu cầu trả hàng với lý do này
+     * @example 7
+     */
+    count: number;
+}
+export interface OrderHour {
+    /**
+     * Format: int32
+     * @description Thứ trong tuần: 1 là thứ Hai, 7 là Chủ nhật
+     * @example 6
+     */
+    weekday: number;
+    /**
+     * Format: int32
+     * @description Giờ trong ngày, 0 tới 23, giờ Việt Nam
+     * @example 20
+     */
+    hour: number;
+    /**
+     * Format: int32
+     * @description Số đơn đặt vào ô này
+     * @example 14
+     */
+    orders: number;
+}
+export interface OrderReport {
+    /**
+     * Format: int32
+     * @description Số đơn đặt trong khoảng, không kể đơn chờ thanh toán
+     * @example 420
+     */
+    orders: number;
+    /**
+     * Format: int32
+     * @description Trong đó đã huỷ
+     * @example 21
+     */
+    cancelledOrders: number;
+    /**
+     * @description Tỷ lệ huỷ, phần trăm. `null` nếu không có đơn
+     * @example 5
+     */
+    cancelPercent: number | null;
+    /**
+     * Format: int32
+     * @description Số đơn đã giao tới khách
+     * @example 380
+     */
+    deliveredOrders: number;
+    /**
+     * Format: int32
+     * @description Trong đó có yêu cầu trả hàng không bị từ chối
+     * @example 9
+     */
+    returnedOrders: number;
+    /**
+     * @description Tỷ lệ trả, phần trăm. `null` nếu chưa giao đơn nào
+     * @example 2.4
+     */
+    returnPercent: number | null;
+    /** @description Số yêu cầu trả theo lý do, nhiều nhất đứng trên. Chỉ có lý do đã gặp */
+    returnReasons: ReturnReasonCount[];
+    /** @description Số đơn theo thứ và giờ đặt. Chỉ có ô có đơn */
+    hours: OrderHour[];
+}
+export interface CouponRow {
+    /**
+     * Format: int64
+     * @description Mã số của mã giảm giá
+     * @example 3
+     */
+    couponId: number;
+    /**
+     * @description Mã khách gõ
+     * @example SINHVIEN10
+     */
+    code: string;
+    /**
+     * @description Tên mã
+     * @example Giảm 10% cho sinh viên
+     */
+    name: string;
+    /**
+     * Format: int32
+     * @description Số đơn đã giao có dùng mã
+     * @example 24
+     */
+    uses: number;
+    /**
+     * Format: int64
+     * @description Tiền đã giảm cho các đơn đó, gồm cả tiền giảm phí ship. Đồng
+     * @example 860000
+     */
+    discountAmount: number;
+    /**
+     * Format: int64
+     * @description Doanh thu thuần của các đơn đó, sau giảm giá, không gồm phí ship. Đồng
+     * @example 7400000
+     */
+    netRevenue: number;
+}
+export interface CouponReport {
+    /** @description Mỗi mã một dòng */
+    coupons: CouponRow[];
+    /**
+     * Format: int32
+     * @description Số đơn đã giao không dùng mã
+     * @example 310
+     */
+    ordersWithoutCoupon: number;
+    /**
+     * Format: int64
+     * @description Doanh thu trung bình một đơn không dùng mã, 0 nếu không có đơn nào. Đồng
+     * @example 205000
+     */
+    averageOrderValueWithoutCoupon: number;
 }
 export interface ProductRelation {
     /**

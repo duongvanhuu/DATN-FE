@@ -1,0 +1,80 @@
+import { describe, expect, it } from "vitest";
+
+import type { DashboardSummary } from "@/lib/api-types";
+
+import { bucket, comparisonName, conclusion, pointInterval, previousRange } from "./series";
+
+describe("pointInterval", () => {
+  it.each([
+    ["2026-12-27", "2026-12-27", "day"],
+    ["2026-11-13", "2026-12-27", "day"],
+    ["2026-11-12", "2026-12-27", "week"],
+    ["2026-06-25", "2026-12-27", "week"],
+    ["2026-06-24", "2026-12-27", "month"],
+  ])("%s to %s is drawn by %s", (from, to, interval) => {
+    expect(pointInterval({ from, to })).toBe(interval);
+  });
+});
+
+it("reads the comparison days in Vietnam time, without the midnight that ends them", () => {
+  expect(previousRange({ previousFrom: "2026-10-31T17:00:00Z", previousTo: "2026-11-26T19:33:00Z" })).toEqual({ from: "2026-11-01", to: "2026-11-27" });
+  expect(previousRange({ previousFrom: "2026-10-31T17:00:00Z", previousTo: "2026-11-30T17:00:00Z" })).toEqual({ from: "2026-11-01", to: "2026-11-30" });
+});
+
+const row = (key: string, orders: number) => ({ key, orders, netRevenue: orders * 100, profit: null });
+
+describe("bucket", () => {
+  it("pairs the nth day of the comparison period with the nth day of this one and piles the rest on the last point", () => {
+    const totals = bucket(["2026-02-01", "2026-02-02"], [row("2026-01-01", 1), row("2026-01-02", 2), row("2026-01-31", 4)], "day", "2026-01-01");
+    expect(totals.map((t) => t.orders)).toEqual([1, 6]);
+  });
+  it("groups days into the weeks the chart starts with", () => {
+    const totals = bucket(["2026-10-01", "2026-10-05"], [row("2026-10-04", 1), row("2026-10-05", 2), row("2026-10-09", 3)], "week", "2026-10-01");
+    expect(totals.map((t) => [t.orders, t.netRevenue])).toEqual([
+      [1, 100],
+      [5, 500],
+    ]);
+  });
+  it("pairs months by position", () => {
+    const totals = bucket(["2026-01-01", "2026-02-01", "2026-03-01"], [row("2025-01", 1), row("2025-03", 3)], "month", "2025-01-01");
+    expect(totals.map((t) => t.orders)).toEqual([1, 0, 3]);
+  });
+});
+
+it("names what is being compared", () => {
+  expect(comparisonName("thang-nay", "ky-truoc")).toBe("cùng những ngày tháng trước");
+  expect(comparisonName("thang-nay", "nam-truoc")).toBe("cùng kỳ năm trước");
+  expect(comparisonName(null, "ky-truoc")).toBe("kỳ trước");
+});
+
+const metric = (value: number, previous: number) => ({ value, previous, changePercent: previous > 0 ? Math.round(((value - previous) / previous) * 1000) / 10 : null });
+const summary = (orders: [number, number], average: [number, number], profit?: [number, number]): DashboardSummary => ({
+  netRevenue: metric(orders[0] * average[0], orders[1] * average[1]),
+  deliveredOrders: metric(...orders),
+  averageOrderValue: metric(...average),
+  grossProfit: profit ? metric(...profit) : null,
+  itemsWithoutCost: null,
+  previousFrom: "",
+  previousTo: "",
+});
+
+describe("conclusion", () => {
+  const than = "tuần trước";
+  it.each([
+    ["more orders", summary([125, 100], [100, 100]), "Doanh thu tăng 25% so với tuần trước, chủ yếu do thêm 25 đơn."],
+    ["bigger orders", summary([100, 100], [130, 100]), "Doanh thu tăng 30% so với tuần trước, chủ yếu do mỗi đơn lớn hơn 30đ."],
+    ["both", summary([120, 100], [120, 100]), "Doanh thu tăng 44% so với tuần trước, do cả hai: thêm 20 đơn và mỗi đơn lớn hơn 20đ."],
+    ["against the other", summary([50, 100], [120, 100]), "Doanh thu giảm 40% so với tuần trước, chủ yếu do bớt 50 đơn, dù mỗi đơn lớn hơn 20đ."],
+    ["unchanged", summary([10, 10], [100, 100]), "Doanh thu bằng tuần trước."],
+    ["nothing before", summary([10, 0], [100, 0]), "Chưa có đơn nào ở tuần trước để so."],
+    ["nothing now", summary([0, 10], [0, 100]), "Doanh thu giảm 100% so với tuần trước."],
+  ])("explains revenue: %s", (_, data, expected) => {
+    expect(conclusion("revenue", data, than)).toBe(expected);
+  });
+  it("speaks about the number that is open", () => {
+    const data = summary([125, 100], [100, 100], [300, 200]);
+    expect(conclusion("orders", data, than)).toBe("Số đơn đã giao tăng 25% (thêm 25 đơn) so với tuần trước.");
+    expect(conclusion("average", data, than)).toBe("Trung bình một đơn bằng tuần trước.");
+    expect(conclusion("profit", data, than)).toBe("Lãi gộp tăng 50% so với tuần trước, còn doanh thu tăng 25%.");
+  });
+});

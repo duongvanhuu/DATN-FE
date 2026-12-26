@@ -13,6 +13,7 @@ const row = (patch: Partial<RevenueRow>): RevenueRow => ({
   discount: 1000,
   returned: 1800,
   netRevenue: 7200,
+  previousNetRevenue: null,
   netBeforeTax: 6667,
   cost: 2400,
   profit: 4267,
@@ -25,6 +26,9 @@ describe("rowLabel", () => {
   it.each([
     ["day", { key: "2026-12-05" }, "05/12/2026"],
     ["month", { key: "2026-12" }, "12/2026"],
+    ["week", { key: "2026-W05" }, "Tuần 5/2026"],
+    ["quarter", { key: "2026-Q4" }, "Q4/2026"],
+    ["brand", { key: "0", name: null }, "Không có thương hiệu"],
     ["payment", { key: "COD" }, "Thu khi giao hàng"],
     ["payment", { key: "ZALOPAY" }, "ZALOPAY"],
     ["product", { key: "15", name: "Điện trở 10k" }, "Điện trở 10k"],

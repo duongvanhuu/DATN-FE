@@ -13,6 +13,7 @@ import { saveBlob } from "@/lib/files";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 import { type GroupBy, useRevenueReport } from "../hooks";
+import { compareParam } from "../period";
 import { columnsOf, GROUPS, rowLabel, toExcelBlob, toTabbedText } from "../report-table";
 import { usePeriod } from "../use-period";
 import { LoadError } from "./panel";
@@ -22,9 +23,9 @@ const GROUP_KEYS = Object.keys(GROUPS) as GroupBy[];
 
 export function RevenueReport() {
   const period = usePeriod();
-  const { range } = period;
+  const { range, compare } = period;
   const [groupBy, setGroupBy] = useQueryState("theo", parseAsStringLiteral(GROUP_KEYS).withDefault("day").withOptions({ history: "push" }));
-  const { data, error, isPlaceholderData, refetch } = useRevenueReport(range, groupBy);
+  const { data, error, isPlaceholderData, refetch } = useRevenueReport(range, groupBy, compareParam(compare));
 
   return (
     <div className="flex flex-col gap-3">

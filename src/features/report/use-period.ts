@@ -4,25 +4,31 @@ import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 
 import { todayInVietnam } from "@/lib/format";
 
-import { type Preset, presetRange, PRESETS, type Range, rangeProblem } from "./period";
+import { type Compare, COMPARES, type Preset, presetRange, PRESETS, type Range, rangeProblem } from "./period";
 
 const params = {
-  preset: parseAsStringLiteral(Object.keys(PRESETS) as Preset[]).withDefault("30-ngay"),
+  preset: parseAsStringLiteral(Object.keys(PRESETS) as Preset[]),
   from: parseAsString,
   to: parseAsString,
+  compare: parseAsStringLiteral(Object.keys(COMPARES) as Compare[]).withDefault("ky-truoc"),
 };
 
-/** Khoảng ngày nằm trên URL, nên gửi link cho người khác là họ thấy đúng số đó. Có `tu` và `den` thì bỏ qua `ky`. */
-export function usePeriod() {
-  const [{ preset, from, to }, setUrl] = useQueryStates(params, { history: "push", urlKeys: { preset: "ky", from: "tu", to: "den" } });
+/**
+ * Khoảng ngày và thứ đem ra so nằm trên URL, nên gửi link cho người khác là họ thấy đúng số đó. Có `tu` và `den` thì bỏ qua `ky`.
+ * @param fallback kỳ hiện khi URL không ghi gì
+ */
+export function usePeriod(fallback: Preset = "thang-nay") {
+  const [{ preset, from, to, compare }, setUrl] = useQueryStates(params, { history: "push", urlKeys: { preset: "ky", from: "tu", to: "den", compare: "so" } });
   const today = todayInVietnam();
   const custom = from && to && !rangeProblem({ from, to }, today) ? { from, to } : null;
   return {
     today,
-    preset: custom ? null : preset,
-    range: custom ?? presetRange(preset, today),
+    preset: custom ? null : (preset ?? fallback),
+    range: custom ?? presetRange(preset ?? fallback, today),
+    compare,
     setPreset: (next: Preset) => void setUrl({ preset: next, from: null, to: null }),
     setCustom: (range: Range) => void setUrl({ preset: null, ...range }),
+    setCompare: (next: Compare) => void setUrl({ compare: next }),
   };
 }
 

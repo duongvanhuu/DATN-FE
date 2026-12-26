@@ -4,23 +4,26 @@ import { addDays, describePrevious, presetRange, rangeProblem } from "./period";
 
 describe("presetRange", () => {
   it.each([
-    ["hom-nay", "2026-12-25", "2026-12-25", "2026-12-25"],
-    ["7-ngay", "2026-12-25", "2026-12-19", "2026-12-25"],
-    ["30-ngay", "2026-12-25", "2026-11-26", "2026-12-25"],
-    ["thang-nay", "2026-12-25", "2026-12-01", "2026-12-25"],
-    ["thang-truoc", "2026-12-25", "2026-11-01", "2026-11-30"],
-    ["thang-truoc", "2027-01-31", "2026-12-01", "2026-12-31"],
-    ["thang-truoc", "2028-03-01", "2028-02-01", "2028-02-29"],
-  ] as const)("%s seen on %s", (preset, today, from, to) => {
-    expect(presetRange(preset, today)).toEqual({ from, to });
+    ["hom-nay", "2026-12-25", "2026-12-25"],
+    // 27/12/2026 là Chủ nhật, 28/12 là thứ Hai
+    ["tuan-nay", "2026-12-27", "2026-12-21"],
+    ["tuan-nay", "2026-12-28", "2026-12-28"],
+    ["tuan-nay", "2027-01-01", "2026-12-28"],
+    ["thang-nay", "2026-12-25", "2026-12-01"],
+    ["quy-nay", "2026-12-25", "2026-10-01"],
+    ["quy-nay", "2027-01-05", "2027-01-01"],
+    ["quy-nay", "2026-09-30", "2026-07-01"],
+    ["nam-nay", "2026-12-25", "2026-01-01"],
+  ] as const)("%s seen on %s starts on %s", (preset, today, from) => {
+    expect(presetRange(preset, today)).toEqual({ from, to: today });
   });
 });
 
 describe("rangeProblem", () => {
   const today = "2026-12-25";
-  it("accepts exactly 366 days and refuses one more", () => {
-    expect(rangeProblem({ from: addDays(today, -365), to: today }, today)).toBeNull();
-    expect(rangeProblem({ from: addDays(today, -366), to: today }, today)).toBe("Chọn tối đa 366 ngày");
+  it("accepts exactly 1100 days and refuses one more", () => {
+    expect(rangeProblem({ from: addDays(today, -1099), to: today }, today)).toBeNull();
+    expect(rangeProblem({ from: addDays(today, -1100), to: today }, today)).toBe("Chọn tối đa 1100 ngày");
   });
   it.each([
     ["", "2026-12-01", "Chọn cả ngày đầu và ngày cuối"],

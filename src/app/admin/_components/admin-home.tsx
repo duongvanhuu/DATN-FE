@@ -20,12 +20,7 @@ export function AdminHome() {
   }, [first, router]);
 
   if (first === "/admin") {
-    return (
-      <>
-        <AdminHeading title="Tổng quan" />
-        <Overview />
-      </>
-    );
+    return <Overview heading={(picker) => <AdminHeading title="Tổng quan">{picker}</AdminHeading>} />;
   }
   return first || !me ? null : <Notice title="Tài khoản này chưa được giao việc nào">Nhờ quản trị viên gán vai trò cho bạn.</Notice>;
 }

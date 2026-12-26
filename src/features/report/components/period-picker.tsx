@@ -5,20 +5,21 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
-import { describeRange, type Preset, PRESETS, rangeProblem } from "../period";
+import { type Compare, COMPARES, describeRange, type Preset, PRESETS, rangeProblem } from "../period";
 import type { Period } from "../use-period";
 
 const DATE = "h-10 rounded-md border border-input bg-card px-2.5";
 
 /** Một hàng lọc cho mọi khối bên dưới, để các con số luôn nói về cùng một khoảng ngày. */
-export function PeriodPicker({ today, preset, range, setPreset, setCustom }: Period) {
+export function PeriodPicker({ today, preset, range, compare, setPreset, setCustom, setCompare, hasCompare = true }: Period & { hasCompare?: boolean }) {
   const [isOpen, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isCustom = preset === null;
 
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <div className="no-scrollbar flex max-w-full overflow-x-auto" role="group" aria-label="Khoảng ngày">
+      {/* Điện thoại xếp hai hàng ba nút, không để lựa chọn nào khuất phải vuốt mới thấy */}
+      <div className="max-sm:grid max-sm:w-full max-sm:grid-cols-3 max-sm:[&>button]:m-0 max-sm:[&>button]:-mt-px max-sm:[&>button]:-ml-px max-sm:[&>button]:rounded-none sm:flex" role="group" aria-label="Khoảng ngày">
         {(Object.keys(PRESETS) as Preset[]).map((key) => (
           <Choice
             key={key}
@@ -65,6 +66,15 @@ export function PeriodPicker({ today, preset, range, setPreset, setCustom }: Per
         </form>
       ) : (
         <span className="text-muted-foreground">{describeRange(range)}</span>
+      )}
+      {hasCompare && (
+        <select aria-label="So sánh" value={compare} onChange={(event) => setCompare(event.target.value as Compare)} className="h-10 rounded-md border border-input bg-card px-2.5">
+          {Object.entries(COMPARES).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
       )}
     </div>
   );
