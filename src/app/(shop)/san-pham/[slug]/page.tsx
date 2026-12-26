@@ -74,6 +74,7 @@ async function ProductContent({ params, searchParams }: Props) {
   const root = product.breadcrumbs[0];
   // Hết sạch mọi loại thì hàng thay thế là thứ khách cần nhất, đưa lên ngay dưới khối mua
   const isSoldOut = product.status === "DISCONTINUED" || !offers.some((offer) => offer.isSellable);
+  const isShort = !isSoldOut && product.variants.length === 1;
   const alternatives = <RelatedProducts slug={slug} type="ALTERNATIVE" title="Hàng thay thế" note="So kỹ kiểu chân và dòng chịu trước khi thay." />;
 
   return (
@@ -88,8 +89,8 @@ async function ProductContent({ params, searchParams }: Props) {
           <ProductGallery productId={product.id} name={product.name} images={product.images} variants={product.variants} />
         </div>
         <aside className="max-md:order-3 md:row-span-2">
-          {/* Dính theo khi đọc thông số bên trái. Màn thấp, hoặc còn hàng thay thế bên dưới, thì cột dài quá màn hình nên để trôi */}
-          <div className={cn("stack-face max-md:rounded-none", !isSoldOut && "md:[@media(min-height:720px)]:sticky md:[@media(min-height:720px)]:top-18")}>
+          {/* Dính theo khi đọc thông số bên trái. Màn thấp, có bảng chọn loại, hoặc còn hàng thay thế bên dưới thì cột cao hơn màn hình: dính sẽ che mất nút mua, nên để trôi */}
+          <div className={cn("stack-face max-md:rounded-none", isShort && "md:[@media(min-height:720px)]:sticky md:[@media(min-height:720px)]:top-18")}>
             <BuyBox product={product} initialOffers={offers} hotline={store.hotline} />
             {isSoldOut && alternatives}
             <DeliveryInfo store={store} pickup={pickup} warrantyMonths={product.warrantyMonths} />
