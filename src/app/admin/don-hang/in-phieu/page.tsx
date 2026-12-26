@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
 import { PackingSlips } from "@/features/order/admin/components/packing-slips";
 
 import { AdminHeading } from "../../_components/admin-heading";
+import { BackToList } from "../../_components/back-to-list";
 
 export const metadata: Metadata = { title: "In phiếu đóng gói" };
 export const instant = false;
@@ -17,9 +16,7 @@ export default async function PackingSlipsPage({ searchParams }: PageProps<"/adm
     <>
       <div className="print:hidden">
         <AdminHeading title="In phiếu đóng gói">
-          <Link href="/admin/don-hang" className={buttonVariants({ variant: "link", size: "inline" })}>
-            Về danh sách
-          </Link>
+          <BackToList href="/admin/don-hang" />
         </AdminHeading>
       </div>
       <PackingSlips codes={codes} />

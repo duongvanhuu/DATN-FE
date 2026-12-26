@@ -1,9 +1,3 @@
-import Link from "next/link";
+import { BackToList } from "../../_components/back-to-list";
 
-import { buttonVariants } from "@/components/ui/button";
-
-export const BackToProducts = () => (
-  <Link href="/admin/san-pham" className={buttonVariants({ variant: "link", size: "inline" })}>
-    Về danh sách
-  </Link>
-);
+export const BackToProducts = () => <BackToList href="/admin/san-pham" />;

@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
 import { NewStockDoc } from "@/features/inventory/admin/components/stock-doc-screen";
 import { DOC_TYPE, DOC_TYPES } from "@/features/inventory/admin/stock-doc";
 
 import { AdminHeading } from "../../_components/admin-heading";
+import { BackToList } from "../../_components/back-to-list";
 
 export const metadata: Metadata = { title: "Lập phiếu kho" };
 export const instant = false;
@@ -17,9 +16,7 @@ export default async function NewStockDocPage({ searchParams }: PageProps<"/admi
   return (
     <>
       <AdminHeading title={`Lập phiếu ${DOC_TYPE[type].toLowerCase()}`}>
-        <Link href="/admin/phieu-kho" className={buttonVariants({ variant: "link", size: "inline" })}>
-          Về danh sách
-        </Link>
+        <BackToList href="/admin/phieu-kho" />
       </AdminHeading>
       <NewStockDoc type={type} warehouseId={Number(kho) || undefined} items={typeof mon === "string" ? mon : undefined} />
     </>

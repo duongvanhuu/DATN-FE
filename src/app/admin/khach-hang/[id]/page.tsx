@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { buttonVariants } from "@/components/ui/button";
 
 import { AdminHeading } from "../../_components/admin-heading";
 import { Customer } from "./_components/customer";
+import { BackToList } from "../../_components/back-to-list";
 
 export const metadata: Metadata = { title: "Khách hàng" };
 export const instant = false;
@@ -16,9 +15,7 @@ export default async function CustomerPage({ params }: PageProps<"/admin/khach-h
   return (
     <>
       <AdminHeading title="Khách hàng">
-        <Link href="/admin/khach-hang" className={buttonVariants({ variant: "link", size: "inline" })}>
-          Về danh sách
-        </Link>
+        <BackToList href="/admin/khach-hang" />
       </AdminHeading>
       <Customer key={id} id={id} />
     </>

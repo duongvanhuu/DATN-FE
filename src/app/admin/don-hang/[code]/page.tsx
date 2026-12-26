@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
 import { OrderScreen } from "@/features/order/admin/components/order-screen";
 
 import { AdminHeading } from "../../_components/admin-heading";
+import { BackToList } from "../../_components/back-to-list";
 
 export const metadata: Metadata = { title: "Đơn hàng" };
 export const instant = false;
@@ -14,9 +13,7 @@ export default async function OrderPage({ params }: PageProps<"/admin/don-hang/[
   return (
     <>
       <AdminHeading title="Đơn hàng">
-        <Link href="/admin/don-hang" className={buttonVariants({ variant: "link", size: "inline" })}>
-          Về danh sách
-        </Link>
+        <BackToList href="/admin/don-hang" />
       </AdminHeading>
       <OrderScreen key={code} code={code} />
     </>

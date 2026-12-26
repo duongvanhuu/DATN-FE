@@ -2,8 +2,8 @@
 
 import { cn } from "cn";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { type ReactNode, useEffect } from "react";
 
 import { Logo } from "@/components/logo";
 import { Notice } from "@/components/notice";
@@ -11,12 +11,15 @@ import { buttonVariants } from "@/components/ui/button";
 import { useLogout, useRequiredMe } from "@/features/account/hooks";
 
 import { allowedGroups } from "./admin-links";
+import { rememberList } from "./back-to-list";
 
 /** Khung trang quản trị. Chặn khách hàng, và chặn nhân viên chưa bật xác thực 2 bước vì backend cũng từ chối họ. */
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { me, error } = useRequiredMe();
   const logout = useLogout();
+  const search = useSearchParams().toString();
+  useEffect(() => rememberList(pathname, search && `?${search}`), [pathname, search]);
 
   const blocked = error ? (
     <Notice title="Không tải được tài khoản">{error.message}</Notice>

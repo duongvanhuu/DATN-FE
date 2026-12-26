@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 
-import { buttonVariants } from "@/components/ui/button";
 import { TicketScreen } from "@/features/content/admin/components/ticket-screen";
 
 import { AdminHeading } from "../../_components/admin-heading";
+import { BackToList } from "../../_components/back-to-list";
 
 export const metadata: Metadata = { title: "Hỗ trợ khách" };
 export const instant = false;
@@ -14,9 +13,7 @@ export default async function TicketPage({ params }: PageProps<"/admin/ho-tro/[c
   return (
     <>
       <AdminHeading title="Hỗ trợ khách">
-        <Link href="/admin/ho-tro" className={buttonVariants({ variant: "link", size: "inline" })}>
-          Về danh sách
-        </Link>
+        <BackToList href="/admin/ho-tro" />
       </AdminHeading>
       <TicketScreen key={code} code={code} />
     </>
