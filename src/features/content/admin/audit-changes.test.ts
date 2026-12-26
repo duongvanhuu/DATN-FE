@@ -5,7 +5,7 @@ import { describeChanges } from "./audit-changes";
 describe("describeChanges", () => {
   it("shows only the fields that differ", () => {
     expect(describeChanges({ before: { fullName: "An", status: "ACTIVE" }, after: { fullName: "An", status: "LOCKED" } })).toEqual([
-      { label: "Trạng thái", before: "Đang làm", after: "Đã khoá" },
+      { label: "Trạng thái", before: "Đang hoạt động", after: "Đã khoá" },
     ]);
   });
 
@@ -38,6 +38,23 @@ describe("describeChanges", () => {
     expect(describeChanges({ before: { status: "PENDING" }, after: { status: "SUCCEEDED", amount: 225000 } })).toEqual([
       { label: "Trạng thái", before: "Đang chờ", after: "Đã nhận tiền" },
       { label: "Số tiền", before: null, after: "225.000đ" },
+    ]);
+  });
+
+  it("calls a finished refund a refund, not a payment", () => {
+    expect(describeChanges({ entityType: "REFUND", before: { status: "PENDING" }, after: { status: "SUCCEEDED" } })).toEqual([{ label: "Trạng thái", before: "Chờ chuyển khoản", after: "Đã hoàn" }]);
+  });
+
+  it("opens the coupon and shows only what was changed or filled in", () => {
+    const coupon = { code: "TET", maxDiscount: 50000, isActive: true, usageLimit: null, categoryIds: [3] };
+    expect(describeChanges({ before: { coupon }, after: { coupon: { ...coupon, isActive: false, categoryIds: [3, 4] } } })).toEqual([
+      { label: "Đang bật", before: "có", after: "không" },
+      { label: "Danh mục số", before: "3", after: "3, 4" },
+    ]);
+    expect(describeChanges({ before: null, after: { coupon: { ...coupon, categoryIds: [] } } })).toEqual([
+      { label: "Mã", before: null, after: "TET" },
+      { label: "Giảm nhiều nhất", before: null, after: "50.000đ" },
+      { label: "Đang bật", before: null, after: "có" },
     ]);
   });
 
