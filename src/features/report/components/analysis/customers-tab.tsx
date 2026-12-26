@@ -152,8 +152,8 @@ function Returns({ range }: { range: Range }) {
             </p>
             <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
               <dl className="flex flex-col gap-4">
-                <Rate label="Tỷ lệ huỷ" percent={report.cancelPercent} detail={`${formatNumber(report.cancelledOrders)} trên ${formatNumber(report.orders)} đơn đặt`} />
-                <Rate label="Tỷ lệ trả" percent={report.returnPercent} detail={`${formatNumber(report.returnedOrders)} trên ${formatNumber(report.deliveredOrders)} đơn đã giao`} />
+                <Rate label="Tỷ lệ huỷ" percent={report.cancelPercent} detail={`${formatNumber(report.cancelledOrders)} đơn huỷ trên ${formatNumber(report.orders)} đơn đặt trong kỳ`} />
+                <Rate label="Tỷ lệ trả" percent={report.returnPercent} detail={`${formatNumber(report.returnedOrders)} trên ${formatNumber(report.deliveredOrders)} đơn đặt trong kỳ và đã giao`} />
               </dl>
               {report.returnReasons.length > 0 && (
                 <ul aria-label="Lý do trả hàng" className="flex flex-col gap-3">
