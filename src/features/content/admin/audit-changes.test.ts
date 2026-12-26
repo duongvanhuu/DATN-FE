@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { describeChanges } from "./audit-changes";
+import { ACTIONS, describeChanges } from "./audit-changes";
 
 describe("describeChanges", () => {
   it("shows only the fields that differ", () => {
@@ -32,6 +32,11 @@ describe("describeChanges", () => {
     expect(describeChanges({ before: { rates: [rate(null, 30000), rate(1, 25000)] }, after: { rates: [rate(null, 30000), rate(1, 20000)] } }, { "tỉnh số 1": "Hà Nội" })).toEqual([
       { label: "Bảng phí", before: null, after: "thêm Hà Nội tới 2.000g 20.000đ (1–2 ngày); bỏ Hà Nội tới 2.000g 25.000đ (1–2 ngày)" },
     ]);
+  });
+
+  it("labels the hidden question", () => {
+    expect(ACTIONS.QUESTION_HIDDEN).toBe("Ẩn câu hỏi, trả lời");
+    expect(describeChanges({ before: null, after: { content: "Mua ở shop khác rẻ hơn" } })).toEqual([{ label: "Nội dung", before: null, after: "Mua ở shop khác rẻ hơn" }]);
   });
 
   it("describes a confirmed payment in words", () => {

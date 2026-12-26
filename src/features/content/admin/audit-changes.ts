@@ -28,6 +28,8 @@ export const ACTIONS: Record<string, string> = {
   ROLE_PERMISSIONS_CHANGED: "Đổi quyền của vai trò",
   SETTINGS_CHANGED: "Đổi cấu hình",
   POLICY_PUBLISHED: "Đăng chính sách",
+  QUESTION_HIDDEN: "Ẩn câu hỏi, trả lời",
+  QUESTION_SHOWN: "Hiện lại câu hỏi, trả lời",
 };
 
 export const ENTITY_TYPES: Record<string, string> = {
@@ -43,6 +45,7 @@ export const ENTITY_TYPES: Record<string, string> = {
   ROLE: "Vai trò",
   SETTING: "Cấu hình",
   POLICY: "Chính sách",
+  QUESTION: "Hỏi đáp",
 };
 
 /** Tên trường và giá trị trong JSON → chữ cho người đọc. */
@@ -59,6 +62,7 @@ const WORDS: Record<string, string> = {
   type: "Loại",
   version: "Phiên bản",
   title: "Tiêu đề",
+  content: "Nội dung",
   effectiveFrom: "Áp dụng từ",
   fileName: "Tệp",
   created: "Thêm mới",
