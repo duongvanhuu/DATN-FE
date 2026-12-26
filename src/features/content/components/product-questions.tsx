@@ -34,7 +34,7 @@ export function ProductQuestions({ slug, initial, canAsk }: Props) {
   if (!canAsk && data.meta.totalItems === 0) return null;
 
   return (
-    <section id="hoi-dap" className="scroll-mt-3 bg-card px-4 py-3.5 lg:rounded-lg">
+    <section id="hoi-dap" className="bg-card px-4 py-3.5 md:rounded-lg">
       <h2 className="text-[17px] font-bold">Hỏi đáp{data.meta.totalItems > 0 && ` (${data.meta.totalItems})`}</h2>
       <div className="mt-2">
         {!canAsk ? (

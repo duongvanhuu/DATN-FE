@@ -49,7 +49,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
   const total = `${formatNumber(quantity)} ${unit}, ${formatMoney(unitPrice * quantity)}`;
 
   return (
-    <section aria-label="Mua hàng" className="flex flex-col gap-4 bg-card px-4 pt-3.5 pb-4 lg:rounded-lg">
+    <section aria-label="Mua hàng" className="flex flex-col gap-4 bg-card px-4 pt-3.5 pb-4 md:rounded-lg">
       <div>
         <p className="flex justify-between gap-3 text-[13px] text-muted-foreground">
           <span>

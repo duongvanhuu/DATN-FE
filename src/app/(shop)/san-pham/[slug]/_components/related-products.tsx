@@ -11,7 +11,7 @@ export async function RelatedProducts({ slug, title, note, type }: Props) {
   const products = await getRelated(slug, type);
   if (products.length === 0) return null;
   return (
-    <section className="bg-card px-4 pt-3 pb-1.5 lg:rounded-lg">
+    <section className="bg-card px-4 pt-3 pb-1.5 md:rounded-lg">
       <h2 className="text-[15px] font-bold">{title}</h2>
       {note && <p className="text-[13px] text-muted-foreground">{note}</p>}
       <div className="mt-2">

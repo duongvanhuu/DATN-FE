@@ -7,7 +7,7 @@ import { formatNumber } from "@/lib/format";
 export function BundleContents({ product: { bundleItems, variants } }: { product: ProductDetail }) {
   const kits = variants.map((variant) => ({ ...variant, parts: bundleItems.filter((part) => part.bundleVariantId === variant.id) })).filter(({ parts }) => parts.length > 0);
   return (
-    <section className="bg-card px-4 pt-3.5 pb-4 lg:rounded-lg">
+    <section className="bg-card px-4 pt-3.5 pb-4 md:rounded-lg">
       <h2 className="text-[17px] font-bold">Trong bộ có gì</h2>
       {kits.map(({ id, name, parts }) => (
         <div key={id} className="mt-2.5">
@@ -51,7 +51,7 @@ function Part({ slug, name, variantName, quantity }: BundlePart) {
 
 export function Specs({ specs }: { specs: SpecValue[] }) {
   return (
-    <section className="bg-card px-4 pt-3.5 pb-4 lg:rounded-lg">
+    <section className="bg-card px-4 pt-3.5 pb-4 md:rounded-lg">
       <h2 className="text-[17px] font-bold">Thông số kỹ thuật</h2>
       <dl className="mt-2.5 grid border-t border-l sm:grid-cols-2 xl:grid-cols-3">
         {specs.map((spec) => (
@@ -75,7 +75,7 @@ const DOCUMENT_TYPES: Record<Document["type"], { label: string; color: string }>
 
 export function Documents({ documents }: { documents: Document[] }) {
   return (
-    <section className="bg-card px-4 pt-3.5 pb-4 lg:rounded-lg">
+    <section className="bg-card px-4 pt-3.5 pb-4 md:rounded-lg">
       <h2 className="text-[17px] font-bold">Tài liệu</h2>
       <ul className="mt-2.5 flex flex-wrap gap-2">
         {documents.map((document) => {

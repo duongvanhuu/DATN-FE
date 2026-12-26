@@ -7,7 +7,7 @@ import { formatMoney } from "@/lib/format";
 
 export function DeliveryInfo({ store }: { store: StoreInfo }) {
   return (
-    <section aria-label="Cách nhận hàng" className="bg-card px-4 py-1 text-[13px] lg:rounded-lg">
+    <section aria-label="Cách nhận hàng" className="bg-card px-4 py-1 text-[13px] md:rounded-lg">
       <ul className="divide-y">
         <Line icon={Truck} title="Giao tận nơi">
           {store.freeShippingThreshold ? `Miễn phí khi đơn từ ${formatMoney(store.freeShippingThreshold)}. ` : ""}
@@ -32,8 +32,8 @@ export function DeliveryInfo({ store }: { store: StoreInfo }) {
 /** Những điều cửa hàng cam kết, lấy từ chính sách đang áp dụng. */
 export function Promises({ warrantyMonths }: { warrantyMonths: number }) {
   return (
-    <section aria-label="Cam kết" className="bg-card px-4 py-1 text-[13px] lg:rounded-lg">
-      <ul className="grid gap-x-6 sm:grid-cols-3 max-sm:divide-y">
+    <section aria-label="Cam kết" className="bg-card px-4 py-1 text-[13px] md:rounded-lg">
+      <ul className="grid gap-x-6 sm:grid-cols-3 md:grid-cols-1 lg:grid-cols-3 max-sm:divide-y">
         <Line icon={PackageOpen} title="Được mở hộp kiểm hàng">
           Đếm số món, xem đúng mã
         </Line>

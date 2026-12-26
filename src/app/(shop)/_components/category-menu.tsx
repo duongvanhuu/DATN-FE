@@ -10,7 +10,7 @@ import type { CategoryNode } from "@/lib/api-types";
 import { CategoryList } from "./category-list";
 import { CategoryPanel } from "./category-panel";
 
-/** Nút "Danh mục" trên đầu trang, chỉ có ở máy tính. Điện thoại vào trang /danh-muc bằng thanh đáy. */
+/** Nút "Danh mục" trên đầu trang, có từ khổ máy tính bảng. Điện thoại vào trang /danh-muc bằng thanh đáy. */
 export function CategoryMenu({ categories }: { categories: CategoryNode[] }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(categories[0]);
@@ -26,7 +26,7 @@ export function CategoryMenu({ categories }: { categories: CategoryNode[] }) {
 
   return (
     <Dialog.Root open={open} onOpenChange={change}>
-      <Dialog.Trigger ref={trigger} className={buttonVariants({ className: "hidden h-11 bg-primary-dark px-3 hover:bg-[#043a2a] lg:inline-flex" })}>
+      <Dialog.Trigger ref={trigger} className={buttonVariants({ className: "hidden h-11 bg-primary-dark px-3 hover:bg-[#043a2a] md:inline-flex" })}>
         <Menu size={20} strokeWidth={2.2} />
         Danh mục
       </Dialog.Trigger>

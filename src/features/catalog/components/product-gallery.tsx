@@ -20,9 +20,9 @@ export function ProductGallery({ name, images, variants }: { name: string; image
     if (index >= 0) embla?.scrollTo(index);
   }, [embla, images, variant]);
 
-  if (images.length === 0) return <div className="flex h-[300px] items-center justify-center bg-card text-muted-foreground lg:rounded-lg">Chưa có ảnh</div>;
+  if (images.length === 0) return <div className="flex h-[300px] items-center justify-center bg-card text-muted-foreground md:rounded-lg">Chưa có ảnh</div>;
   return (
-    <section aria-label="Ảnh sản phẩm" className="bg-card px-3.5 pt-3 pb-4 lg:rounded-lg">
+    <section aria-label="Ảnh sản phẩm" className="bg-card px-3.5 pt-3 pb-4 md:rounded-lg">
       <div className="relative">
         <div ref={ref} className="overflow-hidden">
           <div className="flex">
@@ -33,10 +33,10 @@ export function ProductGallery({ name, images, variants }: { name: string; image
                   alt={`${image.alt ?? name}${i > 0 ? `, ảnh ${i + 1}` : ""}`}
                   width={800}
                   height={800}
-                  sizes="(max-width: 1024px) 100vw, 760px"
+                  sizes="(max-width: 767px) 100vw, 760px"
                   loading={i === 0 ? "eager" : "lazy"}
                   fetchPriority={i === 0 ? "high" : "auto"}
-                  className="aspect-square h-auto w-full object-contain lg:aspect-auto lg:h-[430px]"
+                  className="aspect-square h-auto w-full object-contain md:aspect-auto md:h-[380px] lg:h-[430px]"
                 />
               </div>
             ))}
@@ -57,7 +57,7 @@ export function ProductGallery({ name, images, variants }: { name: string; image
         )}
       </div>
       {images.length > 1 && (
-        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-0.5 lg:justify-center">
+        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto p-0.5 md:justify-center">
           {images.map((image, i) => (
             <button
               key={image.url}
@@ -82,7 +82,7 @@ function Arrow({ label, className, onClick, children }: { label: string; classNa
       type="button"
       aria-label={label}
       onClick={onClick}
-      className={cn("absolute top-1/2 hidden h-12 w-10 -translate-y-1/2 items-center justify-center rounded-md bg-foreground/50 text-white hover:bg-foreground/70 lg:flex", className)}
+      className={cn("absolute top-1/2 hidden h-12 w-10 -translate-y-1/2 items-center justify-center rounded-md bg-foreground/50 text-white hover:bg-foreground/70 md:flex", className)}
     >
       {children}
     </button>

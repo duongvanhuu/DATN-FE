@@ -16,7 +16,7 @@ export async function SimilarProducts(props: Props) {
   const products = await bestSellers(props, 5);
   if (products.length === 0) return null;
   return (
-    <section className="rounded-lg bg-card px-4 pt-3 pb-1.5 max-lg:hidden">
+    <section className="rounded-lg bg-card px-4 pt-3 pb-1.5 max-md:hidden">
       <h2 className="mb-2 text-[15px] font-bold">Cùng nhóm {props.name}</h2>
       <ProductList products={products} />
     </section>

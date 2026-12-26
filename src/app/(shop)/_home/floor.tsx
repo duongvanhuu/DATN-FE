@@ -18,7 +18,7 @@ export function Floor({ title, href, color, links, children }: { title: string; 
         </h2>
         <div className="flex h-9 min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden pl-3 text-[13px] whitespace-nowrap max-sm:pr-2.5">
           {links.map(({ name, slug }) => (
-            <Link key={slug} href={`/danh-muc/${slug}`} className="hover:text-primary max-md:hidden">
+            <Link key={slug} href={`/danh-muc/${slug}`} className="hover:text-primary max-lg:hidden">
               {name}
             </Link>
           ))}
@@ -33,12 +33,12 @@ export function Floor({ title, href, color, links, children }: { title: string; 
   );
 }
 
-/** Thẻ hàng xếp sát nhau, ngăn bằng đường kẻ mảnh. Điện thoại chỉ hiện bốn món để trang không quá dài. */
+/** Thẻ hàng xếp sát nhau, ngăn bằng đường kẻ mảnh. Điện thoại chỉ hiện bốn món để trang không quá dài, lưới ba cột thì chín món cho đủ hàng. */
 export function FloorProducts({ products, className }: { products: Product[]; className?: string }) {
   return (
     <div className={`grid grid-cols-2 bg-card sm:grid-cols-3 ${className}`}>
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} className="shadow-[0_0_0_0.5px_var(--border)] max-sm:nth-[n+5]:hidden" />
+        <ProductCard key={product.id} product={product} className="shadow-[0_0_0_0.5px_var(--border)] max-sm:nth-[n+5]:hidden sm:max-xl:nth-[n+10]:hidden" />
       ))}
     </div>
   );
