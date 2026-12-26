@@ -4,7 +4,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 
-import { Notice } from "@/components/notice";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table } from "@/components/ui/table";
@@ -30,9 +30,9 @@ export function ShipmentList() {
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
       {data?.data.length === 0 && (
-        <Notice heading="h2" title={status ? "Không có vận đơn nào ở bước này" : "Chưa có vận đơn nào"}>
+        <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={status ? "Không có vận đơn nào ở bước này" : "Chưa có vận đơn nào"}>
           Đóng gói xong thì tạo vận đơn ở trang chi tiết đơn hàng.
-        </Notice>
+        </EmptyList>
       )}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>

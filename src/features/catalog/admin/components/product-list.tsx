@@ -7,9 +7,9 @@ import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } f
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 
-import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
@@ -98,7 +98,7 @@ export function ProductList() {
       <FormError className="mb-3">{error?.message}</FormError>
       {canWrite && selected.length > 0 && <BulkBar ids={selected} categories={categories} onDone={() => setSelected([])} />}
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
-      {data && rows.length === 0 && <Notice heading="h2" title="Không có sản phẩm nào khớp" />}
+      {data && rows.length === 0 && <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title="Không có sản phẩm nào khớp" />}
       {data && rows.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>
           <Table>

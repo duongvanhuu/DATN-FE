@@ -4,8 +4,8 @@ import { cn } from "cn";
 import Link from "next/link";
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 
-import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table } from "@/components/ui/table";
@@ -55,9 +55,9 @@ export function AdminReturnList() {
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
       {data?.data.length === 0 && (
-        <Notice heading="h2" title={q || status ? "Không có yêu cầu nào khớp" : "Chưa có ai xin trả hàng"}>
+        <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={q || status ? "Không có yêu cầu nào khớp" : "Chưa có ai xin trả hàng"}>
           {!q && !status && "Khách gửi yêu cầu ở trang đơn hàng, trong thời gian được trả."}
-        </Notice>
+        </EmptyList>
       )}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>

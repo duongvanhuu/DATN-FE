@@ -6,8 +6,8 @@ import { parseAsBoolean, parseAsInteger, parseAsString, useQueryStates } from "n
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
@@ -108,9 +108,9 @@ export function InventoryList() {
       )}
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
       {data && rows.length === 0 && (
-        <Notice heading="h2" title={filter.lowStock ? "Không có món nào sắp hết" : "Không có món nào khớp"}>
+        <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={filter.lowStock ? "Không có món nào sắp hết" : "Không có món nào khớp"}>
           {!filter.lowStock && "Trang này chỉ liệt kê món đã từng vào kho hoặc đang có trên phiếu nhập."}
-        </Notice>
+        </EmptyList>
       )}
       {data && rows.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>

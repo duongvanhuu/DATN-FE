@@ -4,8 +4,8 @@ import { cn } from "cn";
 import Link from "next/link";
 import { parseAsInteger, useQueryState } from "nuqs";
 
-import { Notice } from "@/components/notice";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { FormError } from "@/components/ui/text-field";
 import { formatDateTime } from "@/lib/format";
@@ -27,9 +27,9 @@ export function MyTickets() {
   if (!data) return <div className="h-96 animate-pulse rounded-lg bg-card" />;
   if (data.data.length === 0) {
     return (
-      <Notice heading="h2" title="Bạn chưa gửi yêu cầu nào" action={<NewTicketLink />}>
+      <EmptyList meta={data.meta} onFirstPage={() => void setPage(null)} title="Bạn chưa gửi yêu cầu nào" action={<NewTicketLink />}>
         Hỏi về hàng, về đơn, hoặc khiếu nại. Cửa hàng trả lời ở đây và qua email.
-      </Notice>
+      </EmptyList>
     );
   }
   return (

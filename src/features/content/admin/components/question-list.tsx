@@ -5,8 +5,8 @@ import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { FormError } from "@/components/ui/text-field";
@@ -37,9 +37,9 @@ export function QuestionList() {
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
       {data?.data.length === 0 && (
-        <Notice heading="h2" title={view === null ? "Không còn câu nào chờ trả lời" : "Chưa có khách nào hỏi"}>
+        <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={view === null ? "Không còn câu nào chờ trả lời" : "Chưa có khách nào hỏi"}>
           {view === null && "Câu hỏi ở sản phẩm đã ngừng bán không nằm ở đây."}
-        </Notice>
+        </EmptyList>
       )}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>

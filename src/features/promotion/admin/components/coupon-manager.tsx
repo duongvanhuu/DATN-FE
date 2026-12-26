@@ -4,8 +4,8 @@ import { cn } from "cn";
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
 import { useState } from "react";
 
-import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table } from "@/components/ui/table";
@@ -52,9 +52,9 @@ export function CouponManager() {
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
       {data?.data.length === 0 && (
-        <Notice heading="h2" title={tab ? "Không có mã nào" : "Không có mã nào đang chạy"}>
+        <EmptyList meta={data.meta} onFirstPage={() => void setView({ page: null })} title={tab ? "Không có mã nào" : "Không có mã nào đang chạy"}>
           {!tab && "Mã chưa tới ngày nằm ở mục Tất cả."}
-        </Notice>
+        </EmptyList>
       )}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>

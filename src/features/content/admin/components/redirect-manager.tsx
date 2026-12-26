@@ -5,9 +5,9 @@ import { parseAsInteger, useQueryState } from "nuqs";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { Table } from "@/components/ui/table";
 import { FormError, TextField } from "@/components/ui/text-field";
@@ -29,9 +29,9 @@ export function RedirectManager() {
         <FormError className="mb-3">{error?.message}</FormError>
         {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
         {data?.data.length === 0 && (
-          <Notice heading="h2" title="Chưa có link cũ nào">
+          <EmptyList meta={data.meta} onFirstPage={() => void setPage(null)} title="Chưa có link cũ nào">
             Đổi đường dẫn của sản phẩm hay danh mục đang bán thì link cũ tự hiện ở đây.
-          </Notice>
+          </EmptyList>
         )}
         {data && data.data.length > 0 && (
           <div className={cn(isPlaceholderData && "opacity-60")}>

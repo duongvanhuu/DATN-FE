@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Button } from "@/components/ui/button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { FileDrop } from "@/components/ui/file-drop";
 import { Pager } from "@/components/ui/pager";
 import { FormError } from "@/components/ui/text-field";
@@ -70,7 +71,7 @@ function SavedBoms() {
   const { data, error } = useBoms(page);
   if (error && !data) return <FormError>{error.message}</FormError>;
   if (!data) return <div className="h-40 animate-pulse rounded-lg bg-card" />;
-  if (data.data.length === 0 && page === 1) return null;
+  if (data.data.length === 0) return data.meta.page === 1 ? null : <EmptyList meta={data.meta} onFirstPage={() => setPage(1)} title="Chưa có danh sách nào" />;
   return (
     <section>
       <h2 className="mb-2 text-base font-bold">Đã tải lên</h2>

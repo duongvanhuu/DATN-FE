@@ -4,7 +4,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 
-import { Notice } from "@/components/notice";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
@@ -44,9 +44,9 @@ export function StockDocList() {
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
       {data?.data.length === 0 && (
-        <Notice heading="h2" title="Không có phiếu nào">
+        <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title="Không có phiếu nào">
           Số tồn chỉ đổi qua phiếu: nhập hàng, chuyển kho, kiểm kho hoặc xuất huỷ.
-        </Notice>
+        </EmptyList>
       )}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>

@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 
-import { Notice } from "@/components/notice";
 import { buttonVariants } from "@/components/ui/button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { FormError } from "@/components/ui/text-field";
@@ -29,8 +29,9 @@ export function MyOrders() {
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
       {data?.data.length === 0 && (
-        <Notice
-          heading="h2"
+        <EmptyList
+          meta={data.meta}
+          onFirstPage={() => void setFilter({ page: null })}
           title={status ? "Không có đơn nào ở bước này" : "Bạn chưa có đơn hàng nào"}
           action={
             !status && (
@@ -41,7 +42,7 @@ export function MyOrders() {
           }
         >
           {!status && "Đơn đặt lúc chưa đăng nhập thì xem bằng đường dẫn trong email, hoặc ở trang Tra cứu đơn."}
-        </Notice>
+        </EmptyList>
       )}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>

@@ -4,7 +4,7 @@ import { cn } from "cn";
 import Link from "next/link";
 import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
 
-import { Notice } from "@/components/notice";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table } from "@/components/ui/table";
@@ -32,7 +32,7 @@ export function AdminTicketList() {
       />
       <FormError className="mb-3">{error?.message}</FormError>
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
-      {data?.data.length === 0 && <Notice heading="h2" title={status === "OPEN" ? "Không còn ai chờ trả lời" : status ? "Không có yêu cầu nào" : "Chưa có khách nào hỏi"} />}
+      {data?.data.length === 0 && <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={status === "OPEN" ? "Không còn ai chờ trả lời" : status ? "Không có yêu cầu nào" : "Chưa có khách nào hỏi"} />}
       {data && data.data.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>
           {status === "OPEN" && <p className="mb-2 text-[13px] text-muted-foreground">Người chờ lâu nhất đứng đầu.</p>}

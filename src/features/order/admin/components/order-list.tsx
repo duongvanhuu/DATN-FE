@@ -6,8 +6,8 @@ import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } f
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { EmptyList } from "@/components/ui/empty-list";
 import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table } from "@/components/ui/table";
@@ -165,9 +165,9 @@ export function OrderList() {
       )}
       {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
       {data && rows.length === 0 && (
-        <Notice heading="h2" title={isFiltered || filter.status ? "Không có đơn nào khớp" : "Chưa có đơn hàng nào"}>
+        <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={isFiltered || filter.status ? "Không có đơn nào khớp" : "Chưa có đơn hàng nào"}>
           {!isFiltered && !filter.status && "Khách đặt hàng xong thì đơn hiện ở đây."}
-        </Notice>
+        </EmptyList>
       )}
       {data && rows.length > 0 && (
         <div className={cn(isPlaceholderData && "opacity-60")}>
