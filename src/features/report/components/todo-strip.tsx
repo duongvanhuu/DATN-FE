@@ -17,7 +17,7 @@ const ITEMS: { key: keyof DashboardTodo; label: string; href?: string; permissio
   { key: "deliveryProblems", label: "Giao có vấn đề", href: "/admin/don-hang?viec=DELIVERY_PROBLEM", permission: "order.read" },
   { key: "toRefund", label: "Cần hoàn tiền", href: "/admin/don-hang?viec=NEEDS_REFUND", permission: "order.read" },
   { key: "paymentReview", label: "Kiểm tra thanh toán", href: "/admin/don-hang?viec=PAYMENT_REVIEW", permission: "order.read" },
-  { key: "returns", label: "Yêu cầu trả hàng" },
+  { key: "returns", label: "Yêu cầu trả hàng", href: "/admin/tra-hang?trang-thai=REQUESTED", permission: "order.read" },
   { key: "openTickets", label: "Khách chờ trả lời" },
   { key: "lowStock", label: "Sắp hết hàng", href: "/admin/ton-kho?sap-het=true", permission: "inventory.read" },
 ];

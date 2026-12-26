@@ -6,29 +6,35 @@ import Link from "next/link";
 import { type ReactNode, useState } from "react";
 
 import { Notice } from "@/components/notice";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
 import { Section } from "@/features/account/components/section";
 import { useCan } from "@/features/account/hooks";
 import { useWarehouses } from "@/features/inventory/admin/hooks";
-import type { AdminOrder } from "@/lib/api-types";
+import type { AdminOrder, Refund, Return } from "@/lib/api-types";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 
 import { OrderStatus } from "../../components/order-status";
 import { OrderMoney } from "../../components/order-summary";
 import { OrderTimeline } from "../../components/order-timeline";
+import { ReturnBadge } from "../../components/return-list";
 import { ATTEMPT_STATUS, PAYMENT_LABELS, PAYMENT_STATUS, SHIPMENT_STATUS } from "../../labels";
 import { amountDue, amountToCollect, amountToRefund } from "../../money";
-import { adminOrderQuery, cancelShipment, useOrderAction } from "../hooks";
+import { adminOrderQuery, cancelShipment, useAdminReturns, useOrderAction } from "../hooks";
+import { amountWithoutCommand } from "../refund-work";
 import { OrderActions } from "./order-actions";
 import { OrderNote, OrderReceiver } from "./order-edit";
-import { PaymentButtons, PaymentConfirmForm } from "./payment-tools";
+import { type OpenPayment, PaymentButtons, PaymentForm } from "./payment-tools";
+import { RefundStatus } from "./refund-list";
+import { type OpenRefund, RefundButtons, refundDetails, RefundForm, refundMethod, RefundWorkForm } from "./refund-tools";
 
 export function OrderScreen({ code }: { code: string }) {
   const { data: order, error } = useQuery(adminOrderQuery(code));
   const canProcess = useCan("order.process");
+  const hasArrived = order?.status === "DELIVERED" || order?.status === "COMPLETED" || order?.status === "RETURNED";
+  const returns = useAdminReturns({ q: code, size: 100 }, hasArrived).data?.data ?? [];
   if (error?.code === "NOT_FOUND") return <Notice heading="h2" title={`Không có đơn ${code}`}>Xem lại mã đơn, hoặc tìm theo số điện thoại của khách ở danh sách.</Notice>;
   if (error && !order) return <FormError>{error.message}</FormError>;
   if (!order) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
@@ -45,9 +51,11 @@ export function OrderScreen({ code }: { code: string }) {
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="flex min-w-0 flex-col gap-3">
           {canProcess && <OrderActions order={order} />}
-          <RefundNotice order={order} />
+          <RefundNotice order={order} returns={returns} />
           <Items order={order} />
           <Payments order={order} />
+          <Refunds refunds={order.refunds} />
+          <Returns returns={returns} />
         </div>
         <aside className="flex min-w-0 flex-col gap-3">
           <OrderReceiver order={order} canProcess={canProcess} />
@@ -62,13 +70,77 @@ export function OrderScreen({ code }: { code: string }) {
   );
 }
 
-function RefundNotice({ order }: { order: AdminOrder }) {
-  const amount = amountToRefund(order);
-  if (amount === 0) return null;
+/** Tiền đã có lệnh hoàn đang chờ thì không mời hoàn thêm, chỉ nói là còn lệnh chưa xong. */
+function RefundNotice({ order, returns }: { order: AdminOrder; returns: Return[] }) {
+  const canRefund = useCan("order.refund");
+  const [isOpen, setOpen] = useState(false);
+  const owed = amountToRefund(order);
+  const left = amountWithoutCommand(order);
+  if (owed === 0) return null;
+  // Hai yêu cầu cùng chờ tiền thì một lệnh hoàn không thuộc riêng yêu cầu nào
+  const received = returns.filter(({ status }) => status === "RECEIVED");
   return (
-    <p className="rounded-lg bg-buy-soft px-3 py-2 text-[#8f150d]">
-      Đang giữ thừa của khách <b>{formatMoney(amount)}</b>, cần hoàn lại.
-    </p>
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-lg bg-buy-soft px-3 py-2 text-[#8f150d]">
+        <p>
+          Đang giữ thừa của khách <b>{formatMoney(owed)}</b>, {left > 0 ? "cần hoàn lại" : "đã có lệnh hoàn, chờ tiền tới khách"}.{left > 0 && left < owed && ` Còn ${formatMoney(left)} chưa có lệnh hoàn.`}
+          {left > 0 && !canRefund && " Báo người có quyền hoàn tiền."}
+        </p>
+        {canRefund && left > 0 && !isOpen && (
+          <Button variant="buy" size="sm" onClick={() => setOpen(true)}>
+            Hoàn tiền
+          </Button>
+        )}
+      </div>
+      {canRefund && left > 0 && isOpen && <RefundForm order={order} returnCode={received.length === 1 ? received[0].code : undefined} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+function Refunds({ refunds }: { refunds: Refund[] }) {
+  const [open, setOpen] = useState<OpenRefund>(null);
+  if (refunds.length === 0) return null;
+  return (
+    <Section title="Hoàn tiền">
+      <ul className="divide-y">
+        {refunds.map((refund) => (
+          <li key={refund.id} className="py-2.5 first:pt-0 last:pb-0">
+            <span className="flex flex-wrap justify-between gap-x-3">
+              <span>
+                {refundMethod(refund)} <span className="tabular-nums">{formatMoney(refund.amount)}</span>
+              </span>
+              <RefundStatus status={refund.status} />
+            </span>
+            <span className="block text-[13px] break-words text-muted-foreground">
+              {formatDateTime(refund.completedAt ?? refund.createdAt)}, {refundDetails(refund)}
+            </span>
+            <div className="mt-2 empty:hidden">
+              {open?.id === refund.id ? <RefundWorkForm refund={refund} work={open.work} onClose={() => setOpen(null)} /> : <RefundButtons refund={refund} onOpen={setOpen} />}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Returns({ returns }: { returns: Return[] }) {
+  if (returns.length === 0) return null;
+  return (
+    <Section title="Trả hàng">
+      <ul className="divide-y">
+        {returns.map(({ code, status, items, refundAmount }) => (
+          <li key={code} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 first:pt-0 last:pb-0">
+            <Link href={`/admin/tra-hang/${code}`} className="font-medium text-link hover:underline">
+              {code}
+            </Link>
+            <ReturnBadge status={status} />
+            <span className="min-w-0 flex-1 basis-40 text-[13px] text-muted-foreground">{items.map(({ quantity, sku }) => `${formatNumber(quantity)} x ${sku}`).join(", ")}</span>
+            {refundAmount > 0 && <span className="tabular-nums">{formatMoney(refundAmount)}</span>}
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }
 
@@ -119,7 +191,7 @@ function Items({ order }: { order: AdminOrder }) {
 }
 
 function Payments({ order }: { order: AdminOrder }) {
-  const [confirming, setConfirming] = useState<number | null>(null);
+  const [open, setOpen] = useState<OpenPayment>(null);
   const collect = amountToCollect(order);
   const isShort = order.status === "PENDING_PAYMENT" && order.paidAmount > order.refundedAmount;
   return (
@@ -127,9 +199,10 @@ function Payments({ order }: { order: AdminOrder }) {
       title="Thanh toán"
       description={
         <>
-          {PAYMENT_LABELS[order.paymentMethod]}. {isShort ? `Đã nhận ${formatMoney(order.paidAmount - order.refundedAmount)}, còn thiếu ${formatMoney(amountDue(order))}` : PAYMENT_STATUS[order.paymentStatus]}
-          {!isShort && order.paidAmount > 0 && ` ${formatMoney(order.paidAmount)}`}
-          {order.refundedAmount > 0 && `, đã hoàn ${formatMoney(order.refundedAmount)}`}.{order.status !== "CANCELLED" && order.status !== "RETURNED" && collect > 0 && ` Còn phải thu ${formatMoney(collect)}.`}
+          {PAYMENT_LABELS[order.paymentMethod]}. {order.paidAmount > 0 ? `Đã nhận ${formatMoney(order.paidAmount)}` : PAYMENT_STATUS[order.paymentStatus]}
+          {order.refundedAmount > 0 && `, đã hoàn ${formatMoney(order.refundedAmount)}`}
+          {isShort && `, còn thiếu ${formatMoney(amountDue(order))}`}.{collect > 0 && ` Còn phải thu ${formatMoney(collect)}.`}
+          {order.returnedAmount > 0 && ` Hàng khách trả lại trị giá ${formatMoney(order.returnedAmount)}.`}
           {order.paymentDueAt && (isShort ? " Đơn đang giữ tiền của khách nên không tự huỷ." : ` Khách cần trả trước ${formatDateTime(order.paymentDueAt)}, quá hạn thì đơn tự huỷ.`)}
         </>
       }
@@ -157,7 +230,7 @@ function Payments({ order }: { order: AdminOrder }) {
                   .join(", ")}
               </span>
               <div className="mt-2 empty:hidden">
-                {confirming === payment.id ? <PaymentConfirmForm payment={payment} onClose={() => setConfirming(null)} /> : <PaymentButtons payment={payment} onConfirm={() => setConfirming(payment.id)} />}
+                {open?.id === payment.id ? <PaymentForm payment={payment} work={open.work} onClose={() => setOpen(null)} /> : <PaymentButtons payment={payment} onOpen={setOpen} />}
               </div>
             </li>
           ))}

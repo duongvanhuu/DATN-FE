@@ -13,12 +13,13 @@ type Props = {
   confirmLabel: string;
   isBusy: boolean;
   required?: boolean;
+  maxLength?: number;
   onConfirm: (reason: string) => void;
   onClose: () => void;
 };
 
 /** Huỷ đơn, hoặc báo giao không được: việc cần một câu giải thích nên không dùng hộp hỏi lại có/không. */
-export function ReasonForm({ title, description, suggestions, confirmLabel, isBusy, required = true, onConfirm, onClose }: Props) {
+export function ReasonForm({ title, description, suggestions, confirmLabel, isBusy, required = true, maxLength = 300, onConfirm, onClose }: Props) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string>();
   const onSubmit = (event: FormEvent) => {
@@ -53,7 +54,7 @@ export function ReasonForm({ title, description, suggestions, confirmLabel, isBu
         label="Lý do"
         required={required}
         rows={2}
-        maxLength={300}
+        maxLength={maxLength}
         value={reason}
         error={error}
         onChange={(event) => {

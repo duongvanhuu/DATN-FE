@@ -15,19 +15,25 @@ import type { AdminPayment } from "@/lib/api-types";
 import { formatMoney, formatNumber, fromVietnamTime, toVietnamTime } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
-import { confirmPayment, useReconcile, useRefreshAdmin } from "../hooks";
-import { amountNote, canConfirm, canReconcile, confirmHint } from "../payment-work";
+import { ReasonForm } from "../../components/reason-form";
+import { confirmPayment, rejectPayment, useOrderAction, useReconcile, useRefreshAdmin } from "../hooks";
+import { amountNote, canConfirm, canReconcile, canReject, confirmHint } from "../payment-work";
+
+type PaymentWork = "confirm" | "reject";
+/** Trong danh sách chỉ mở một form một lúc. */
+export type OpenPayment = { id: number; work: PaymentWork } | null;
 
 /** Việc làm được với một lần trả tiền. Không có quyền hoặc không còn gì để làm thì không hiện gì. */
-export function PaymentButtons({ payment, onConfirm }: { payment: AdminPayment; onConfirm: () => void }) {
+export function PaymentButtons({ payment, onOpen }: { payment: AdminPayment; onOpen: (open: OpenPayment) => void }) {
   const reconcile = useReconcile();
-  const mayConfirm = useCan("payment.confirm") && canConfirm(payment);
+  const canHandle = useCan("payment.confirm");
+  const mayConfirm = canHandle && canConfirm(payment);
   const mayReconcile = useCan("order.process") && canReconcile(payment);
   if (!mayConfirm && !mayReconcile) return null;
   return (
     <span className="flex flex-wrap gap-2">
       {mayConfirm && (
-        <Button size="sm" variant="outline" onClick={onConfirm}>
+        <Button size="sm" variant="outline" onClick={() => onOpen({ id: payment.id, work: "confirm" })}>
           Ghi nhận tiền
         </Button>
       )}
@@ -36,7 +42,29 @@ export function PaymentButtons({ payment, onConfirm }: { payment: AdminPayment; 
           {reconcile.isPending ? "Đang hỏi" : "Hỏi lại cổng"}
         </Button>
       )}
+      {canHandle && canReject(payment) && (
+        <Button size="sm" variant="plain" onClick={() => onOpen({ id: payment.id, work: "reject" })}>
+          Không có tiền
+        </Button>
+      )}
     </span>
+  );
+}
+
+export function PaymentForm({ payment, work, onClose }: { payment: AdminPayment; work: PaymentWork; onClose: () => void }) {
+  const action = useOrderAction();
+  if (work === "confirm") return <PaymentConfirmForm payment={payment} onClose={onClose} />;
+  return (
+    <ReasonForm
+      title="Không có khoản tiền này?"
+      description={`${confirmHint(payment)} Chắc chắn không có tiền về thì đóng lại, đơn ${payment.orderCode} sẽ chờ khách trả lần khác. Sau này cổng báo có tiền thì vẫn được ghi nhận.`}
+      suggestions={["Cổng báo giao dịch đã bị đảo", "Sao kê không có khoản này"]}
+      confirmLabel="Không có tiền"
+      maxLength={255}
+      isBusy={action.isPending}
+      onConfirm={(reason) => action.mutate({ run: () => rejectPayment(payment.id, reason), done: "Đã đóng khoản này" }, { onSettled: onClose })}
+      onClose={onClose}
+    />
   );
 }
 
@@ -52,7 +80,7 @@ const schema = z.object({
   note: z.string().trim().max(255, "Ghi chú dài quá 255 ký tự"),
 });
 
-export function PaymentConfirmForm({ payment, onClose }: { payment: AdminPayment; onClose: () => void }) {
+function PaymentConfirmForm({ payment, onClose }: { payment: AdminPayment; onClose: () => void }) {
   const refresh = useRefreshAdmin();
   const [now] = useState(() => toVietnamTime(new Date()));
   const { register, handleSubmit, setError, control, formState } = useForm({

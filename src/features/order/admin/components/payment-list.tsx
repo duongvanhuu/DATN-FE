@@ -15,7 +15,7 @@ import { formatDateTime, formatMoney } from "@/lib/format";
 
 import { ATTEMPT_STATUS, PAYMENT_LABELS } from "../../labels";
 import { usePayments } from "../hooks";
-import { PaymentButtons, PaymentConfirmForm } from "./payment-tools";
+import { type OpenPayment, PaymentButtons, PaymentForm } from "./payment-tools";
 
 const STATUSES = ["PENDING", "REVIEW", "SUCCEEDED", "FAILED", "EXPIRED"] as const;
 const PROVIDERS = ["BANK_TRANSFER", "VNPAY", "MOMO", "COD", "CASH"] as const;
@@ -60,7 +60,7 @@ export function PaymentList() {
 }
 
 function PaymentTable({ rows }: { rows: AdminPayment[] }) {
-  const [confirming, setConfirming] = useState<number | null>(null);
+  const [open, setOpen] = useState<OpenPayment>(null);
   return (
     <Table>
       <thead>
@@ -98,12 +98,12 @@ function PaymentTable({ rows }: { rows: AdminPayment[] }) {
                 {payment.responseMessage && <span className="block text-[13px] text-muted-foreground">{payment.responseMessage}</span>}
               </td>
               {/* Thu lúc giao thì ghi nhận bằng nút Đã giao xong của đơn. Khách trả sớm là chuyện hiếm, vào trang đơn mà ghi */}
-              <td>{confirming !== payment.id && payment.provider !== "COD" && payment.provider !== "CASH" && <PaymentButtons payment={payment} onConfirm={() => setConfirming(payment.id)} />}</td>
+              <td>{open?.id !== payment.id && payment.provider !== "COD" && payment.provider !== "CASH" && <PaymentButtons payment={payment} onOpen={setOpen} />}</td>
             </tr>
-            {confirming === payment.id && (
+            {open?.id === payment.id && (
               <tr>
                 <td colSpan={7}>
-                  <PaymentConfirmForm payment={payment} onClose={() => setConfirming(null)} />
+                  <PaymentForm payment={payment} work={open.work} onClose={() => setOpen(null)} />
                 </td>
               </tr>
             )}

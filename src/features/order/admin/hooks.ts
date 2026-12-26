@@ -4,9 +4,10 @@ import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient }
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { AdminCreateOrder, AdminOrder, AdminOrderPatch, AdminOrderRow, AdminPayment, BulkResult, BulkTransitionRequest, CreateShipmentRequest, ManualPaymentConfirm, PageMeta, paths, Shipment, ShippingRate, TransitionRequest } from "@/lib/api-types";
+import type { AdminCreateOrder, AdminOrder, AdminOrderPatch, AdminOrderRow, AdminPayment, BulkResult, BulkTransitionRequest, CreateRefundRequest, CreateShipmentRequest, ManualPaymentConfirm, ManualRefundConfirm, PageMeta, paths, Refund, Return, ReturnDecision, ReturnReceipt, Shipment, ShippingRate, TransitionRequest } from "@/lib/api-types";
 
 import { RECONCILED } from "./payment-work";
+import { REFUND_RESULT } from "./refund-work";
 
 /* Đơn hàng */
 
@@ -86,12 +87,67 @@ export const usePayments = (query: PaymentQuery) =>
 
 export const confirmPayment = (id: number, body: ManualPaymentConfirm) => unwrap(api.POST("/admin/payments/{id}/confirmation", { params: { path: { id } }, body }));
 
+/** Xem rồi và chắc chắn không có tiền về. Chỉ dành cho khoản cổng báo sai số tiền. */
+export const rejectPayment = (id: number, reason: string) => unwrap(api.POST("/admin/payments/{id}/rejection", { params: { path: { id } }, body: { reason } }));
+
 /** Cổng trả lời thế nào thì báo đúng thế. "Chưa trả" cũng là một câu trả lời, không phải lỗi. */
 export function useReconcile() {
   const refresh = useRefreshAdmin();
   return useMutation<AdminPayment, ApiError, number>({
     mutationFn: async (id) => (await unwrap(api.POST("/admin/payments/{id}/reconciliation", { params: { path: { id } } }))).data,
     onSuccess: ({ status }) => void (status === "SUCCEEDED" ? toast.success : toast)(RECONCILED[status]),
+    onError: (error) => void toast.error(error.message),
+    onSettled: refresh,
+  });
+}
+
+/* Trả hàng */
+
+export type ReturnQuery = NonNullable<paths["/admin/returns"]["get"]["parameters"]["query"]>;
+
+export const useAdminReturns = (query: ReturnQuery, enabled = true) =>
+  useQuery<{ data: Return[]; meta: PageMeta }, ApiError>({
+    queryKey: ["admin", "returns", query],
+    queryFn: () => unwrap(api.GET("/admin/returns", { params: { query } })),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+export const useReturnCount = (query: ReturnQuery) => useAdminReturns({ ...query, size: 1 }).data?.meta.totalItems;
+
+export const adminReturnQuery = (code: string) =>
+  queryOptions<Return, ApiError>({
+    queryKey: ["admin", "return", code],
+    queryFn: async () => (await unwrap(api.GET("/admin/returns/{code}", { params: { path: { code } } }))).data,
+  });
+
+export const decideReturn = (code: string, body: ReturnDecision) => unwrap(api.POST("/admin/returns/{code}/decision", { params: { path: { code } }, body }));
+
+export const receiveReturn = (code: string, body: ReturnReceipt) => unwrap(api.POST("/admin/returns/{code}/receipt", { params: { path: { code } }, body }));
+
+/* Hoàn tiền */
+
+export type RefundQuery = NonNullable<paths["/admin/refunds"]["get"]["parameters"]["query"]>;
+
+export const useRefunds = (query: RefundQuery) =>
+  useQuery<{ data: Refund[]; meta: PageMeta }, ApiError>({
+    queryKey: ["admin", "refunds", query],
+    queryFn: () => unwrap(api.GET("/admin/refunds", { params: { query } })),
+    placeholderData: keepPreviousData,
+  });
+
+export const createRefund = async (code: string, body: CreateRefundRequest, idempotencyKey: string): Promise<Refund> =>
+  (await unwrap(api.POST("/admin/orders/{code}/refunds", { params: { path: { code }, header: { "Idempotency-Key": idempotencyKey } }, body }))).data;
+
+export const confirmRefund = (id: number, body: ManualRefundConfirm) => unwrap(api.POST("/admin/refunds/{id}/confirmation", { params: { path: { id } }, body }));
+
+export const cancelRefund = (id: number, reason: string) => unwrap(api.POST("/admin/refunds/{id}/cancellation", { params: { path: { id } }, body: { reason } }));
+
+export function useReconcileRefund() {
+  const refresh = useRefreshAdmin();
+  return useMutation<Refund, ApiError, number>({
+    mutationFn: async (id) => (await unwrap(api.POST("/admin/refunds/{id}/reconciliation", { params: { path: { id } } }))).data,
+    onSuccess: ({ status }) => void (status === "SUCCEEDED" ? toast.success : toast)(REFUND_RESULT[status]),
     onError: (error) => void toast.error(error.message),
     onSettled: refresh,
   });

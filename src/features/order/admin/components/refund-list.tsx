@@ -1,0 +1,118 @@
+"use client";
+
+import { cn } from "cn";
+import Link from "next/link";
+import { parseAsInteger, parseAsStringLiteral, useQueryStates } from "nuqs";
+import { Fragment, useState } from "react";
+
+import { Notice } from "@/components/notice";
+import { Pager } from "@/components/ui/pager";
+import { StatusTabs } from "@/components/ui/status-tabs";
+import { Table } from "@/components/ui/table";
+import { FormError } from "@/components/ui/text-field";
+import type { Refund } from "@/lib/api-types";
+import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
+
+import { useOrderCount, useRefunds } from "../hooks";
+import { REFUND_STATUS, REFUND_STATUSES } from "../refund-work";
+import { type OpenRefund, RefundButtons, refundMethod, RefundWorkForm } from "./refund-tools";
+
+const params = { status: parseAsStringLiteral(REFUND_STATUSES), page: parseAsInteger.withDefault(1) };
+
+export function RefundList() {
+  const [{ status, page }, setFilter] = useQueryStates(params, { history: "push", urlKeys: { status: "trang-thai", page: "trang" } });
+  const { data, error, isPlaceholderData } = useRefunds({ status: status ?? undefined, page, size: 30 });
+  const waiting = useOrderCount({ flag: "NEEDS_REFUND" });
+  return (
+    <>
+      <StatusTabs
+        label="Tình trạng"
+        tabs={[{ value: null, label: "Tất cả" }, ...REFUND_STATUSES.map((value) => ({ value, label: REFUND_STATUS[value] }))]}
+        current={status}
+        onChange={(next) => void setFilter({ status: next, page: null })}
+      />
+      {waiting ? (
+        <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">
+          <b>{formatNumber(waiting)} đơn đang giữ tiền phải hoàn cho khách</b>
+          <Link href="/admin/don-hang?viec=NEEDS_REFUND" className="text-link hover:underline">
+            Xem các đơn này
+          </Link>
+        </p>
+      ) : null}
+      <FormError className="mb-3">{error?.message}</FormError>
+      {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
+      {data?.data.length === 0 && (
+        <Notice heading="h2" title={status ? "Không có lệnh hoàn nào khớp" : "Chưa hoàn tiền lần nào"}>
+          {!status && "Lệnh hoàn được tạo ở trang của từng đơn."}
+        </Notice>
+      )}
+      {data && data.data.length > 0 && (
+        <div className={cn(isPlaceholderData && "opacity-60")}>
+          <RefundTable rows={data.data} />
+          <Pager meta={data.meta} onPage={(next) => void setFilter({ page: next })} />
+        </div>
+      )}
+    </>
+  );
+}
+
+function RefundTable({ rows }: { rows: Refund[] }) {
+  const [open, setOpen] = useState<OpenRefund>(null);
+  return (
+    <Table>
+      <thead>
+        <tr>
+          <th>Đơn hàng</th>
+          <th className="text-right!">Số tiền</th>
+          <th>Cách hoàn</th>
+          <th>Tình trạng</th>
+          <th>Lý do</th>
+          <th>Mã giao dịch</th>
+          <th>
+            <span className="sr-only">Việc cần làm</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((refund) => (
+          <Fragment key={refund.id}>
+            <tr className="align-top hover:bg-muted/60">
+              <td className="whitespace-nowrap">
+                <Link href={`/admin/don-hang/${refund.orderCode}`} className="font-medium text-link hover:underline">
+                  {refund.orderCode}
+                </Link>
+                <span className="block text-[13px] text-muted-foreground">{formatDateTime(refund.createdAt)}</span>
+              </td>
+              <td className="text-right font-medium whitespace-nowrap tabular-nums">{formatMoney(refund.amount)}</td>
+              <td className="whitespace-nowrap">{refundMethod(refund)}</td>
+              <td className="whitespace-nowrap">
+                <RefundStatus status={refund.status} />
+                {refund.completedAt && <span className="block text-[13px] text-muted-foreground">{formatDateTime(refund.completedAt)}</span>}
+              </td>
+              <td className="min-w-40 break-words">
+                {refund.reason}
+                {refund.createdBy && <span className="block text-[13px] text-muted-foreground">{refund.createdBy}</span>}
+              </td>
+              <td className="min-w-32 break-words">
+                {refund.reference}
+                {refund.responseMessage && <span className="block text-[13px] text-muted-foreground">{refund.responseMessage}</span>}
+              </td>
+              <td>{open?.id !== refund.id && <RefundButtons refund={refund} onOpen={setOpen} />}</td>
+            </tr>
+            {open?.id === refund.id && (
+              <tr>
+                <td colSpan={7}>
+                  <RefundWorkForm refund={refund} work={open.work} onClose={() => setOpen(null)} />
+                </td>
+              </tr>
+            )}
+          </Fragment>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+export const RefundStatus = ({ status }: { status: Refund["status"] }) => (
+  <span className={cn("font-medium", status === "SUCCEEDED" && "text-primary", status === "FAILED" && "text-buy")}>{REFUND_STATUS[status]}</span>
+);

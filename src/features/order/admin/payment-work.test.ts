@@ -21,7 +21,7 @@ describe("canConfirm", () => {
 
 describe("canReconcile", () => {
   it("only asks gateways, and only until the money is in", () => {
-    expect(allowed(canReconcile, "MOMO")).toEqual(["PENDING", "FAILED", "EXPIRED", "REVIEW"]);
+    expect(allowed(canReconcile, canReject, "MOMO")).toEqual(["PENDING", "FAILED", "EXPIRED", "REVIEW"]);
     expect(allowed(canReconcile, "BANK_TRANSFER")).toEqual([]);
   });
 });
@@ -37,5 +37,12 @@ describe("amountNote", () => {
     expect(amountNote(transfer, 230000)).toBe("Thừa 5.000đ, đơn sẽ có cờ cần hoàn tiền");
     expect(amountNote({ ...transfer, provider: "COD" }, 200000)).toMatch(/phải nhận đủ/);
     expect(amountNote({ ...transfer, status: "EXPIRED" }, 200000)).toBe("Thiếu 25.000đ");
+  });
+});
+
+describe("canReject", () => {
+  it("closes only payments the gateway reported with a wrong amount", () => {
+    expect(canReject({ provider: "VNPAY", status: "REVIEW" })).toBe(true);
+    for (const status of ["PENDING", "SUCCEEDED", "FAILED", "EXPIRED"] as const) expect(canReject({ provider: "VNPAY", status })).toBe(false);
   });
 });

@@ -12,6 +12,9 @@ const isGateway = ({ provider }: Attempt) => provider === "VNPAY" || provider ==
 export const canConfirm = (payment: Attempt) =>
   payment.provider === "BANK_TRANSFER" ? payment.status !== "SUCCEEDED" : isGateway(payment) ? payment.status === "REVIEW" : payment.status === "PENDING";
 
+/** Khoản cổng báo sai số tiền, xem lại thì không có đồng nào về: đóng để đơn đi tiếp hoặc tự huỷ. */
+export const canReject = (payment: Attempt) => payment.status === "REVIEW";
+
 /** Khách nói đã trả mà đơn vẫn chờ thì hỏi thẳng cổng. */
 export const canReconcile = (payment: Attempt) => isGateway(payment) && payment.status !== "SUCCEEDED";
 
