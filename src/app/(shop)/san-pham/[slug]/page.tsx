@@ -105,7 +105,8 @@ async function ProductContent({ params, searchParams }: Props) {
             <section className="px-4 py-4">
               <SectionHead title="Mô tả" />
               {/* Backend đã lọc mã độc trước khi lưu, xem HtmlCleaner */}
-              <div className="rich-text" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
+              {/* Tiêu đề trong bài là cấp dưới của "Mô tả": chữ thường và nhỏ hơn, để không đọc thành ba mục ngang hàng */}
+              <div className="rich-text [&_h2]:font-sans [&_h2]:text-[15px]" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
             </section>
           )}
           <RelatedProducts slug={slug} type="ACCESSORY" title="Phụ kiện đi kèm" />
