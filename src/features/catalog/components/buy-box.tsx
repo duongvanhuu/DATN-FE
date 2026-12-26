@@ -52,11 +52,17 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
   return (
     <section aria-label="Mua hàng" className="flex flex-col gap-4 bg-card px-4 pt-4 pb-4 md:rounded-lg">
       <div>
-        <p className="flex justify-between gap-3 text-[13px] text-muted-foreground">
+        <p className="flex flex-wrap justify-between gap-x-3 text-[13px] text-muted-foreground">
+          {/* "Mã hàng" là mã của shop, đúng với chữ trong giỏ, email và hoá đơn. Mã in trên thân linh kiện thì gọi riêng là mã nhà sản xuất */}
           <span>
-            Mã <span className="font-medium text-foreground">{variant.mpn ?? variant.sku}</span>
+            Mã hàng <span className="font-medium text-foreground">{variant.sku}</span>
+            {variant.mpn && variant.mpn !== variant.sku && (
+              <>
+                , mã nhà sản xuất <span className="font-medium text-foreground">{variant.mpn}</span>
+              </>
+            )}
           </span>
-          {product.priceIncludesTax && "Giá đã gồm VAT"}
+          {product.priceIncludesTax && <span>Giá đã gồm VAT</span>}
         </p>
         <p className="flex flex-wrap items-baseline gap-x-3">
           <b className="text-3xl leading-tight text-buy tabular-nums">{formatMoney(unitPrice)}</b>
