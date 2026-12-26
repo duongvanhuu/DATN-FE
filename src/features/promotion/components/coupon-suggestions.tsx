@@ -14,9 +14,11 @@ const SHOWN = 3;
  * Mã đang mở cho mọi người, bấm là dùng. Không tải được thì thôi, khách vẫn tự gõ mã được.
  *
  * @param subtotal tiền hàng đang chọn, để nói còn thiếu bao nhiêu
+ * @param rejected mã vừa bị từ chối cho giỏ này: không mời bấm "Dùng" lại một mã khách vừa thấy báo không dùng được
  */
-export function CouponSuggestions({ subtotal, onPick }: { subtotal: number; onPick: (code: string) => void }) {
-  const { data: coupons = [] } = usePublicCoupons();
+export function CouponSuggestions({ subtotal, rejected, onPick }: { subtotal: number; rejected?: string; onPick: (code: string) => void }) {
+  const { data: all = [] } = usePublicCoupons();
+  const coupons = all.filter((coupon) => coupon.code !== rejected);
   const [isOpen, setOpen] = useState(false);
   if (coupons.length === 0) return null;
   return (

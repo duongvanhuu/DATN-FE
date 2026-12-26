@@ -60,8 +60,8 @@ export function CouponBox({ code, onChange, result, subtotal }: Props) {
           </Button>
         </div>
       )}
-      {/* Đang dùng một mã rồi thì thôi gợi ý. Mã bị từ chối thì gợi ý lại để đổi */}
-      {(!code || result?.applied === false) && <CouponSuggestions subtotal={subtotal} onPick={onChange} />}
+      {/* Đang dùng một mã rồi thì thôi gợi ý. Mã bị từ chối thì gợi ý các mã khác để đổi */}
+      {(!code || result?.applied === false) && <CouponSuggestions subtotal={subtotal} rejected={code || undefined} onPick={onChange} />}
     </section>
   );
 }
