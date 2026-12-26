@@ -1,5 +1,5 @@
-import { RailHead, SectionHead } from "@/components/section-head";
-import { ProductGrid } from "@/features/catalog/components/product-card";
+import { SectionHead } from "@/components/section-head";
+import { ProductRow } from "@/features/catalog/components/product-row";
 import { listProducts } from "@/features/catalog/server";
 
 import { ProductList } from "./product-list";
@@ -27,12 +27,5 @@ export async function SimilarProducts(props: Props) {
 export async function BestInGroup(props: Props) {
   const products = await bestSellers(props, 6);
   if (products.length === 0) return null;
-  return (
-    <section className="wrap pt-4 max-sm:px-0">
-      <div className="overflow-hidden bg-card sm:rounded-lg">
-        <RailHead title={`Bán chạy trong ${props.name}`} />
-        <ProductGrid products={products} className="lg:grid-cols-6" />
-      </div>
-    </section>
-  );
+  return <ProductRow title={`Bán chạy trong ${props.name}`} products={products} />;
 }

@@ -33,9 +33,9 @@ export function FilterPanel({ facets, counts }: { facets: Facet[]; counts: Filte
     <div data-pending={isPending} className="text-[13px]">
       <SectionHead
         title="Lọc sản phẩm"
-        className="mx-3 items-center! py-3 max-lg:hidden"
+        className="mx-3 flex-nowrap items-center py-3 max-lg:hidden"
         action={
-          <button type="button" onClick={() => update(NO_FILTER)} className="text-xs text-link hover:underline">
+          <button type="button" onClick={() => update(NO_FILTER)} className="shrink-0 text-xs whitespace-nowrap text-link hover:underline">
             Bỏ hết
           </button>
         }

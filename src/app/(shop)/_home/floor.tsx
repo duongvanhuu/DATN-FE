@@ -1,9 +1,10 @@
+import { cn } from "cn";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { RailHead } from "@/components/section-head";
-import { ProductCard } from "@/features/catalog/components/product-card";
+import { ProductGrid } from "@/features/catalog/components/product-card";
 import type { ProductCard as Product } from "@/lib/api-types";
 
 /** Một tầng hàng: tiêu đề góc xiên, link các loại con, rồi tới hàng. */
@@ -28,13 +29,7 @@ export function Floor({ title, href, links, children }: { title: string; href: s
   );
 }
 
-/** Thẻ hàng xếp sát nhau, ngăn bằng đường kẻ mảnh. Điện thoại chỉ hiện bốn món để trang không quá dài, lưới ba cột thì chín món cho đủ hàng. */
+/** Điện thoại chỉ hiện bốn món để trang không quá dài, lưới ba cột thì chín món cho đủ hàng. */
 export function FloorProducts({ products, className }: { products: Product[]; className?: string }) {
-  return (
-    <div className={`grid grid-cols-2 bg-card sm:grid-cols-3 ${className}`}>
-      {products.map((product) => (
-        <ProductCard key={product.id} product={product} className="shadow-[0_0_0_0.5px_var(--border)] max-sm:nth-[n+5]:hidden sm:max-xl:nth-[n+10]:hidden" />
-      ))}
-    </div>
-  );
+  return <ProductGrid products={products} className={cn("sm:grid-cols-3", className)} cardClassName="max-sm:nth-[n+5]:hidden sm:max-xl:nth-[n+10]:hidden" />;
 }

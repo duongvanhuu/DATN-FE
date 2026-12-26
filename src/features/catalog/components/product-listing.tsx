@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { Notice } from "@/components/notice";
 import { LoadingBands } from "@/components/resistor-icon";
@@ -8,47 +9,69 @@ import { formatNumber } from "@/lib/format";
 
 import { type Filter, isRefined, type Scope, toProductQuery } from "../filter-params";
 import { getFacets, getFilterCounts, listProducts } from "../server";
+import { BestSellers } from "./best-sellers";
 import { DidYouMean } from "./did-you-mean";
 import { FilterBar } from "./filter-bar";
 import { FilterPanel } from "./filter-panel";
 import { Pagination } from "./pagination";
 import { GRID, ProductGrid } from "./product-card";
 
-/** Cột lọc, thanh sắp xếp, lưới hàng, số trang. Dùng chung cho trang danh mục và trang tìm kiếm. */
-export async function ProductListing({ path, scope, filter }: { path: string; scope: Scope; filter: Filter }) {
+/** Một hàng lưới ở máy tính. Kết quả chưa đầy một hàng thì nối thêm hàng bán chạy. */
+const ROW = 5;
+
+type Props = {
+  path: string;
+  scope: Scope;
+  filter: Filter;
+  /** Phần đầu của mặt trắng, ví dụ mô tả và nhóm con của danh mục */
+  top?: ReactNode;
+  /** Nhóm hàng để lấy bán chạy khi ít kết quả. Trang tìm kiếm không có thì lấy nhóm của kết quả */
+  group?: { slug: string; name: string };
+};
+
+/** Cột lọc, thanh sắp xếp, lưới hàng, số trang trong một mặt. Dùng chung cho trang danh mục và trang tìm kiếm. */
+export async function ProductListing({ path, scope, filter, top, group }: Props) {
   const query = toProductQuery(filter, scope);
   const [{ data: products, meta }, allFacets, counts] = await Promise.all([listProducts(query), getFacets(query), getFilterCounts(query)]);
   const { category, ...params } = scope; // danh mục đã nằm trong `path`
   const facets = category ? allFacets.filter(({ code }) => code !== "category") : allFacets;
   const firstPage = Object.keys(params).length > 0 ? `${path}?${new URLSearchParams(params)}` : path;
+  const found = facets.find(({ code }) => code === "category")?.options[0];
   return (
-    <div className="group/listing wrap flex items-start gap-3 pt-3">
-      <aside aria-label="Bộ lọc" className="hidden w-[222px] shrink-0 rounded-lg bg-card lg:block">
-        <FilterPanel facets={facets} counts={counts} />
-      </aside>
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <FilterBar facets={facets} counts={counts} total={meta.totalItems} searching={scope.q !== undefined} />
-        <p className="text-[13px] text-muted-foreground max-lg:px-1 lg:sr-only" aria-live="polite">
-          {formatNumber(meta.totalItems)} sản phẩm
-        </p>
-        {/* Dính dưới đầu trang để thấy được cả khi khách bấm lọc lúc đã cuộn xuống. Chờ 120ms mới hiện, lọc nhanh thì khỏi nháy. */}
-        <div aria-hidden="true" className="pointer-events-none sticky top-[72px] z-20 -mb-2 hidden h-0 justify-center group-has-data-[pending=true]/listing:flex">
-          <span className="animate-in fade-in fill-mode-backwards mt-3 h-fit rounded-lg bg-card px-4 py-3 shadow-pop delay-120 duration-150">
-            <LoadingBands label="Đang lọc…" />
-          </span>
-        </div>
-        <div className="flex flex-col gap-2">
-          {products.length > 0 ? (
-            <>
-              <ProductGrid products={products} eagerCount={5} isListing className="lg:grid-cols-5" />
-              <Pagination path={firstPage} filter={filter} meta={meta} />
-            </>
-          ) : (
-            <EmptyListing filter={filter} scope={scope} firstPage={firstPage} />
-          )}
+    <>
+      <div className="group/listing wrap pt-3">
+        {/* overflow-clip chứ không phải hidden: hidden tạo khung cuộn, làm chỉ báo "Đang lọc" hết dính */}
+        <div className="overflow-clip rounded-lg bg-card">
+          {top && <div className="border-b px-4 py-3">{top}</div>}
+          <div className="flex">
+            <aside aria-label="Bộ lọc" className="hidden w-[222px] shrink-0 border-r lg:block">
+              <FilterPanel facets={facets} counts={counts} />
+            </aside>
+            <div className="min-w-0 flex-1">
+              <FilterBar facets={facets} counts={counts} total={meta.totalItems} searching={scope.q !== undefined} />
+              <p className="border-b px-3 py-1.5 text-[13px] text-muted-foreground lg:sr-only" aria-live="polite">
+                {formatNumber(meta.totalItems)} sản phẩm
+              </p>
+              {/* Dính dưới đầu trang để thấy được cả khi khách bấm lọc lúc đã cuộn xuống. Chờ 120ms mới hiện, lọc nhanh thì khỏi nháy. */}
+              <div aria-hidden="true" className="pointer-events-none sticky top-[72px] z-20 hidden h-0 justify-center group-has-data-[pending=true]/listing:flex">
+                <span className="animate-in fade-in fill-mode-backwards mt-3 h-fit rounded-lg bg-card px-4 py-3 shadow-pop delay-120 duration-150">
+                  <LoadingBands label="Đang lọc…" />
+                </span>
+              </div>
+              {products.length > 0 ? (
+                <>
+                  <ProductGrid products={products} eagerCount={5} isListing className="lg:grid-cols-5" />
+                  <Pagination path={firstPage} filter={filter} meta={meta} />
+                </>
+              ) : (
+                <EmptyListing filter={filter} scope={scope} firstPage={firstPage} />
+              )}
+            </div>
+          </div>
         </div>
       </div>
-    </div>
+      {meta.totalItems < ROW && <BestSellers group={group ?? (found && { slug: found.value, name: found.label })} exclude={products.map(({ id }) => id)} />}
+    </>
   );
 }
 
@@ -87,19 +110,24 @@ function EmptyListing({ filter, scope: { q, tag }, firstPage }: { filter: Filter
 }
 
 /** Giữ chỗ trong lúc tải để trang không nhảy. */
-export function ListingSkeleton() {
+export function ListingSkeleton({ top }: { top?: ReactNode }) {
   return (
-    <div className="wrap flex gap-3 pt-3" aria-hidden="true">
-      <div className="hidden h-[600px] w-[222px] shrink-0 rounded-lg bg-card lg:block" />
-      <div className="flex-1">
-        <div className="flex h-14 items-center rounded-lg bg-card px-4 lg:h-[50px]">
-          <LoadingBands label="Đang tải hàng…" />
-        </div>
-        <div className="mt-2 h-[19.5px] lg:hidden" />
-        <div className={cn(GRID, "mt-2 lg:grid-cols-5")}>
-          {Array.from({ length: 10 }, (_, i) => (
-            <div key={i} className="h-[346px] rounded-md bg-card" />
-          ))}
+    <div className="wrap pt-3">
+      <div className="overflow-clip rounded-lg bg-card">
+        {top && <div className="border-b px-4 py-3">{top}</div>}
+        <div className="flex" aria-hidden="true">
+          <div className="hidden h-[600px] w-[222px] shrink-0 border-r lg:block" />
+          <div className="min-w-0 flex-1">
+            <div className="flex h-[57px] items-center border-b px-4 lg:h-[51px]">
+              <LoadingBands label="Đang tải hàng…" />
+            </div>
+            <div className="h-[33px] border-b lg:hidden" />
+            <div className={cn(GRID, "lg:grid-cols-5")}>
+              {Array.from({ length: 10 }, (_, i) => (
+                <div key={i} className="h-[346px] shadow-[0_0_0_0.5px_var(--border)]" />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -10,7 +10,7 @@ type KnownCategory = { name: string; description: string | null; hasChildren: bo
 /** Những gì quyết định chiều cao phần đầu của từng danh mục, theo slug. */
 export type KnownCategories = Record<string, KnownCategory>;
 
-/** Khung chờ phần đầu trang danh mục, cao bằng phần thật để danh sách hàng bên dưới không bị đẩy xuống. */
+/** Khung chờ đường dẫn và tên trang, cao bằng phần thật để phần bên dưới không bị đẩy xuống. */
 export function CategorySkeleton({ known }: { known: KnownCategories }) {
   return (
     <div aria-hidden="true">
@@ -20,27 +20,43 @@ export function CategorySkeleton({ known }: { known: KnownCategories }) {
         </div>
       </div>
       <div className="wrap">
-        <div className="rounded-lg bg-card px-4 pt-3 pb-4">
-          {/* Lúc dựng sẵn khung chung thì chưa biết khách sẽ mở danh mục nào, useParams phải chờ */}
-          <Suspense fallback={<div className="h-7" />}>
-            <OpenedCategory known={known} />
-          </Suspense>
-        </div>
+        {/* Lúc dựng sẵn khung chung thì chưa biết khách sẽ mở danh mục nào, useParams phải chờ */}
+        <Suspense fallback={<div className="h-7" />}>
+          <OpenedName known={known} />
+        </Suspense>
       </div>
     </div>
   );
 }
 
-/** Giữ phần này dưới 500 byte HTML: khối lớn hơn thì React cho hiện sau, và trang lại nhảy khi mở thẳng link. */
-function OpenedCategory({ known }: { known: KnownCategories }) {
+/** Khung chờ phần đầu của mặt danh sách: mô tả và nhóm con. */
+export function CategoryTopSkeleton({ known }: { known: KnownCategories }) {
+  return (
+    <div aria-hidden="true">
+      <Suspense fallback={<div className="h-5" />}>
+        <OpenedTop known={known} />
+      </Suspense>
+    </div>
+  );
+}
+
+function useOpened(known: KnownCategories) {
   const { slug } = useParams<{ slug: string }>();
-  const category = known[slug];
-  if (!category) return <div className="h-7" />;
+  return known[slug];
+}
+
+/** Giữ mỗi khối dưới 500 byte HTML: khối lớn hơn thì React cho hiện sau, và trang lại nhảy khi mở thẳng link. */
+function OpenedName({ known }: { known: KnownCategories }) {
+  const category = useOpened(known);
+  return category ? <p className="text-xl font-bold">{category.name}</p> : <div className="h-7" />;
+}
+
+function OpenedTop({ known }: { known: KnownCategories }) {
+  const category = useOpened(known);
   return (
     <>
-      <p className="text-xl font-bold">{category.name}</p>
-      {category.description && <p className="mt-0.5 text-[13px] text-muted-foreground">{category.description}</p>}
-      {category.hasChildren && <div className={cn(PULSE, "mt-3 h-[52px] bg-muted")} />}
+      {category?.description && <p className="text-[13px] text-muted-foreground">{category.description}</p>}
+      {category?.hasChildren && <div className={cn(PULSE, "h-[52px] bg-muted not-first:mt-3")} />}
     </>
   );
 }

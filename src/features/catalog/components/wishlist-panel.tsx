@@ -35,7 +35,9 @@ export function WishlistPanel() {
   }
   return (
     <div className={cn(isPlaceholderData && "opacity-60")}>
-      <ProductGrid products={data.data} eagerCount={5} />
+      <div className="overflow-clip rounded-lg bg-card">
+        <ProductGrid products={data.data} eagerCount={5} />
+      </div>
       <Pager meta={data.meta} onPage={(next) => void setPage(next)} />
     </div>
   );

@@ -13,9 +13,9 @@ import { type Filter, linkTo } from "../filter-params";
 export function Pagination({ path, filter, meta }: { path: string; filter: Filter; meta: PageMeta }) {
   if (meta.totalPages <= 1) return null;
   const href = (page: number) => linkTo(path, { ...filter, page });
-  const item = "inline-flex h-9 min-w-9 items-center justify-center rounded-md bg-card px-2 hover:text-primary";
+  const item = "inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-2 hover:border-primary hover:text-primary";
   return (
-    <nav aria-label="Trang" className="flex flex-wrap justify-center gap-1.5 pt-3 pb-1">
+    <nav aria-label="Trang" className="flex flex-wrap justify-center gap-1.5 border-t py-3">
       {pagesAround(meta.page, meta.totalPages).map((page, i) =>
         page === null ? (
           <span key={`gap-${i}`} className="inline-flex h-9 items-center px-1 text-muted-foreground">
@@ -26,7 +26,7 @@ export function Pagination({ path, filter, meta }: { path: string; filter: Filte
             key={page}
             href={href(page)}
             aria-current={page === meta.page ? "page" : undefined}
-            className={cn(item, page === meta.page && "bg-primary text-white hover:text-white")}
+            className={cn(item, page === meta.page && "border-primary bg-primary text-white hover:text-white")}
           >
             {page}
           </Link>

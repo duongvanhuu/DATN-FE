@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { Suspense } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
-import { CategorySkeleton, type KnownCategories } from "@/features/catalog/components/category-skeleton";
+import { CategorySkeleton, CategoryTopSkeleton, type KnownCategories } from "@/features/catalog/components/category-skeleton";
 import { ListingSkeleton, ProductListing } from "@/features/catalog/components/product-listing";
 import { isRefined, linkTo, loadFilter } from "@/features/catalog/filter-params";
 import { getCategories, getCategory } from "@/features/catalog/server";
@@ -41,7 +41,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       fallback={
         <>
           <CategorySkeleton known={known} />
-          <ListingSkeleton />
+          <ListingSkeleton top={<CategoryTopSkeleton known={known} />} />
         </>
       }
     >
@@ -60,35 +60,35 @@ async function CategoryContent({ params, searchParams }: Props) {
   const { slug } = await params;
   const category = (await getCategory(slug)) ?? (await movedOrNotFound(`/danh-muc/${slug}`, searchParams));
   const parents = category.breadcrumbs.filter((crumb) => crumb.slug !== slug);
+  const top = (category.description || category.children.length > 0) && (
+    <>
+      {category.description && <p className="text-[13px] text-muted-foreground">{category.description}</p>}
+      {category.children.length > 0 && <SubCategories slug={slug} />}
+    </>
+  );
   return (
     <>
       <Breadcrumbs steps={[...parents.map((c) => ({ name: c.name, href: `/danh-muc/${c.slug}` })), { name: category.name }]} />
-      <div className="wrap">
-        <div className="rounded-lg bg-card px-4 pt-3 pb-4">
-          <h1 className="text-xl font-bold">{category.name}</h1>
-          {category.description && <p className="mt-0.5 text-[13px] text-muted-foreground">{category.description}</p>}
-          {category.children.length > 0 && <SubCategories slug={slug} />}
-        </div>
-      </div>
-      <Suspense fallback={<ListingSkeleton />}>
-        <CategoryProducts slug={slug} searchParams={searchParams} />
+      <h1 className="wrap text-xl font-bold">{category.name}</h1>
+      <Suspense fallback={<ListingSkeleton top={top} />}>
+        <CategoryProducts slug={slug} searchParams={searchParams} top={top} group={parents[0] ?? category} />
       </Suspense>
     </>
   );
 }
 
 /** Tách riêng vì chỉ phần này phụ thuộc bộ lọc trên URL, phần đầu trang không phải chờ theo. */
-async function CategoryProducts({ slug, searchParams }: { slug: string } & Pick<Props, "searchParams">) {
-  return <ProductListing path={`/danh-muc/${slug}`} scope={{ category: slug }} filter={await loadFilter(searchParams)} />;
+async function CategoryProducts({ slug, searchParams, ...rest }: { slug: string; top: ReactNode; group: { slug: string; name: string } } & Pick<Props, "searchParams">) {
+  return <ProductListing path={`/danh-muc/${slug}`} scope={{ category: slug }} filter={await loadFilter(searchParams)} {...rest} />;
 }
 
 /** Ô danh mục con có ảnh. Ảnh chỉ có trong cây danh mục nên phải tìm lại nhánh ở đó. */
 async function SubCategories({ slug }: { slug: string }) {
   const children = withChildren(await getCategories()).find((c) => c.slug === slug)?.children ?? [];
   return (
-    <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto lg:flex-wrap">
+    <ul className="no-scrollbar flex gap-2 overflow-x-auto not-first:mt-3 lg:flex-wrap">
       {children.map((child) => (
-        <li key={child.id} className="shrink-0 lg:min-w-[150px] lg:flex-1">
+        <li key={child.id} className="w-[190px] shrink-0">
           <Link href={`/danh-muc/${child.slug}`} className="flex h-[52px] items-center gap-2 rounded-lg border px-2 text-[13px] leading-tight hover:border-primary hover:text-primary">
             {child.imageUrl && <Image src={child.imageUrl} alt="" width={42} height={42} className="size-[42px] object-contain" />}
             {child.name}

@@ -28,8 +28,8 @@ export function FilterBar({ facets, counts, total, searching = false }: { facets
   const sorts = searching ? [{ value: "relevance", label: "Khớp nhất" } as const, ...SORT_LABELS] : SORT_LABELS;
 
   return (
-    <div data-pending={isPending} className="flex flex-col gap-2 text-[13px]">
-      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-lg bg-card px-3 py-2">
+    <div data-pending={isPending} className="text-[13px]">
+      <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-b px-3 py-2">
         <Drawer>
           <DrawerTrigger className={buttonVariants({ variant: "outline", className: "px-3 text-[13px] lg:hidden" })}>
             <SlidersHorizontal size={16} />
@@ -70,7 +70,7 @@ export function FilterBar({ facets, counts, total, searching = false }: { facets
         </span>
       </div>
       {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 border-b px-3 py-2">
           <span className="text-muted-foreground">Đang lọc theo</span>
           {chips.map(({ id, label, without }) => (
             <button

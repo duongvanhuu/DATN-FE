@@ -95,7 +95,9 @@ export function ProductCard({ product, eager = false, morphs = false, className 
 }
 
 /** Khung chờ cũng dùng lưới này để đúng số cột. */
-export const GRID = "grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(178px,1fr))] sm:gap-2";
+export const GRID = "grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(178px,1fr))]";
+/** Thẻ dính liền nhau, ngăn bằng nét mảnh. Một kiểu cho cả web, nên lưới luôn phải nằm trong một mặt trắng. */
+const CELL = "shadow-[0_0_0_0.5px_var(--border)]";
 
 const ON_FILTER = { loc: "the-hang", default: "none" };
 
@@ -103,11 +105,11 @@ const ON_FILTER = { loc: "the-hang", default: "none" };
  * @param eagerCount số ảnh đầu tiên cần tải ngay, xem ProductCard
  * @param isListing danh sách chính của trang: đổi bộ lọc thì thẻ trượt về chỗ mới, bấm vào thì ảnh nở ra
  */
-export function ProductGrid({ products, eagerCount = 0, isListing = false, className }: { products: Product[]; eagerCount?: number; isListing?: boolean; className?: string }) {
+export function ProductGrid({ products, eagerCount = 0, isListing = false, className, cardClassName }: { products: Product[]; eagerCount?: number; isListing?: boolean; className?: string; cardClassName?: string }) {
   return (
     <div className={cn(GRID, className)}>
       {products.map((product, i) => {
-        const card = <ProductCard key={product.id} product={product} eager={i < eagerCount} morphs={isListing} className="overflow-hidden rounded-md" />;
+        const card = <ProductCard key={product.id} product={product} eager={i < eagerCount} morphs={isListing} className={cn(CELL, cardClassName)} />;
         if (!isListing) return card;
         return (
           <ViewTransition key={product.id} enter={ON_FILTER} exit={ON_FILTER} update={ON_FILTER} default="none">

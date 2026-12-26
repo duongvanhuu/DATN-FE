@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { SectionHead } from "@/components/section-head";
 import { getCategories } from "@/features/catalog/server";
 
 export const metadata: Metadata = {
@@ -18,14 +19,16 @@ export default async function CategoriesPage() {
       <Breadcrumbs steps={[{ name: "Danh mục" }]} />
       <div className="wrap">
         <h1 className="mb-3 text-xl font-bold">Tất cả danh mục</h1>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid overflow-clip rounded-lg bg-card md:grid-cols-2">
           {categories.map((category, i) => (
-            <section key={category.id} className="rounded-lg bg-card p-4">
-              <h2 className="text-[15px] font-bold">
-                <Link href={`/danh-muc/${category.slug}`} className="hover:text-primary">
-                  {category.name}
-                </Link>
-              </h2>
+            <section key={category.id} className="p-4 shadow-[0_0_0_0.5px_var(--border)]">
+              <SectionHead
+                title={
+                  <Link href={`/danh-muc/${category.slug}`} className="hover:text-primary">
+                    {category.name}
+                  </Link>
+                }
+              />
               <ul className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {category.children.map((child) => (
                   <li key={child.id}>
