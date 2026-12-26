@@ -1,20 +1,29 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
 import type { ProductCard, ProductDetail, Suggestion, VariantOffer } from "@/lib/api-types";
+import { useSharedQuery } from "@/lib/use-shared-query";
 
-/** Gợi ý khi gõ. Giữ kết quả cũ trong lúc tải kết quả mới để bảng gợi ý không chớp. */
-export function useSuggestions(keyword: string) {
-  return useQuery<Suggestion, ApiError>({
+const suggestionsQuery = (keyword: string) =>
+  queryOptions<Suggestion, ApiError>({
     queryKey: ["suggestions", keyword],
     queryFn: async ({ signal }) => (await unwrap(api.GET("/search/suggestions", { params: { query: { q: keyword } }, signal }))).data,
     enabled: keyword.length >= 2,
-    placeholderData: keepPreviousData,
     staleTime: 60_000,
   });
+
+/** Gợi ý khi gõ. Giữ kết quả cũ trong lúc tải kết quả mới để bảng gợi ý không chớp. */
+export function useSuggestions(keyword: string) {
+  return useQuery<Suggestion, ApiError>({ ...suggestionsQuery(keyword), placeholderData: keepPreviousData });
 }
+
+/**
+ * Gợi ý cho một từ khoá đứng yên, như ở trang tìm không ra hàng. Ô tìm ở đầu trang đã hỏi cùng từ khoá đó và có kết quả
+ * trước khi phần nội dung được ghép vào HTML của server, nên phải đọc qua `useSharedQuery` để lần vẽ đầu giống server.
+ */
+export const useSuggestionFor = (keyword: string) => useSharedQuery(suggestionsQuery(keyword));
 
 /** Ba món bán chạy của một nhóm, chỉ tải khi khách mở nhóm đó trong menu. */
 export function useBestSellers(category: string) {
