@@ -168,7 +168,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
       // Giá, tồn kho, mã giảm giá vừa đổi: tải lại để khách thấy số mới rồi tự quyết định
       void queryClient.invalidateQueries({ queryKey: cartQuery.queryKey });
       void queryClient.invalidateQueries({ queryKey: ["quote"] });
-      if (code === "OUT_OF_STOCK") document.getElementById("mon-trong-gio")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (code === "OUT_OF_STOCK") document.getElementById("mon-trong-gio")?.scrollIntoView({ block: "start" });
     }),
   );
 
