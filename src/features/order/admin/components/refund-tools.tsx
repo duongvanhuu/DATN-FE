@@ -13,6 +13,7 @@ import { useCan } from "@/features/account/hooks";
 import { parseCount } from "@/features/inventory/admin/stock-doc";
 import type { AdminOrder, Refund } from "@/lib/api-types";
 import { formatDateTime, formatMoney, formatNumber, fromVietnamTime, toVietnamTime } from "@/lib/format";
+import { closeOnEscape, focusOnMount } from "@/lib/focus-on-mount";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { createOrderKeys, sendOrder } from "../../checkout";
@@ -71,7 +72,7 @@ export function RefundForm({ order, returnCode, onClose }: { order: AdminOrder; 
   );
   const gateway = PAYMENT_LABELS[source.payment.provider];
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Hoàn tiền" className="grid gap-4 rounded-lg border border-primary bg-card p-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} noValidate ref={focusOnMount} tabIndex={-1} onKeyDown={closeOnEscape(onClose)} aria-label="Hoàn tiền" className="grid gap-4 rounded-lg border border-primary bg-card p-4 sm:grid-cols-2">
       <p className="sm:col-span-2">
         <b className="block">Hoàn {formatMoney(owed)} cho khách</b>
         <span className="text-[13px] text-muted-foreground">
@@ -114,7 +115,7 @@ export function RefundForm({ order, returnCode, onClose }: { order: AdminOrder; 
 type RefundWork = "confirm" | "cancel";
 export type OpenRefund = { id: number; work: RefundWork } | null;
 
-export function RefundButtons({ refund, onOpen }: { refund: Refund; onOpen: (open: OpenRefund) => void }) {
+export function RefundButtons({ refund, returnTo, onOpen }: { refund: Refund; returnTo?: RefundWork; onOpen: (open: OpenRefund) => void }) {
   const reconcile = useReconcileRefund();
   if (!useCan("order.refund") || !isOpen(refund)) return null;
   const isWaitingForGateway = refund.status === "PROCESSING";
@@ -125,10 +126,10 @@ export function RefundButtons({ refund, onOpen }: { refund: Refund; onOpen: (ope
           {reconcile.isPending ? "Đang hỏi" : "Hỏi lại cổng"}
         </Button>
       )}
-      <Button size="sm" variant={isWaitingForGateway ? "plain" : "outline"} onClick={() => onOpen({ id: refund.id, work: "confirm" })}>
+      <Button size="sm" variant={isWaitingForGateway ? "plain" : "outline"} autoFocus={returnTo === "confirm"} onClick={() => onOpen({ id: refund.id, work: "confirm" })}>
         {isWaitingForGateway ? "Cổng đã hoàn" : "Đã chuyển khoản"}
       </Button>
-      <Button size="sm" variant="plain" onClick={() => onOpen({ id: refund.id, work: "cancel" })}>
+      <Button size="sm" variant="plain" autoFocus={returnTo === "cancel"} onClick={() => onOpen({ id: refund.id, work: "cancel" })}>
         Bỏ lệnh
       </Button>
     </span>
@@ -182,7 +183,7 @@ function ConfirmForm({ refund, onClose }: { refund: Refund; onClose: () => void 
     ),
   );
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Xác nhận đã hoàn tiền" className="grid gap-4 rounded-lg border border-primary p-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} noValidate onKeyDown={closeOnEscape(onClose)} aria-label="Xác nhận đã hoàn tiền" className="grid gap-4 rounded-lg border border-primary p-4 sm:grid-cols-2">
       <p className="sm:col-span-2">
         <b className="block">
           Đã hoàn {formatMoney(refund.amount)} cho đơn {refund.orderCode}?

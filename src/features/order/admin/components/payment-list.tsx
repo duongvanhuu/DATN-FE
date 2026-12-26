@@ -77,6 +77,11 @@ export function PaymentList() {
 
 function PaymentTable({ rows }: { rows: AdminPayment[] }) {
   const [open, setOpen] = useState<OpenPayment>(null);
+  const [closed, setClosed] = useState<OpenPayment>(null);
+  const close = () => {
+    setClosed(open);
+    setOpen(null);
+  };
   return (
     <Table>
       <thead>
@@ -114,12 +119,12 @@ function PaymentTable({ rows }: { rows: AdminPayment[] }) {
                 {payment.responseMessage && <span className="block text-[13px] text-muted-foreground">{payment.responseMessage}</span>}
               </td>
               {/* Thu lúc giao thì ghi nhận bằng nút Đã giao xong của đơn. Khách trả sớm là chuyện hiếm, vào trang đơn mà ghi */}
-              <td>{open?.id !== payment.id && payment.provider !== "COD" && payment.provider !== "CASH" && <PaymentButtons payment={payment} onOpen={setOpen} />}</td>
+              <td>{open?.id !== payment.id && payment.provider !== "COD" && payment.provider !== "CASH" && <PaymentButtons payment={payment} returnTo={closed?.id === payment.id ? closed.work : undefined} onOpen={setOpen} />}</td>
             </tr>
             {open?.id === payment.id && (
               <tr>
                 <td colSpan={7}>
-                  <PaymentForm payment={payment} work={open.work} onClose={() => setOpen(null)} />
+                  <PaymentForm payment={payment} work={open.work} onClose={close} />
                 </td>
               </tr>
             )}

@@ -13,6 +13,7 @@ import { useCan } from "@/features/account/hooks";
 import { parseCount } from "@/features/inventory/admin/stock-doc";
 import type { AdminPayment } from "@/lib/api-types";
 import { formatMoney, formatNumber, fromVietnamTime, toVietnamTime } from "@/lib/format";
+import { closeOnEscape, focusOnMount } from "@/lib/focus-on-mount";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { ReasonForm } from "../../components/reason-form";
@@ -24,7 +25,8 @@ type PaymentWork = "confirm" | "reject";
 export type OpenPayment = { id: number; work: PaymentWork } | null;
 
 /** Việc làm được với một lần trả tiền. Không có quyền hoặc không còn gì để làm thì không hiện gì. */
-export function PaymentButtons({ payment, onOpen }: { payment: AdminPayment; onOpen: (open: OpenPayment) => void }) {
+/** `returnTo`: form vừa đóng là của việc này, nút của nó nhận lại tiêu điểm. */
+export function PaymentButtons({ payment, returnTo, onOpen }: { payment: AdminPayment; returnTo?: PaymentWork; onOpen: (open: OpenPayment) => void }) {
   const reconcile = useReconcile();
   const canHandle = useCan("payment.confirm");
   const mayConfirm = canHandle && canConfirm(payment);
@@ -33,7 +35,7 @@ export function PaymentButtons({ payment, onOpen }: { payment: AdminPayment; onO
   return (
     <span className="flex flex-wrap gap-2">
       {mayConfirm && (
-        <Button size="sm" variant="outline" onClick={() => onOpen({ id: payment.id, work: "confirm" })}>
+        <Button size="sm" variant="outline" autoFocus={returnTo === "confirm"} onClick={() => onOpen({ id: payment.id, work: "confirm" })}>
           Ghi nhận tiền
         </Button>
       )}
@@ -43,7 +45,7 @@ export function PaymentButtons({ payment, onOpen }: { payment: AdminPayment; onO
         </Button>
       )}
       {canHandle && canReject(payment) && (
-        <Button size="sm" variant="plain" onClick={() => onOpen({ id: payment.id, work: "reject" })}>
+        <Button size="sm" variant="plain" autoFocus={returnTo === "reject"} onClick={() => onOpen({ id: payment.id, work: "reject" })}>
           Không có tiền
         </Button>
       )}
@@ -104,7 +106,7 @@ function PaymentConfirmForm({ payment, onClose }: { payment: AdminPayment; onClo
     ),
   );
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Ghi nhận tiền" className="grid gap-4 rounded-lg border border-primary p-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} noValidate ref={focusOnMount} tabIndex={-1} onKeyDown={closeOnEscape(onClose)} aria-label="Ghi nhận tiền" className="grid gap-4 rounded-lg border border-primary p-4 sm:grid-cols-2">
       <p className="sm:col-span-2">
         <b className="block">
           Khách phải trả {formatMoney(payment.amount)} cho đơn {payment.orderCode}

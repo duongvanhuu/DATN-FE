@@ -15,6 +15,7 @@ import { useCan } from "@/features/account/hooks";
 import { useWarehouses } from "@/features/inventory/admin/hooks";
 import type { AdminOrder, Refund, Return } from "@/lib/api-types";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
+import { useKeepFocus } from "@/lib/use-keep-focus";
 
 import { OrderStatus } from "../../components/order-status";
 import { OrderMoney } from "../../components/order-summary";
@@ -23,6 +24,7 @@ import { ReturnBadge } from "../../components/return-list";
 import { ATTEMPT_STATUS, PAYMENT_LABELS, PAYMENT_STATUS, SHIPMENT_STATUS } from "../../labels";
 import { amountDue, amountToCollect, amountToRefund } from "../../money";
 import { adminOrderQuery, cancelShipment, useAdminReturns, useOrderAction } from "../hooks";
+import { takeCreated } from "../just-created";
 import { amountWithoutCommand } from "../refund-work";
 import { OrderActions } from "./order-actions";
 import { OrderNote, OrderReceiver } from "./order-edit";
@@ -36,13 +38,22 @@ export function OrderScreen({ code }: { code: string }) {
   const canProcess = useCan("order.process");
   const hasArrived = order?.status === "DELIVERED" || order?.status === "COMPLETED" || order?.status === "RETURNED";
   const returns = useAdminReturns({ q: code, size: 100 }, hasArrived).data?.data ?? [];
+  const work = useKeepFocus<HTMLDivElement>(order);
   if (error?.code === "NOT_FOUND") return <Notice heading="h2" title={`Không có đơn ${code}`}>Xem lại mã đơn, hoặc tìm theo số điện thoại của khách ở danh sách.</Notice>;
   if (error && !order) return <FormError>{error.message}</FormError>;
   if (!order) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
   return (
     <>
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-        <b className="text-base">{order.code}</b>
+        <b
+          className="text-base"
+          tabIndex={-1}
+          ref={(element) => {
+            if (element && takeCreated(order.code)) element.focus();
+          }}
+        >
+          {order.code}
+        </b>
         <OrderStatus status={order.status} />
         <span className="text-muted-foreground">Đặt lúc {formatDateTime(order.placedAt)}</span>
         <Link href={`/admin/don-hang/in-phieu?ma=${order.code}`} className={buttonVariants({ variant: "link", size: "inline", className: "ml-auto" })}>
@@ -50,7 +61,7 @@ export function OrderScreen({ code }: { code: string }) {
         </Link>
       </div>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-3">
+        <div ref={work} tabIndex={-1} className="flex min-w-0 flex-col gap-3 outline-none">
           {canProcess && <OrderActions order={order} />}
           <RefundNotice order={order} returns={returns} />
           <Items order={order} />
@@ -75,7 +86,7 @@ export function OrderScreen({ code }: { code: string }) {
 /** Tiền đã có lệnh hoàn đang chờ thì không mời hoàn thêm, chỉ nói là còn lệnh chưa xong. */
 function RefundNotice({ order, returns }: { order: AdminOrder; returns: Return[] }) {
   const canRefund = useCan("order.refund");
-  const [isOpen, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState<boolean | null>(null);
   const owed = amountToRefund(order);
   const left = amountWithoutCommand(order);
   if (owed === 0) return null;
@@ -89,7 +100,7 @@ function RefundNotice({ order, returns }: { order: AdminOrder; returns: Return[]
           {left > 0 && !canRefund && " Báo người có quyền hoàn tiền."}
         </p>
         {canRefund && left > 0 && !isOpen && (
-          <Button variant="buy" size="sm" onClick={() => setOpen(true)}>
+          <Button variant="buy" size="sm" autoFocus={isOpen === false} onClick={() => setOpen(true)}>
             Hoàn tiền
           </Button>
         )}
@@ -101,6 +112,11 @@ function RefundNotice({ order, returns }: { order: AdminOrder; returns: Return[]
 
 function Refunds({ refunds }: { refunds: Refund[] }) {
   const [open, setOpen] = useState<OpenRefund>(null);
+  const [closed, setClosed] = useState<OpenRefund>(null);
+  const close = () => {
+    setClosed(open);
+    setOpen(null);
+  };
   if (refunds.length === 0) return null;
   return (
     <Section title="Hoàn tiền">
@@ -117,7 +133,7 @@ function Refunds({ refunds }: { refunds: Refund[] }) {
               {formatDateTime(refund.completedAt ?? refund.createdAt)}, {refundDetails(refund)}
             </span>
             <div className="mt-2 empty:hidden">
-              {open?.id === refund.id ? <RefundWorkForm refund={refund} work={open.work} onClose={() => setOpen(null)} /> : <RefundButtons refund={refund} onOpen={setOpen} />}
+              {open?.id === refund.id ? <RefundWorkForm refund={refund} work={open.work} onClose={close} /> : <RefundButtons refund={refund} returnTo={closed?.id === refund.id ? closed.work : undefined} onOpen={setOpen} />}
             </div>
           </li>
         ))}
@@ -195,6 +211,11 @@ function Items({ order }: { order: AdminOrder }) {
 
 function Payments({ order }: { order: AdminOrder }) {
   const [open, setOpen] = useState<OpenPayment>(null);
+  const [closed, setClosed] = useState<OpenPayment>(null);
+  const close = () => {
+    setClosed(open);
+    setOpen(null);
+  };
   const collect = amountToCollect(order);
   const isShort = order.status === "PENDING_PAYMENT" && order.paidAmount > order.refundedAmount;
   return (
@@ -233,7 +254,7 @@ function Payments({ order }: { order: AdminOrder }) {
                   .join(", ")}
               </span>
               <div className="mt-2 empty:hidden">
-                {open?.id === payment.id ? <PaymentForm payment={payment} work={open.work} onClose={() => setOpen(null)} /> : <PaymentButtons payment={payment} onOpen={setOpen} />}
+                {open?.id === payment.id ? <PaymentForm payment={payment} work={open.work} onClose={close} /> : <PaymentButtons payment={payment} returnTo={closed?.id === payment.id ? closed.work : undefined} onOpen={setOpen} />}
               </div>
             </li>
           ))}

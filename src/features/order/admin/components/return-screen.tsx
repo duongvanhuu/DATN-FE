@@ -15,6 +15,7 @@ import { Section } from "@/features/account/components/section";
 import { useCan } from "@/features/account/hooks";
 import type { Return, ReturnDecision } from "@/lib/api-types";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
+import { useKeepFocus } from "@/lib/use-keep-focus";
 
 import { ReasonForm } from "../../components/reason-form";
 import { ReturnBadge } from "../../components/return-list";
@@ -25,6 +26,7 @@ import { countAll, expectAll, toReceipt } from "../return-work";
 export function ReturnScreen({ code }: { code: string }) {
   const { data: request, error } = useQuery(adminReturnQuery(code));
   const canReceive = useCan("inventory.write");
+  const work = useKeepFocus<HTMLDivElement>(request);
   if (error?.code === "NOT_FOUND") return <Notice heading="h2" title={`Không có yêu cầu ${code}`}>Xem lại mã trên gói hàng, hoặc tìm theo số điện thoại của khách ở danh sách.</Notice>;
   if (error && !request) return <FormError>{error.message}</FormError>;
   if (!request) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
@@ -36,7 +38,7 @@ export function ReturnScreen({ code }: { code: string }) {
         <span className="text-muted-foreground">Gửi lúc {formatDateTime(request.createdAt)}</span>
       </div>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-3">
+        <div ref={work} tabIndex={-1} className="flex min-w-0 flex-col gap-3 outline-none">
           <NextStep key={request.status} request={request} />
           {/* Form nhận hàng đã liệt kê đủ món */}
           {!(request.status === "APPROVED" && canReceive) && <Items request={request} />}
@@ -211,10 +213,10 @@ function ReceiptForm({ request }: { request: Return }) {
 
 function NeverArrived({ code }: { code: string }) {
   const action = useOrderAction();
-  const [isOpen, setOpen] = useState(false);
+  const [isOpen, setOpen] = useState<boolean | null>(null);
   if (!isOpen) {
     return (
-      <Button variant="plain" className="self-start" onClick={() => setOpen(true)}>
+      <Button variant="plain" className="self-start" autoFocus={isOpen === false} onClick={() => setOpen(true)}>
         Khách không gửi hàng
       </Button>
     );

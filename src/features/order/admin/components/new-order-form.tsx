@@ -31,6 +31,7 @@ import { OrderMoney } from "../../components/order-summary";
 import { useQuote } from "../../hooks";
 import { PAYMENT_LABELS } from "../../labels";
 import { createOrder, moveOrder, useRefreshAdmin } from "../hooks";
+import { markCreated } from "../just-created";
 import { checkLines, itemsOf, lineErrorsOf, type NewOrder, newOrderSchema, type NewOrderValues, type OrderLine, staffMethods, toCreateRequest } from "../new-order";
 
 const quantityId = (variantId: number) => `so-luong-${variantId}`;
@@ -57,6 +58,7 @@ export function NewOrderScreen({ methods, customerId }: { methods: PaymentOption
       firstCustomer={formNumber === 1 ? (customer.data ?? null) : null}
       onCreated={(code) => {
         setFormNumber(formNumber + 1);
+        markCreated(code);
         router.push(`/admin/don-hang/${code}`);
       }}
     />

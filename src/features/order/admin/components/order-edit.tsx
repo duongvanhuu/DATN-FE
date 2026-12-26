@@ -14,6 +14,7 @@ import { useProvinces, useWards } from "@/features/account/hooks";
 import { addressSchema } from "@/features/account/schemas";
 import { ApiError } from "@/lib/api-client";
 import type { AdminOrder, ShippingAddress } from "@/lib/api-types";
+import { closeOnEscape, focusOnMount } from "@/lib/focus-on-mount";
 import { useApiSubmit } from "@/lib/use-api-submit";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
 
@@ -23,14 +24,15 @@ import { parseShipAddress } from "../ship-address";
 const BEFORE_SHIPPING: AdminOrder["status"][] = ["PENDING_PAYMENT", "PENDING", "CONFIRMED", "PACKED"];
 
 export function OrderReceiver({ order, canProcess }: { order: AdminOrder; canProcess: boolean }) {
-  const [isEditing, setEditing] = useState(false);
+  // `null` là chưa mở lần nào, để lúc tải trang nút không tự nhận tiêu điểm
+  const [isEditing, setEditing] = useState<boolean | null>(null);
   const canEdit = canProcess && order.fulfillmentType === "DELIVERY" && BEFORE_SHIPPING.includes(order.status);
   return (
     <Section
       title="Khách hàng"
       action={
         canEdit && !isEditing ? (
-          <Button variant="link" size="inline" onClick={() => setEditing(true)}>
+          <Button variant="link" size="inline" autoFocus={isEditing === false} onClick={() => setEditing(true)}>
             Đổi địa chỉ
           </Button>
         ) : undefined
@@ -98,7 +100,7 @@ function AddressFields({ order, saved, onClose }: FormProps & { saved: ShippingA
     ),
   );
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Đổi địa chỉ giao" className="mt-4 grid gap-4 border-t pt-4">
+    <form onSubmit={onSubmit} noValidate ref={focusOnMount} tabIndex={-1} onKeyDown={closeOnEscape(onClose)} aria-label="Đổi địa chỉ giao" className="mt-4 grid gap-4 border-t pt-4">
       <p className="text-[13px] text-muted-foreground">Phí giao hàng giữ nguyên vì khách đã đồng ý số tiền đó.</p>
       <FormError>{formError}</FormError>
       <TextField label="Người nhận" required error={errors.recipientName?.message} {...register("recipientName")} />

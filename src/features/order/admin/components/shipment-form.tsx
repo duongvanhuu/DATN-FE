@@ -9,6 +9,7 @@ import { FormButtons } from "@/components/ui/form-buttons";
 import { FormError, TextField } from "@/components/ui/text-field";
 import type { AdminOrder } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
+import { closeOnEscape } from "@/lib/focus-on-mount";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { amountToCollect } from "../../money";
@@ -42,7 +43,7 @@ export function ShipmentForm({ order, onClose }: { order: AdminOrder; onClose: (
   );
   const collect = amountToCollect(order);
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Tạo vận đơn" className="grid gap-4 rounded-lg border border-primary p-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} noValidate onKeyDown={closeOnEscape(onClose)} aria-label="Tạo vận đơn" className="grid gap-4 rounded-lg border border-primary p-4 sm:grid-cols-2">
       <p className="sm:col-span-2">
         <b className="block">Tạo vận đơn</b>
         <span className="text-[13px] text-muted-foreground">{collect > 0 ? `Người giao thu của khách ${formatMoney(collect)}.` : "Khách đã trả đủ, người giao không thu tiền."}</span>

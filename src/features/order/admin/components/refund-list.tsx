@@ -58,6 +58,11 @@ export function RefundList() {
 
 function RefundTable({ rows }: { rows: Refund[] }) {
   const [open, setOpen] = useState<OpenRefund>(null);
+  const [closed, setClosed] = useState<OpenRefund>(null);
+  const close = () => {
+    setClosed(open);
+    setOpen(null);
+  };
   return (
     <Table>
       <thead>
@@ -97,12 +102,12 @@ function RefundTable({ rows }: { rows: Refund[] }) {
                 {refund.reference}
                 {refund.responseMessage && <span className="block text-[13px] text-muted-foreground">{refund.responseMessage}</span>}
               </td>
-              <td>{open?.id !== refund.id && <RefundButtons refund={refund} onOpen={setOpen} />}</td>
+              <td>{open?.id !== refund.id && <RefundButtons refund={refund} returnTo={closed?.id === refund.id ? closed.work : undefined} onOpen={setOpen} />}</td>
             </tr>
             {open?.id === refund.id && (
               <tr>
                 <td colSpan={7}>
-                  <RefundWorkForm refund={refund} work={open.work} onClose={() => setOpen(null)} />
+                  <RefundWorkForm refund={refund} work={open.work} onClose={close} />
                 </td>
               </tr>
             )}

@@ -12,6 +12,7 @@ import { FormError, TextField } from "@/components/ui/text-field";
 import { Section } from "@/features/account/components/section";
 import type { AdminOrder, InvoiceInfo } from "@/lib/api-types";
 import { formatDate, fromVietnamTime, todayInVietnam, vietnamDay } from "@/lib/format";
+import { closeOnEscape, focusOnMount } from "@/lib/focus-on-mount";
 import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { saveInvoiceNumber, useRefreshAdmin } from "../hooks";
@@ -19,7 +20,7 @@ import { isInvoiceDue } from "../order-flow";
 
 /** Hoá đơn được xuất ở phần mềm hoá đơn điện tử. Ở đây cho nhân viên chép thông tin công ty, rồi ghi lại số hoá đơn. */
 export function OrderInvoice({ order, canProcess }: { order: AdminOrder; canProcess: boolean }) {
-  const [isEditing, setEditing] = useState(false);
+  const [isEditing, setEditing] = useState<boolean | null>(null);
   const { invoice } = order;
   if (!invoice) return null;
   const canWrite = canProcess && order.status !== "CANCELLED";
@@ -28,7 +29,7 @@ export function OrderInvoice({ order, canProcess }: { order: AdminOrder; canProc
       title="Hoá đơn công ty"
       action={
         canWrite && !isEditing ? (
-          <Button variant="link" size="inline" onClick={() => setEditing(true)}>
+          <Button variant="link" size="inline" autoFocus={isEditing === false} onClick={() => setEditing(true)}>
             {invoice.invoiceNo ? "Sửa số" : "Ghi số"}
           </Button>
         ) : undefined
@@ -84,7 +85,7 @@ function InvoiceForm({ order, invoice, onClose }: { order: AdminOrder; invoice: 
     }),
   );
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Ghi số hoá đơn" className="mt-4 grid gap-4 border-t pt-4">
+    <form onSubmit={onSubmit} noValidate ref={focusOnMount} tabIndex={-1} onKeyDown={closeOnEscape(onClose)} aria-label="Ghi số hoá đơn" className="mt-4 grid gap-4 border-t pt-4">
       <FormError>{formError}</FormError>
       <TextField label="Số hoá đơn" hint="Khách thấy số này ở trang đơn hàng" autoComplete="off" required error={errors.invoiceNo?.message} {...register("invoiceNo")} />
       <TextField label="Ngày trên hoá đơn" type="date" min={vietnamDay(new Date(order.placedAt))} max={today} required error={errors.issuedAt?.message} {...register("issuedAt")} />

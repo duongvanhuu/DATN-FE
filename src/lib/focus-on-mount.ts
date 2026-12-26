@@ -4,3 +4,6 @@
  * Khai báo ngoài component để React chỉ gọi một lần lúc form hiện ra.
  */
 export const focusOnMount = (element: HTMLElement | null) => element?.focus();
+
+/** `onKeyDown` của form mở ra tại chỗ: Esc là "thôi". */
+export const closeOnEscape = (close: () => void) => (event: { key: string }) => void (event.key === "Escape" && close());
