@@ -124,6 +124,7 @@ export function InventoryList() {
                 <th scope="col" className="text-right!">Đang giữ</th>
                 <th scope="col" className="text-right!">Có thể bán</th>
                 <th scope="col" className="text-right!">Đang về</th>
+                <th scope="col" className="text-right!">Bán 30 ngày</th>
                 <th scope="col" className="text-right!">Báo khi còn</th>
                 <th scope="col">Kệ</th>
                 {showCost && <th scope="col" className="text-right!">Giá vốn</th>}
@@ -154,6 +155,7 @@ export function InventoryList() {
                     <StockWarning row={row} />
                   </td>
                   <td className="text-right tabular-nums">{formatNumber(row.incoming)}</td>
+                  <td className="text-right tabular-nums">{formatNumber(row.soldLast30Days)}</td>
                   <EditableCells row={row} canWrite={canWrite} />
                   {showCost && <td className="text-right whitespace-nowrap tabular-nums">{row.avgCost ? formatMoney(row.avgCost) : <span className="text-muted-foreground">Chưa có</span>}</td>}
                 </tr>
