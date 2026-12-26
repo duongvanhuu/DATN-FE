@@ -18,11 +18,13 @@ type Props = {
 /** Bảng tính tiền. Mọi con số đều do backend tính, ở đây chỉ hiện. */
 export function OrderTotal({ lines, subtotal, quote, isPickup, isStale }: Props) {
   const totals = quote?.totals;
+  // Chưa chọn địa chỉ thì chưa biết phí giao. Gọi số này là "Tổng tiền" thì lát nữa tổng tự nhiên tăng lên
+  const isMissingFee = !totals && !isPickup;
   const saved = savedOnLines(lines) + (totals ? totals.couponDiscount + totals.shippingDiscount : 0);
   return (
     <div aria-live="polite" aria-busy={isStale} className={cn("transition-opacity", isStale && "opacity-50")}>
       <dl className="flex flex-col gap-2.5 tabular-nums">
-        <Row label={`Tạm tính (${lines.length} món)`}>{formatMoney(totals?.subtotal ?? subtotal)}</Row>
+        <Row label={`Tiền hàng (${lines.length} món)`}>{formatMoney(totals?.subtotal ?? subtotal)}</Row>
         {totals && totals.couponDiscount > 0 && (
           <Row label={`Mã ${quote?.coupon?.code}`} className="text-primary">
             −{formatMoney(totals.couponDiscount)}
@@ -44,8 +46,8 @@ export function OrderTotal({ lines, subtotal, quote, isPickup, isStale }: Props)
       </dl>
       <div className="mt-3 flex items-end justify-between gap-3 border-t pt-3">
         <span>
-          <b className="block text-[15px]">Tổng tiền</b>
-          <span className="text-[13px] text-muted-foreground">Đã gồm VAT</span>
+          <b className="block text-[15px]">{isMissingFee ? "Tạm tính" : "Tổng tiền"}</b>
+          <span className="text-[13px] text-muted-foreground">{isMissingFee ? "Chưa gồm phí giao" : "Đã gồm VAT"}</span>
         </span>
         <span className="text-right">
           <b className="block text-[23px] leading-7 text-buy tabular-nums">{formatMoney(totals?.grandTotal ?? subtotal)}</b>

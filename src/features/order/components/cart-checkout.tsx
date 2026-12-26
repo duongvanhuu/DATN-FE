@@ -180,7 +180,7 @@ function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps
       </div>
       <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 border-t bg-card px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] lg:hidden">
         <p className="flex-1 leading-tight">
-          <span className="block text-xs text-muted-foreground">Tổng {lines.length} món</span>
+          <span className="block text-xs text-muted-foreground">{quote || isPickup ? `Tổng ${lines.length} món` : "Tạm tính, chưa gồm phí giao"}</span>
           <b className="text-lg text-buy tabular-nums">{formatMoney(quote?.totals.grandTotal ?? cart.subtotal)}</b>
         </p>
         {submitButton("min-w-40")}
