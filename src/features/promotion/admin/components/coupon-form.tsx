@@ -20,7 +20,7 @@ import { TargetPicker } from "./target-picker";
 
 export function CouponForm({ coupon, onDone }: { coupon: Coupon | null; onDone: () => void }) {
   const refresh = useRefreshCoupons();
-  const groups = useCustomerGroups().data ?? [];
+  const groups: { id: number; name: string; isActive?: boolean }[] = useCustomerGroups().data ?? [];
   const [defaultValues] = useState(() => toValues(coupon, new Date()));
   const { register, handleSubmit, setError, setValue, control, formState } = useForm<CouponValues, unknown, CouponInput>({ resolver: zodResolver(couponSchema), defaultValues });
   const { errors, isSubmitting, isDirty } = formState;
@@ -37,8 +37,9 @@ export function CouponForm({ coupon, onDone }: { coupon: Coupon | null; onDone: 
       onDone();
     }),
   );
-  // Nhóm đã tắt vẫn phải có trong danh sách nếu mã đang dùng nó, không thì lưu lại là mất
+  // Nhóm mã đang dùng phải có mặt ngay từ đầu, kể cả khi đã tắt hoặc danh sách nhóm chưa tải xong. Thiếu nó thì ô hiện "Mọi khách"
   const groupOptions = groups.filter(({ id, isActive }) => isActive || id === coupon?.customerGroupId);
+  if (coupon?.customerGroupId && !groupOptions.some(({ id }) => id === coupon.customerGroupId)) groupOptions.push({ id: coupon.customerGroupId, name: `nhóm số ${coupon.customerGroupId}` });
   return (
     <form onSubmit={onSubmit} noValidate aria-label={coupon ? `Sửa mã ${coupon.code}` : "Tạo mã giảm giá"} className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-3">
