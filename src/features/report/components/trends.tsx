@@ -5,15 +5,17 @@ import Link from "next/link";
 
 import { useCan } from "@/features/account/hooks";
 import type { ProductTrend } from "@/lib/api-types";
-import { formatNumber } from "@/lib/format";
 
 import { useTrends } from "../hooks";
 import { compareParam, describeRange } from "../period";
 import { comparisonName, previousRange } from "../series";
 import { sparklinePoints } from "../sparkline";
-import { changeText, trendRange } from "../trend-items";
+import { biggestMoves, fromTo, percentText, quantityChange, trendRange } from "../trend-items";
 import type { Period } from "../use-period";
 import { LoadError } from "./panel";
+
+/** Lấy hết mức backend cho rồi tự xếp theo số cái, để món đổi nhiều không bị rớt chỉ vì phần trăm nhỏ. */
+const FETCHED = 50;
 
 const EMPTY = "Chưa món nào đủ 3 đơn để so. Chọn khoảng dài hơn để thấy.";
 
@@ -21,8 +23,7 @@ const EMPTY = "Chưa món nào đủ 3 đơn để so. Chọn khoảng dài hơn
 export function Trends({ period, limit, className }: { period: Period; limit: number; className?: string }) {
   const { compare, preset, today } = period;
   const { range, isWidened } = trendRange(period.range);
-  const { data, error, isPlaceholderData, refetch } = useTrends({ ...range, compare: compareParam(compare), limit });
-  const top = data?.rising[0];
+  const { data, error, isPlaceholderData, refetch } = useTrends({ ...range, compare: compareParam(compare), limit: FETCHED });
   return (
     <section aria-labelledby="hang-len-xuong" className={cn("min-w-0 p-4", className)}>
       <h2 id="hang-len-xuong" className="font-medium">
@@ -42,12 +43,11 @@ export function Trends({ period, limit, className }: { period: Period; limit: nu
       ) : (
         <div className={cn(isPlaceholderData && "opacity-60")}>
           <p className="mt-0.5 text-[13px] text-muted-foreground">
-            {top && `Đứng đầu đà tăng là ${top.name}, từ ${formatNumber(top.previousQuantity)} lên ${formatNumber(top.quantity)} cái. `}
-            So lượng khách đặt với {isWidened ? "kỳ so sánh" : comparisonName(preset, compare)}, món bán ít được tính nhẹ hơn. Đường nhỏ là 8 tuần gần nhất.
+            Lượng khách đặt so với {isWidened ? "kỳ so sánh" : comparisonName(preset, compare)}. Đường xám nhỏ là 8 tuần gần nhất.
           </p>
           <div className="mt-3 grid gap-x-6 gap-y-4 sm:grid-cols-2">
-            <Side title="Đang lên" items={data.rising} isUp />
-            <Side title="Đang xuống" items={data.falling} />
+            <Side title="Đang lên" items={biggestMoves(data.rising, limit)} isUp />
+            <Side title="Đang xuống" items={biggestMoves(data.falling, limit)} />
           </div>
         </div>
       )}
@@ -76,12 +76,13 @@ function Side({ title, items, isUp = false }: { title: string; items: ProductTre
                     {item.name}
                   </span>
                 )}
-                <span className="block text-[13px] text-muted-foreground tabular-nums">
-                  {formatNumber(item.quantity)} cái, trước đó {formatNumber(item.previousQuantity)}
-                </span>
+                <span className="block text-[13px] text-muted-foreground tabular-nums">{fromTo(item)}</span>
               </span>
-              <Sparkline values={item.weekly} className={isUp ? "text-primary" : "text-buy"} />
-              <span className={cn("min-w-13 shrink-0 text-right font-medium whitespace-nowrap tabular-nums", isUp ? "text-primary" : "text-buy")}>{changeText(item)}</span>
+              <Sparkline values={item.weekly} />
+              <span className={cn("min-w-16 shrink-0 text-right whitespace-nowrap tabular-nums", isUp ? "text-primary" : "text-buy")}>
+                <b className="block font-medium">{quantityChange(item)}</b>
+                <span className="block text-[13px]">{percentText(item)}</span>
+              </span>
             </li>
           ))}
         </ul>
@@ -90,8 +91,9 @@ function Side({ title, items, isUp = false }: { title: string; items: ProductTre
   );
 }
 
-const Sparkline = ({ values, className }: { values: number[]; className: string }) => (
-  <svg width="56" height="24" viewBox="0 0 56 24" role="img" aria-label={`8 tuần gần nhất: ${values.join(", ")}`} className={cn("shrink-0", className)}>
+/** Một màu trung tính: đường này vẽ 8 tuần, không phải mức tăng giảm của kỳ, tô đỏ hay xanh theo kỳ là nói sai. */
+const Sparkline = ({ values }: { values: number[] }) => (
+  <svg width="56" height="24" viewBox="0 0 56 24" role="img" aria-label={`8 tuần gần nhất: ${values.join(", ")}`} className="shrink-0 text-muted-foreground">
     <polyline points={sparklinePoints(values, 56, 24)} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" />
   </svg>
 );

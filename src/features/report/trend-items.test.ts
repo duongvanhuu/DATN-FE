@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { changeText, trendRange } from "./trend-items";
+import { biggestMoves, fromTo, percentText, quantityChange, trendRange } from "./trend-items";
 
 const item = (quantity: number, previousQuantity: number) => ({
   productId: 1,
@@ -22,14 +22,26 @@ describe("trendRange", () => {
   });
 });
 
-describe("changeText", () => {
-  it("writes the two numbers instead of a percentage when the base is under 5", () => {
-    expect(changeText(item(115, 2))).toBe("từ 2 lên 115");
-    expect(changeText(item(38, 0))).toBe("từ 0 lên 38");
-    expect(changeText(item(1, 4))).toBe("từ 4 xuống 1");
+describe("how a product's change is written", () => {
+  it("leads with the number of pieces", () => {
+    expect(quantityChange(item(126, 28))).toBe("+98 cái");
+    expect(quantityChange(item(38, 97))).toBe("−59 cái");
+  });
+  it("drops the percentage when the base is under 5, leaving from and to", () => {
+    expect(percentText(item(115, 2))).toBeNull();
+    expect(percentText(item(38, 0))).toBeNull();
+    expect(fromTo(item(115, 2))).toBe("từ 2 lên 115 cái");
+    expect(fromTo(item(1, 4))).toBe("từ 4 xuống 1 cái");
   });
   it("writes a percentage from 5 up", () => {
-    expect(changeText(item(19, 5))).toBe("+280%");
-    expect(changeText(item(38, 97))).toBe("−61%");
+    expect(percentText(item(19, 5))).toBe("+280%");
+    expect(percentText(item(38, 97))).toBe("−61%");
   });
+});
+
+it("lists the biggest moves in pieces first, whichever way they go", () => {
+  const rising = [item(126, 28), item(79, 17), item(14, 2), item(196, 76)];
+  expect(biggestMoves(rising, 3).map((each) => each.quantity - each.previousQuantity)).toEqual([120, 98, 62]);
+  const falling = [item(1, 7), item(196, 434)];
+  expect(biggestMoves(falling, 5).map((each) => each.quantity)).toEqual([196, 1]);
 });
