@@ -32,7 +32,7 @@ export function ProductsTab({ period }: { period: Period }) {
       <div className="grid divide-y rounded-lg bg-card lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:divide-x lg:divide-y-0">
         <Panel
           title="Tiền đến từ đâu"
-          className="rounded-none bg-transparent"
+          className="rounded-none bg-transparent max-lg:min-h-[600px]"
           query={shares}
           isEmpty={({ report }) => report.rows.length === 0}
           empty={NO_SALES}
@@ -71,7 +71,7 @@ export function ProductsTab({ period }: { period: Period }) {
             );
           }}
         </Panel>
-        <Trends period={period} limit={10} />
+        <Trends period={period} limit={10} className="lg:min-h-[680px]" />
       </div>
 
       <Panel title="Từng sản phẩm" query={products} isEmpty={({ report }) => report.rows.length === 0} empty={NO_SALES} className="px-0 [&>:first-child]:px-4" action={products.data && <Download name={`san-pham-${range.from}-${range.to}`} disabled={products.isPlaceholderData} text={() => toTabbedText(products.data.report, "product")} />}>
