@@ -26,7 +26,7 @@ export async function BoardFloor() {
   const [products, links] = await Promise.all([bestSellers("board-mach", 10), childrenOf("board-mach")]);
   return (
     <Floor title="Board mạch, kit phát triển" href="/danh-muc/board-mach" links={links}>
-      <div className="flex overflow-hidden sm:rounded-b-lg">
+      <div className="flex">
         <div className="ring-on-color hidden w-[232px] shrink-0 flex-col bg-primary-dark text-white lg:flex">
           <div className="px-4 pt-4 pb-3">
             <h3 className="font-display text-[26px] leading-[1.15] font-bold">Làm xe tránh vật cản</h3>
@@ -58,7 +58,7 @@ export async function SensorFloor() {
   const [products, links] = await Promise.all([bestSellers("cam-bien", 6), childrenOf("cam-bien")]);
   return (
     <Floor title="Module cảm biến" href="/danh-muc/cam-bien" links={links}>
-      <FloorProducts products={products} className="overflow-hidden sm:rounded-b-lg lg:grid-cols-6" />
+      <FloorProducts products={products} className="lg:grid-cols-6" />
     </Floor>
   );
 }
@@ -77,7 +77,7 @@ export async function PassiveFloor() {
   const links = [...(await childrenOf("dien-tro-tu-dien")), ...(await childrenOf("diode-transistor"))];
   return (
     <Floor title="Điện trở, tụ, diode" href="/danh-muc/dien-tro-tu-dien" links={links}>
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_318px]">
+      <div className="grid divide-y lg:grid-cols-[minmax(0,1fr)_318px] lg:divide-x lg:divide-y-0">
         {tabs.length > 0 && <PriceTable tabs={tabs} />}
         <ResistorReader links={resistors?.all.map(({ label, sku }) => ({ label, href: `/san-pham/${resistors.slug}?sku=${sku}` })) ?? []} />
       </div>

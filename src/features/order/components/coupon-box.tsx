@@ -3,6 +3,7 @@
 import { cn } from "cn";
 import { type FormEvent, useState } from "react";
 
+import { SectionHead } from "@/components/section-head";
 import { Button } from "@/components/ui/button";
 import { CouponSuggestions } from "@/features/promotion/components/coupon-suggestions";
 import type { CouponResult } from "@/lib/api-types";
@@ -21,7 +22,7 @@ export function CouponBox({ code, onChange, result, subtotal }: Props) {
   };
   return (
     <section className="rounded-lg bg-card p-4">
-      <h2 className="mb-2 text-[15px] font-bold">Mã giảm giá</h2>
+      <SectionHead title="Mã giảm giá" className="mb-3" />
       <form onSubmit={apply} className="flex gap-1.5">
         <input
           aria-label="Mã giảm giá"

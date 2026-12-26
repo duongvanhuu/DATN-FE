@@ -22,7 +22,7 @@ export type PriceTab = { label: string; product: string; slug: string; rows: Var
 /** Bảng giá linh kiện bán theo trị số: thêm vào giỏ ngay tại chỗ, không phải mở từng trang. */
 export function PriceTable({ tabs }: { tabs: PriceTab[] }) {
   return (
-    <Tabs.Root defaultValue={tabs[0]?.slug} className="min-w-0 bg-card sm:rounded-b-lg">
+    <Tabs.Root defaultValue={tabs[0]?.slug} className="min-w-0">
       <Tabs.List className="no-scrollbar flex overflow-x-auto border-b">
         {tabs.map((tab) => (
           <Tabs.Tab

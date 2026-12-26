@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { SectionHead } from "@/components/section-head";
 import { Button } from "@/components/ui/button";
 import { Pager } from "@/components/ui/pager";
 import { useMe } from "@/features/account/hooks";
@@ -35,7 +36,7 @@ export function ProductQuestions({ slug, initial, canAsk }: Props) {
 
   return (
     <section id="hoi-dap" className="bg-card px-4 py-4 md:rounded-lg">
-      <h2 className="text-[17px] font-bold">Hỏi đáp{data.meta.totalItems > 0 && ` (${data.meta.totalItems})`}</h2>
+      <SectionHead title={data.meta.totalItems > 0 ? `Hỏi đáp (${data.meta.totalItems})` : "Hỏi đáp"} />
       <div className="mt-2">
         {!canAsk ? (
           <p className="text-muted-foreground">Mặt hàng này đã ngừng bán nên không nhận câu hỏi mới.</p>

@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { ChevronDown } from "lucide-react";
 import { type ReactNode, useState } from "react";
 
+import { SectionHead } from "@/components/section-head";
 import type { Facet } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 
@@ -30,12 +31,15 @@ export function FilterPanel({ facets, counts }: { facets: Facet[]; counts: Filte
   };
   return (
     <div data-pending={isPending} className="text-[13px]">
-      <div className="flex items-center justify-between px-3 py-3 max-lg:hidden">
-        <h2 className="text-sm font-bold">Lọc sản phẩm</h2>
-        <button type="button" onClick={() => update(NO_FILTER)} className="text-xs text-link hover:underline">
-          Bỏ hết
-        </button>
-      </div>
+      <SectionHead
+        title="Lọc sản phẩm"
+        className="mx-3 items-center! py-3 max-lg:hidden"
+        action={
+          <button type="button" onClick={() => update(NO_FILTER)} className="text-xs text-link hover:underline">
+            Bỏ hết
+          </button>
+        }
+      />
       <div className="px-3 pb-2 max-lg:pt-2">
         <Option checked={filter.inStock} onChange={() => update({ inStock: filter.inStock ? null : true })}>
           Chỉ hiện hàng còn trong kho

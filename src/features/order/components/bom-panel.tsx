@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { SectionHead } from "@/components/section-head";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { Button } from "@/components/ui/button";
 import { EmptyList } from "@/components/ui/empty-list";
@@ -73,9 +74,9 @@ function SavedBoms() {
   if (!data) return <div className="h-40 animate-pulse rounded-lg bg-card" />;
   if (data.data.length === 0) return data.meta.page === 1 ? null : <EmptyList meta={data.meta} onFirstPage={() => setPage(1)} title="Chưa có danh sách nào" />;
   return (
-    <section>
-      <h2 className="mb-2 text-base font-bold">Đã tải lên</h2>
-      <ul className="divide-y rounded-lg bg-card">
+    <section className="rounded-lg bg-card">
+      <SectionHead title="Đã tải lên" className="mx-4 pt-4" />
+      <ul className="divide-y">
         {data.data.map((bom) => (
           <SavedBom key={bom.id} {...bom} />
         ))}

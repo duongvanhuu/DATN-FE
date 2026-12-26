@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { SectionHead } from "@/components/section-head";
 import { TicketForm } from "@/features/content/components/ticket-form";
 import { getStore } from "@/features/content/server";
 
@@ -28,11 +29,11 @@ export default async function SupportPage({ searchParams }: Props) {
             <VisitorForm searchParams={searchParams} />
           </Suspense>
           <aside className="rounded-lg bg-card p-4 md:p-5">
-            <h2 className="font-bold">Cần gấp thì gọi</h2>
-            <a href={`tel:${store.hotline}`} className="mt-1 block text-xl font-bold text-primary">
+            <SectionHead title="Cần gấp thì gọi" />
+            <a href={`tel:${store.hotline}`} className="mt-2 block text-xl font-bold text-primary">
               {store.hotline}
             </a>
-            <h2 className="mt-4 font-bold">Có thể xem ngay</h2>
+            <SectionHead title="Có thể xem ngay" className="mt-4" />
             <ul className="mt-1">
               {LINKS.map(({ href, label }) => (
                 <li key={href}>

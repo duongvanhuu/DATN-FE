@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { SectionHead } from "@/components/section-head";
+
 const KEYWORDS = [
   "arduino uno r3", "esp32 devkit v1", "nodemcu", "esp32 cam", "raspberry pi pico", "stm32", "cảm biến dht11", "cảm biến dht22", "hc-sr04", "pir", "adxl345", "ds3231", "rc522",
   "lm2596", "relay", "servo sg90", "ne555", "atmega328p", "điện trở 10k", "điện trở 220", "tụ hoá", "1n4007", "2n2222", "tip122", "led ws2812b", "led 7 đoạn", "lcd 20x4", "breadboard",
@@ -11,8 +13,8 @@ export function About() {
   return (
     <section className="wrap pt-4 max-sm:px-0">
       <div className="bg-card px-4 pt-4 pb-4 text-[13px] leading-relaxed sm:rounded-lg">
-        <h2 className="text-[15px] font-bold">Khách hay tìm</h2>
-        <ul className="mt-1.5 flex flex-wrap gap-y-1 text-muted-foreground max-sm:leading-8">
+        <SectionHead title="Khách hay tìm" />
+        <ul className="mt-2.5 flex flex-wrap gap-y-1 text-muted-foreground max-sm:leading-8">
           {KEYWORDS.map((keyword) => (
             <li key={keyword} className="mr-3 border-r border-line pr-3 last:border-0">
               <Link href={`/tim-kiem?q=${encodeURIComponent(keyword)}`} className="hover:text-primary">
@@ -21,8 +23,8 @@ export function About() {
             </li>
           ))}
         </ul>
-        <h2 className="mt-4 text-base font-bold">Linh kiện điện tử, module và kit cho sinh viên, thợ sửa và xưởng nhỏ</h2>
-        <p className="mt-1 text-foreground-soft">
+        <SectionHead title="Linh kiện điện tử, module và kit cho sinh viên, thợ sửa và xưởng nhỏ" className="mt-4" />
+        <p className="mt-2.5 text-foreground-soft">
           Cửa hàng bán lẻ từ một con điện trở đến cả bộ linh kiện cho đồ án: board Arduino, ESP32, STM32, cảm biến, IC, linh kiện thụ động, nguồn và dụng cụ hàn. Mỗi mặt hàng ghi rõ mã, thông số, số còn trong
           kho và giá theo số lượng.
         </p>

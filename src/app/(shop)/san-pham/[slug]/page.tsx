@@ -5,6 +5,7 @@ import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
+import { SectionHead } from "@/components/section-head";
 import { BuyBox } from "@/features/catalog/components/buy-box";
 import { WishlistText } from "@/features/catalog/components/wishlist-button";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
@@ -100,7 +101,7 @@ async function ProductContent({ params, searchParams }: Props) {
           {product.documents.length > 0 && <Documents documents={product.documents} />}
           {product.descriptionHtml && (
             <section className="bg-card px-4 py-4 md:rounded-lg">
-              <h2 className="text-[17px] font-bold">Mô tả</h2>
+              <SectionHead title="Mô tả" />
               {/* Backend đã lọc mã độc trước khi lưu, xem HtmlCleaner */}
               <div className="rich-text" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
             </section>

@@ -11,9 +11,9 @@ export default function CreditsPage() {
     <>
       <Breadcrumbs steps={[{ name: "Nguồn ảnh" }]} />
       <div className="wrap">
+        <h1 className="mb-3 text-xl font-bold">Nguồn ảnh</h1>
         <div className="rounded-lg bg-card px-5 pt-4 pb-6">
-          <h1 className="text-xl font-bold">Nguồn ảnh</h1>
-          <p className="mt-1 text-muted-foreground">Ảnh sản phẩm mẫu lấy từ Wikimedia Commons, đã cắt vuông và thu nhỏ. Bấm vào tên ảnh để xem bản gốc.</p>
+          <p className="text-muted-foreground">Ảnh sản phẩm mẫu lấy từ Wikimedia Commons, đã cắt vuông và thu nhỏ. Bấm vào tên ảnh để xem bản gốc.</p>
           <ul className="mt-3 grid gap-x-6 gap-y-1.5 text-[13px] md:grid-cols-2">
             {CREDITS.map(({ title, author, license, url }) => (
               <li key={url}>

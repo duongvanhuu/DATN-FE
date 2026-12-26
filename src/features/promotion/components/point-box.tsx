@@ -1,5 +1,6 @@
 "use client";
 
+import { SectionHead } from "@/components/section-head";
 import { QuantityField } from "@/components/ui/quantity-field";
 import type { LoyaltyRules, QuotePoints } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
@@ -27,7 +28,7 @@ export function PointBox({ points: { balance, usable }, wanted, discount, rules,
   const spendAll = () => onChange(balance);
   return (
     <section className="rounded-lg bg-card p-4">
-      <h2 className="mb-2 text-[15px] font-bold">Điểm tích luỹ</h2>
+      <SectionHead title="Điểm tích luỹ" className="mb-3" />
       <label className="flex items-start gap-3">
         <input type="checkbox" checked={used > 0} disabled={usable === 0} onChange={(event) => (event.target.checked ? spendAll() : onChange(0))} className="mt-0.5 size-[18px] accent-primary" />
         <span>

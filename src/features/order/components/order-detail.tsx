@@ -70,6 +70,12 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
   if (!order) return <Skeleton />;
   const { shipment } = order;
   return (
+    <>
+    <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <h1 className="text-xl font-bold">Đơn {code}</h1>
+      <OrderStatus status={order.status} />
+      <span className="text-[13px] text-muted-foreground">Đặt lúc {formatDateTime(order.placedAt)}</span>
+    </div>
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-3">
         <Progress order={order} orderKey={{ code, token }} />
@@ -95,6 +101,7 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
         />
       </div>
     </div>
+    </>
   );
 }
 
@@ -127,12 +134,7 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
 
   return (
     <section aria-label="Tình trạng đơn" className="rounded-lg bg-card p-4 md:p-5">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h1 className="text-lg font-bold">Đơn {code}</h1>
-        <OrderStatus status={status} />
-        <span className="text-[13px] text-muted-foreground">Đặt lúc {formatDateTime(order.placedAt)}</span>
-      </div>
-      <p className="mt-2">{orderMessage(order)}</p>
+      <p>{orderMessage(order)}</p>
       {isCancelRequested(order) && <p className="mt-2 rounded-lg border border-highlight-dark bg-highlight-soft px-3 py-2">Bạn đã xin huỷ đơn, cửa hàng đang xem và sẽ trả lời qua email.</p>}
       {status !== "CANCELLED" && status !== "RETURNED" && <OrderSteps status={status} isPickup={order.fulfillmentType === "PICKUP"} />}
       {openForm === null && (

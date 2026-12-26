@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { SectionHead } from "@/components/section-head";
+
 import type { BundlePart, Document, ProductDetail, SpecValue } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 
@@ -8,7 +10,7 @@ export function BundleContents({ product: { bundleItems, variants } }: { product
   const kits = variants.map((variant) => ({ ...variant, parts: bundleItems.filter((part) => part.bundleVariantId === variant.id) })).filter(({ parts }) => parts.length > 0);
   return (
     <section className="bg-card px-4 pt-4 pb-4 md:rounded-lg">
-      <h2 className="text-[17px] font-bold">Trong bộ có gì</h2>
+      <SectionHead title="Trong bộ có gì" />
       {kits.map(({ id, name, parts }) => (
         <div key={id} className="mt-3">
           {kits.length > 1 && <h3 className="mb-1.5 font-medium">{name}</h3>}
@@ -52,7 +54,7 @@ function Part({ slug, name, variantName, quantity }: BundlePart) {
 export function Specs({ specs }: { specs: SpecValue[] }) {
   return (
     <section className="bg-card px-4 pt-4 pb-4 md:rounded-lg">
-      <h2 className="text-[17px] font-bold">Thông số kỹ thuật</h2>
+      <SectionHead title="Thông số kỹ thuật" />
       <dl className="mt-3 grid border-t border-l sm:grid-cols-2 xl:grid-cols-3">
         {specs.map((spec) => (
           <div key={spec.code} className="border-r border-b px-3 py-2 max-sm:flex max-sm:justify-between max-sm:gap-3">
@@ -76,7 +78,7 @@ const DOCUMENT_TYPES: Record<Document["type"], { label: string; color: string }>
 export function Documents({ documents }: { documents: Document[] }) {
   return (
     <section className="bg-card px-4 pt-4 pb-4 md:rounded-lg">
-      <h2 className="text-[17px] font-bold">Tài liệu</h2>
+      <SectionHead title="Tài liệu" />
       <ul className="mt-3 flex flex-wrap gap-2">
         {documents.map((document) => {
           const { label, color } = DOCUMENT_TYPES[document.type];

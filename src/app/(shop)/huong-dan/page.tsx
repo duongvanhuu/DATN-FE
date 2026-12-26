@@ -32,17 +32,18 @@ export default async function GuidePage() {
   return (
     <>
       <Breadcrumbs steps={[{ name: "Hướng dẫn mua hàng" }]} />
-      <div className="wrap flex flex-col gap-3 md:flex-row md:items-start">
-        <nav aria-label="Các mục hướng dẫn" className="shrink-0 rounded-lg bg-card py-1.5 md:sticky md:top-18 md:w-[222px]">
+      <div className="wrap">
+      <h1 className="mb-3 text-xl font-bold">Hướng dẫn mua hàng</h1>
+      <div className="flex flex-col divide-y rounded-lg bg-card md:flex-row md:items-start md:divide-y-0">
+        <nav aria-label="Các mục hướng dẫn" className="shrink-0 py-1.5 md:sticky md:top-18 md:w-[222px]">
           {SECTIONS.map(({ id, title }) => (
             <a key={id} href={`#${id}`} className="block px-4 py-2 text-[13px] hover:text-primary">
               {title}
             </a>
           ))}
         </nav>
-        <article className="min-w-0 flex-1 rounded-lg bg-card px-5 pt-4 pb-6">
-          <h1 className="text-xl font-bold">Hướng dẫn mua hàng</h1>
-          <div className="rich-text mt-1 max-w-[70ch]">
+        <article className="min-w-0 flex-1 px-5 pt-3 pb-6 md:border-l">
+          <div className="rich-text max-w-[70ch]">
             <p>Mỗi mục dưới đây trả lời một câu hỏi khách hay gặp. Không thấy câu của bạn thì xem mục cuối.</p>
 
             <Part id="tim-hang">
@@ -155,6 +156,7 @@ export default async function GuidePage() {
             </Part>
           </div>
         </article>
+      </div>
       </div>
     </>
   );

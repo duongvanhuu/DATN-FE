@@ -2,6 +2,7 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { RailHead } from "@/components/section-head";
 import { ProductCard } from "@/features/catalog/components/product-card";
 import type { ProductCard as Product } from "@/lib/api-types";
 
@@ -9,13 +10,8 @@ import type { ProductCard as Product } from "@/lib/api-types";
 export function Floor({ title, href, links, children }: { title: string; href: string; links: { name: string; slug: string }[]; children: ReactNode }) {
   return (
     <section aria-label={title} className="wrap pt-4 max-sm:px-0">
-      <div className="flex items-end border-b-2 border-primary">
-        <h2
-          className="ring-on-color shrink-0 bg-primary py-[7px] pr-[34px] pl-4 text-base leading-[22px] font-bold text-white [clip-path:polygon(0_0,calc(100%-20px)_0,100%_100%,0_100%)] sm:rounded-tl-lg"
-        >
-          <Link href={href}>{title}</Link>
-        </h2>
-        <div className="flex h-9 min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden pl-3 text-[13px] whitespace-nowrap max-sm:pr-3">
+      <div className="overflow-hidden bg-card sm:rounded-lg">
+        <RailHead title={title} href={href}>
           {links.map(({ name, slug }) => (
             <Link key={slug} href={`/danh-muc/${slug}`} className="hover:text-primary max-lg:hidden">
               {name}
@@ -25,9 +21,9 @@ export function Floor({ title, href, links, children }: { title: string; href: s
             Xem tất cả
             <ChevronRight size={14} />
           </Link>
-        </div>
+        </RailHead>
+        {children}
       </div>
-      {children}
     </section>
   );
 }

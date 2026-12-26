@@ -29,8 +29,8 @@ export function ResistorReader({ links }: { links: { label: string; href: string
   }
 
   return (
-    <div id="vach-mau" className="flex scroll-mt-4 flex-col gap-3 bg-card px-4 pt-3 pb-4 sm:rounded-b-lg">
-      <h3 className="text-[15px] font-bold">Đọc vạch màu điện trở</h3>
+    <div id="vach-mau" className="flex scroll-mt-4 flex-col gap-3 px-4 pt-3 pb-4">
+      <h3 className="font-display text-[17px] leading-6 font-bold">Đọc vạch màu điện trở</h3>
       <svg role="img" aria-label={`Điện trở có vạch ${bands.map((b) => BANDS[b]?.name.toLowerCase()).join(", ")}`} viewBox="0 0 300 84" className="mx-auto w-full max-w-[340px]">
         <path d="M0 39h300v6H0z" fill="#A9B0B3" />
         <path d="M62 10c14 0 16 7 28 7h120c12 0 14-7 28-7 16 0 24 14 24 32s-8 32-24 32c-14 0-16-7-28-7H90c-12 0-14 7-28 7-16 0-24-14-24-32s8-32 24-32z" fill="#EBD3A4" />

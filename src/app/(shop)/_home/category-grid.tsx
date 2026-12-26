@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { SectionHead } from "@/components/section-head";
+
 import { getCategories } from "@/features/catalog/server";
 
 /** Hai loại đầu của mỗi nhóm, vuốt ngang. Chỉ hiện khi màn hình hẹp, vì máy tính đã có cột danh mục cạnh banner. */
@@ -9,9 +11,7 @@ export async function CategoryGrid() {
   return (
     <section aria-labelledby="danh-muc" className="wrap pt-3 max-sm:px-0 lg:hidden">
       <div className="overflow-hidden bg-card sm:rounded-lg">
-        <h2 id="danh-muc" className="px-4 py-3 text-[15px] font-medium text-muted-foreground uppercase">
-          Danh mục
-        </h2>
+        <SectionHead id="danh-muc" title="Danh mục" className="px-4 pt-3" />
         <ul className="no-scrollbar grid auto-cols-[84px] grid-flow-col grid-rows-2 overflow-x-auto">
           {tiles.map((category) => (
             <li key={category.id} className="shadow-[0_0_0_0.5px_var(--border)]">
