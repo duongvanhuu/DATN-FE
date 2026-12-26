@@ -8,6 +8,7 @@ import type { ProductCard as Product } from "@/lib/api-types";
 import { discountPercent, formatCompact, formatMoney, formatRating } from "@/lib/format";
 
 import { Price } from "./price";
+import { WishlistIcon } from "./wishlist-button";
 
 const ACTION = "ml-auto inline-flex h-[30px] w-8 items-center justify-center rounded-md border border-primary bg-card text-primary hover:bg-primary hover:text-white max-md:size-10";
 
@@ -18,19 +19,22 @@ export function ProductCard({ product, eager = false, className }: { product: Pr
   return (
     <article
       className={cn(
-        "relative flex min-w-0 flex-col bg-card transition-shadow hover:z-10 hover:shadow-[0_0_0_1px_var(--primary),0_4px_14px_rgb(7_80_58/0.14)]",
+        "group/card relative flex min-w-0 flex-col bg-card transition-shadow hover:z-10 hover:shadow-[0_0_0_1px_var(--primary),0_4px_14px_rgb(7_80_58/0.14)]",
         className,
       )}
     >
-      <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block">
-        {product.imageUrl ? (
-          <Image src={product.imageUrl} alt="" width={240} height={240} loading={eager ? "eager" : "lazy"} sizes="(max-width: 768px) 50vw, 200px" className="aspect-square w-full object-cover" />
-        ) : (
-          <span className="block aspect-square bg-muted" />
-        )}
-        {discount > 0 && <span className="absolute top-0 right-0 bg-buy-soft px-1.5 py-0.5 text-xs font-bold text-[#b0170e]">-{discount}%</span>}
-        {!product.inStock && <span className="absolute bottom-2 left-0 rounded-r-full bg-muted-foreground py-0.5 pr-2.5 pl-1.5 text-[11px] font-medium text-white">Hết hàng</span>}
-      </Link>
+      <div className="relative">
+        <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
+          {product.imageUrl ? (
+            <Image src={product.imageUrl} alt="" width={240} height={240} loading={eager ? "eager" : "lazy"} sizes="(max-width: 768px) 50vw, 200px" className="aspect-square w-full object-cover" />
+          ) : (
+            <span className="block aspect-square bg-muted" />
+          )}
+          {discount > 0 && <span className="absolute top-0 right-0 bg-buy-soft px-1.5 py-0.5 text-xs font-bold text-[#b0170e]">-{discount}%</span>}
+          {!product.inStock && <span className="absolute bottom-2 left-0 rounded-r-full bg-muted-foreground py-0.5 pr-2.5 pl-1.5 text-[11px] font-medium text-white">Hết hàng</span>}
+        </Link>
+        <WishlistIcon productId={product.id} name={product.name} />
+      </div>
       <div className="flex flex-1 flex-col px-2.5 pt-2 pb-2.5">
         <h3 className="line-clamp-2 h-9 text-[13px] leading-[18px]">
           <Link href={href} className="hover:text-primary">

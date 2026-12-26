@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { BuyBox } from "@/features/catalog/components/buy-box";
+import { WishlistText } from "@/features/catalog/components/wishlist-button";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { productJsonLd } from "@/features/catalog/product-json-ld";
 import { getOffers, getProduct } from "@/features/catalog/server";
@@ -111,6 +112,7 @@ function Facts({ product }: { product: ProductDetail }) {
       )}
       {product.soldCount > 0 && <span>Đã bán {formatCompact(product.soldCount)}</span>}
       {product.brand && <span>Hãng {product.brand.name}</span>}
+      <WishlistText productId={product.id} name={product.name} />
     </p>
   );
 }
