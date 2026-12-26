@@ -30,7 +30,7 @@ export function FilterBar({ facets, priceCounts, total, searching = false }: { f
     <div data-pending={isPending} className="flex flex-col gap-2 text-[13px]">
       <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto rounded-lg bg-card px-3 py-2">
         <Drawer>
-          <DrawerTrigger className={buttonVariants({ variant: "outline", className: "h-[34px] px-3 text-[13px] lg:hidden" })}>
+          <DrawerTrigger className={buttonVariants({ variant: "outline", className: "px-3 text-[13px] lg:hidden" })}>
             <SlidersHorizontal size={16} />
             Lọc{chips.length > 0 && ` (${chips.length})`}
           </DrawerTrigger>
@@ -56,7 +56,7 @@ export function FilterBar({ facets, priceCounts, total, searching = false }: { f
             aria-pressed={sort === value}
             onClick={() => update({ sort: value })}
             className={cn(
-              "h-[34px] shrink-0 rounded-md border border-[#c9d1cd] px-4 whitespace-nowrap hover:border-primary",
+              "h-[34px] shrink-0 rounded-md max-lg:h-10 border border-[#c9d1cd] px-4 whitespace-nowrap hover:border-primary",
               sort === value && "border-primary bg-primary text-white",
             )}
           >
@@ -77,13 +77,13 @@ export function FilterBar({ facets, priceCounts, total, searching = false }: { f
               type="button"
               onClick={() => update(without)}
               aria-label={`Bỏ lọc ${label}`}
-              className="inline-flex min-h-[30px] items-center gap-1.5 rounded-md border border-primary bg-primary-soft pr-2 pl-3 text-primary-dark"
+              className="inline-flex min-h-[30px] items-center gap-1.5 max-lg:min-h-10 rounded-md border border-primary bg-primary-soft pr-2 pl-3 text-primary-dark"
             >
               {label}
               <X size={13} strokeWidth={2.4} />
             </button>
           ))}
-          <button type="button" onClick={() => update(NO_FILTER)} className="min-h-[30px] px-1 text-link hover:underline">
+          <button type="button" onClick={() => update(NO_FILTER)} className="min-h-[30px] px-1 text-link hover:underline max-lg:min-h-10 max-lg:px-2">
             Bỏ hết
           </button>
         </div>
