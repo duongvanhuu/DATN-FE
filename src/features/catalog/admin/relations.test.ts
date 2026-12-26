@@ -17,6 +17,11 @@ describe("withRelated", () => {
     ]);
   });
 
+  it("builds on a list that is still being saved, so a quick second pick keeps the first", () => {
+    const saving = withRelated([], "ALTERNATIVE", [6]);
+    expect(withRelated(saving, "ACCESSORY", [9]).map((relation) => relation.relatedProductId)).toEqual([6, 9]);
+  });
+
   it("can clear one type without touching the other", () => {
     expect(withRelated(relations, "ACCESSORY", []).map((relation) => relation.relatedProductId)).toEqual([5, 6]);
   });

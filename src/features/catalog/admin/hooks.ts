@@ -66,6 +66,8 @@ function useSaveProductPart<T>(productId: number, save: (value: T) => Promise<Pa
   const queryClient = useQueryClient();
   const refresh = useAfterSave(["admin", "products"]);
   return useMutation<Partial<AdminProduct>, ApiError, T>({
+    // Mỗi lần gửi cả danh sách, nên phải gửi lần lượt: lần trước tới sau thì đè mất lần sau
+    scope: { id: `product-part-${productId}` },
     mutationFn: save,
     onSuccess: (part) => {
       queryClient.setQueryData<AdminProduct>(["admin", "product", productId], (product) => product && { ...product, ...part });

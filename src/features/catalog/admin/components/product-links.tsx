@@ -7,7 +7,7 @@ import { type FormEvent, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { RemovableChip } from "@/components/ui/removable-chip";
 import { Section } from "@/features/account/components/section";
-import type { AdminProduct, RelatedProduct } from "@/lib/api-types";
+import type { AdminProduct, ProductRelation, RelatedProduct } from "@/lib/api-types";
 
 import { useSaveRelations, useSaveTags } from "../hooks";
 import { moveUp, withRelated } from "../relations";
@@ -17,12 +17,15 @@ const MAX_TAGS = 20;
 
 /** Các mục có API riêng, nằm ngoài form sản phẩm và lưu ngay khi bấm. Sản phẩm phải được lưu lần đầu rồi mới có. */
 export function ProductLinks({ product, canWrite }: { product: AdminProduct; canWrite: boolean }) {
+  const { mutate, isPending, variables } = useSaveRelations(product.id);
+  // Hai mục dùng chung một API. Món vừa chọn mà chưa lưu xong thì chưa có trong `product`, tính từ đó là lần lưu sau xoá mất món trước
+  const related = { product, latest: isPending ? variables : product.relations, isPending, onSave: (next: ProductRelation[]) => mutate(next) };
   return (
     <fieldset disabled={!canWrite} className="mt-3 grid gap-3 lg:grid-cols-3 lg:items-start">
       <legend className="sr-only">Nhãn và hàng liên quan</legend>
       <Tags product={product} />
-      <Related product={product} type="ALTERNATIVE" title="Hàng thay thế" note="Khách thấy ngay dưới giá khi món này hết hàng. Chỉ tính một chiều: món kia muốn trỏ lại thì sửa ở trang của nó." />
-      <Related product={product} type="ACCESSORY" title="Phụ kiện đi kèm" note="Đồ khách thường cần thêm, như đế cắm cho IC." />
+      <Related {...related} type="ALTERNATIVE" title="Hàng thay thế" note="Khách thấy ngay dưới giá khi món này hết hàng. Chỉ tính một chiều: món kia muốn trỏ lại thì sửa ở trang của nó." />
+      <Related {...related} type="ACCESSORY" title="Phụ kiện đi kèm" note="Đồ khách thường cần thêm, như đế cắm cho IC." />
     </fieldset>
   );
 }
@@ -56,11 +59,21 @@ function Tags({ product: { id, tags } }: { product: AdminProduct }) {
   );
 }
 
-function Related({ product: { id, relations }, type, title, note }: { product: AdminProduct; type: RelatedProduct["type"]; title: string; note: string }) {
-  const { mutate, isPending } = useSaveRelations(id);
+type RelatedProps = {
+  product: AdminProduct;
+  /** Danh sách mới nhất, tính cả lần lưu đang gửi */
+  latest: ProductRelation[];
+  isPending: boolean;
+  onSave: (relations: ProductRelation[]) => void;
+  type: RelatedProduct["type"];
+  title: string;
+  note: string;
+};
+
+function Related({ product: { id, relations }, latest, isPending, onSave, type, title, note }: RelatedProps) {
   const list = relations.filter((relation) => relation.type === type);
-  const ids = list.map((relation) => relation.relatedProductId);
-  const save = (next: number[]) => mutate(withRelated(relations, type, next));
+  const ids = latest.filter((relation) => relation.type === type).map((relation) => relation.relatedProductId);
+  const save = (next: number[]) => onSave(withRelated(latest, type, next));
   const button = "inline-flex size-8 shrink-0 items-center justify-center rounded-md disabled:opacity-45";
   return (
     <Section title={title} description={note}>
