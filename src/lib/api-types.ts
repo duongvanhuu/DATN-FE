@@ -13541,6 +13541,11 @@ export interface Suggestion {
     products: ProductCard[];
     /** @description Danh mục khớp */
     categories: Crumb[];
+    /**
+     * @description Từ khoá đã sửa lỗi gõ nhầm, để hỏi "Có phải bạn tìm...". Chỉ có khi từ khoá gốc không ra sản phẩm, danh mục nào mà từ khoá đã sửa thì ra
+     * @example arduino
+     */
+    didYouMean: string | null;
 }
 export interface Province {
     /**

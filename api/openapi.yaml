@@ -12725,6 +12725,7 @@ components:
       required:
       - products
       - categories
+      - didYouMean
       properties:
         products:
           type: array
@@ -12736,6 +12737,12 @@ components:
           items:
             $ref: '#/components/schemas/Crumb'
           description: Danh mục khớp
+        didYouMean:
+          type:
+          - string
+          - 'null'
+          description: Từ khoá đã sửa lỗi gõ nhầm, để hỏi "Có phải bạn tìm...". Chỉ có khi từ khoá gốc không ra sản phẩm, danh mục nào mà từ khoá đã sửa thì ra
+          example: arduino
     Province:
       type: object
       required:

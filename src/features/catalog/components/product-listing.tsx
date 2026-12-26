@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format";
 
 import { type Filter, isRefined, type Scope, toProductQuery } from "../filter-params";
 import { getFacets, getFilterCounts, listProducts } from "../server";
+import { DidYouMean } from "./did-you-mean";
 import { FilterBar } from "./filter-bar";
 import { FilterPanel } from "./filter-panel";
 import { Pagination } from "./pagination";
@@ -79,6 +80,7 @@ function EmptyListing({ filter, scope: { q, tag }, firstPage }: { filter: Filter
         </Link>
       }
     >
+      {q && q.length >= 2 && <DidYouMean keyword={q} />}
       {q ? "Thử mã ngắn hơn, ví dụ “dht22” thay cho “cảm biến dht22 3 chân”, hoặc tìm theo nhóm hàng." : "Xem nhóm khác, hoặc gọi cửa hàng để hỏi món bạn cần."}
     </Notice>
   );

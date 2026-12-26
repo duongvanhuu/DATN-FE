@@ -82,7 +82,17 @@ export function SearchBox() {
               <Autocomplete.Empty>
                 <div className="px-4 py-3 empty:hidden">
                   <p className="font-medium">Chưa thấy món nào khớp “{keyword}”</p>
-                  <p className="mt-1 text-[13px] text-muted-foreground">Thử gõ mã in trên thân linh kiện, hoặc bớt vài chữ.</p>
+                  {data?.didYouMean ? (
+                    <p className="mt-1">
+                      Có phải bạn tìm{" "}
+                      <Link href={searchHref(data.didYouMean)} onClick={leave} className="font-bold text-link underline">
+                        {data.didYouMean}
+                      </Link>
+                      ?
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-[13px] text-muted-foreground">Thử gõ mã in trên thân linh kiện, hoặc bớt vài chữ.</p>
+                  )}
                 </div>
               </Autocomplete.Empty>
               <Autocomplete.List>
