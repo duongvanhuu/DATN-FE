@@ -21,7 +21,7 @@ export function About() {
             </li>
           ))}
         </ul>
-        <h1 className="mt-4 text-base font-bold">Linh kiện điện tử, module và kit cho sinh viên, thợ sửa và xưởng nhỏ</h1>
+        <h2 className="mt-4 text-base font-bold">Linh kiện điện tử, module và kit cho sinh viên, thợ sửa và xưởng nhỏ</h2>
         <p className="mt-1 text-foreground-soft">
           Cửa hàng bán lẻ từ một con điện trở đến cả bộ linh kiện cho đồ án: board Arduino, ESP32, STM32, cảm biến, IC, linh kiện thụ động, nguồn và dụng cụ hàn. Mỗi mặt hàng ghi rõ mã, thông số, số còn trong
           kho và giá theo số lượng.

@@ -21,6 +21,8 @@ export default async function HomePage() {
   const store = await getStore();
   return (
     <>
+      {/* Tiêu đề của trang phải đứng trước mấy chục tiêu đề nhóm hàng. Người nhìn màn hình đã có logo và banner nói điều này */}
+      <h1 className="sr-only">{store.name}: linh kiện điện tử, module và kit cho sinh viên, thợ sửa và xưởng nhỏ</h1>
       <Hero />
       <Shortcuts />
       <CategoryGrid />
