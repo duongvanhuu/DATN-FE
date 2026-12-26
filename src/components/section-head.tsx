@@ -23,7 +23,8 @@ export function RailHead({ title, href, className, children }: RailProps) {
       <h2 className="ring-on-color bg-primary py-[7px] pr-[34px] pl-4 text-[17px] leading-[22px] font-bold text-white [clip-path:polygon(0_0,calc(100%-20px)_0,100%_100%,0_100%)]">
         {href ? <Link href={href}>{title}</Link> : title}
       </h2>
-      <div className={cn("flex h-9 min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden px-3 text-[13px] whitespace-nowrap", className)}>{children}</div>
+      {/* Không có gì bên phải thì khỏi dựng ô: nhãn dài ở điện thoại sẽ đẩy ô trống xuống thành một dải trắng */}
+      {children && <div className={cn("flex h-9 min-w-0 flex-1 items-center justify-end gap-4 overflow-hidden px-3 text-[13px] whitespace-nowrap", className)}>{children}</div>}
     </div>
   );
 }
