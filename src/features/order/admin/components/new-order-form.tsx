@@ -30,7 +30,7 @@ import { ChoiceCard } from "../../components/choice-card";
 import { OrderMoney } from "../../components/order-summary";
 import { useQuote } from "../../hooks";
 import { PAYMENT_LABELS } from "../../labels";
-import { createOrder, useRefreshAdmin } from "../hooks";
+import { createOrder, moveOrder, useRefreshAdmin } from "../hooks";
 import { checkLines, itemsOf, lineErrorsOf, type NewOrder, newOrderSchema, type NewOrderValues, type OrderLine, staffMethods, toCreateRequest } from "../new-order";
 
 const quantityId = (variantId: number) => `so-luong-${variantId}`;
@@ -86,6 +86,8 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
   const { formError, submit } = useApiSubmit(setError);
   const [orderKeys] = useState(createOrderKeys);
   const searchRef = useRef<HTMLInputElement>(null);
+  /** Nút nào vừa được bấm: tạo đơn thường, hay tạo rồi giao luôn tại quầy. */
+  const handsOver = useRef(false);
 
   const [customer, setCustomer] = useState(firstCustomer);
   const [lines, setLines] = useState<OrderLine[]>([]);
@@ -102,6 +104,8 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
   const options = staffMethods(paymentOptions(quote ?? undefined, { paymentMethods: methods }, fulfillmentType));
   const usable = options.filter((option) => option.available).map((option) => option.method);
   const method = usable.includes(chosenMethod) ? chosenMethod : usable.at(0);
+  // Khách trả tiền mặt và cầm hàng về ngay tại quầy: tạo đơn và giao được trong một lần bấm
+  const canHandOver = fulfillmentType === "PICKUP" && method === "CASH";
 
   const pickCustomer = (next: CustomerRow) => {
     setCustomer(next);
@@ -124,9 +128,13 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
       searchRef.current?.focus();
       return;
     }
-    if (!line) changeLines([...lines, { item, quantity: "" }]);
+    // Ghi sẵn 1: phần lớn khách tại quầy mua một cái. Bôi đen luôn để gõ số khác là thay được ngay
+    if (!line) changeLines([...lines, { item, quantity: "1" }]);
     // Dòng mới chưa vẽ xong, đợi một nhịp mới đặt con trỏ được
-    requestAnimationFrame(() => document.getElementById(quantityId(item.variantId))?.focus());
+    requestAnimationFrame(() => {
+      const input = document.getElementById(quantityId(item.variantId));
+      if (input instanceof HTMLInputElement) input.select();
+    });
   };
   const changeWarehouse = async (id: number) => {
     if (lines.length === 0) return;
@@ -158,7 +166,17 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
           throw withFormFields(error);
         });
         orderKeys.reset();
-        toast.success(`Đã tạo đơn ${order.code}`);
+        if (handsOver.current) {
+          // Khách đứng ở quầy, trả tiền mặt và cầm hàng về luôn: chạy thay ba bước nhân viên vẫn bấm tay ở trang đơn
+          try {
+            for (const to of ["CONFIRMED", "PACKED", "DELIVERED"] as const) await moveOrder(order.code, { to });
+            toast.success(`Đã tạo đơn ${order.code} và giao cho khách`);
+          } catch {
+            toast.warning(`Đã tạo đơn ${order.code} nhưng chưa ghi giao xong. Bấm tiếp các bước ở trang đơn.`);
+          }
+        } else {
+          toast.success(`Đã tạo đơn ${order.code}`);
+        }
         onCreated(order.code);
         await refresh();
       },
@@ -213,8 +231,17 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
               <p className="text-muted-foreground">{itemsOf(lines).length === 0 ? "Thêm món và số lượng để tính tiền." : fulfillmentType === "PICKUP" ? "Chọn cửa hàng khách tới lấy để tính tiền." : "Chọn nơi giao để tính phí giao hàng."}</p>
             )}
             <FormError>{formError ?? quoteQuery.error?.message}</FormError>
-            <Button type="submit" size="lg" disabled={isSubmitting}>
-              {isSubmitting ? "Đang tạo đơn" : "Tạo đơn"}
+            {/* Ref chỉ để hàm gửi form biết nút nào vừa được bấm; chữ trên nút không đọc nó */}
+            {canHandOver && (
+              <>
+                <Button type="submit" size="lg" disabled={isSubmitting} onClick={() => (handsOver.current = true)}>
+                  {isSubmitting ? "Đang tạo đơn" : "Tạo đơn và giao ngay"}
+                </Button>
+                <p className="-mt-1 text-[13px] text-muted-foreground">Dùng khi khách đã trả tiền mặt và cầm hàng về. Đơn được ghi là đã giao, hàng trừ kho ngay.</p>
+              </>
+            )}
+            <Button type="submit" size="lg" variant={canHandOver ? "plain" : "default"} disabled={isSubmitting} onClick={() => (handsOver.current = false)}>
+              {isSubmitting && !canHandOver ? "Đang tạo đơn" : "Tạo đơn"}
             </Button>
           </section>
         </aside>
