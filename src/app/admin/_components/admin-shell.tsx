@@ -10,9 +10,13 @@ import { Logo } from "@/components/logo";
 import { Notice } from "@/components/notice";
 import { buttonVariants } from "@/components/ui/button";
 import { useLogout, useRequiredMe } from "@/features/account/hooks";
+import { NotificationBell } from "@/features/content/admin/components/notification-bell";
+import { useTodo } from "@/features/report/hooks";
+import { formatNumber } from "@/lib/format";
 
 import { allowedGroups } from "./admin-links";
 import { rememberList } from "./back-to-list";
+import { menuCounts } from "./menu-counts";
 
 /** Khung trang quản trị. Chặn khách hàng, và chặn nhân viên chưa bật xác thực 2 bước vì backend cũng từ chối họ. */
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -42,6 +46,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
   ) : null;
 
   const hasMenu = Boolean(me) && !blocked;
+  const canCount = hasMenu && me!.permissions.includes("dashboard.view");
+  const { data: todo, refetch: recount } = useTodo(canCount);
+  // Vừa xử lý xong một việc rồi sang trang khác thì số trên menu phải theo kịp, không đợi tới lượt tự tải lại
+  useEffect(() => {
+    if (canCount) void recount();
+  }, [pathname, canCount, recount]);
+  const counts = todo ? menuCounts(todo) : {};
   // Menu dài hơn màn hình laptop: mở trang nào thì cuộn menu cho mục của trang đó nằm giữa, không thì không thấy mình đang ở đâu
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -71,7 +82,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <Logo tagline={false} />
         </Link>
         <span className="rounded-sm bg-primary-dark px-2 py-0.5 text-xs max-sm:hidden">Quản trị</span>
-        <span className="ml-auto flex items-center gap-4 text-[13px]">
+        <span className="ml-auto flex items-center gap-4 text-[13px] max-sm:gap-3">
+          {hasMenu && <NotificationBell />}
           <Link href="/admin/huong-dan" className="hover:underline">
             Hướng dẫn
           </Link>
@@ -110,9 +122,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         href={href}
                         aria-current={isCurrent ? "page" : undefined}
                         onClick={() => setMenuOpen(false)}
-                        className={cn("rounded-md px-3 py-2.5 hover:text-primary lg:rounded-none lg:px-5 lg:py-2", isCurrent && "bg-primary-soft font-bold text-primary")}
+                        className={cn("flex items-center justify-between gap-2 rounded-md px-3 py-2.5 hover:text-primary lg:rounded-none lg:px-5 lg:py-2", isCurrent && "bg-primary-soft font-bold text-primary")}
                       >
                         {label}
+                        {!!counts[href] && (
+                          <span className="min-w-6 rounded-full bg-primary px-1.5 text-center text-xs leading-5 font-bold text-white tabular-nums">
+                            {formatNumber(counts[href])}
+                            <span className="sr-only"> việc đang chờ</span>
+                          </span>
+                        )}
                       </Link>
                     );
                   })}
