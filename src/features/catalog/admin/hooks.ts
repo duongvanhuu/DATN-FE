@@ -34,11 +34,13 @@ export type ProductQuery = NonNullable<paths["/admin/products"]["get"]["paramete
 
 /* Sản phẩm */
 
-export const useAdminProducts = (query: ProductQuery) =>
+/** @param enabled ô tìm chưa gõ gì thì khỏi hỏi */
+export const useAdminProducts = (query: ProductQuery, enabled = true) =>
   useQuery<{ data: AdminProductRow[]; meta: PageMeta }, ApiError>({
     queryKey: ["admin", "products", query],
     queryFn: () => unwrap(api.GET("/admin/products", { params: { query } })),
     placeholderData: keepPreviousData,
+    enabled,
   });
 
 /** Không có mã là đang thêm mới, không có gì để tải. */

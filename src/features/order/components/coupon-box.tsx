@@ -3,13 +3,14 @@
 import { type FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { CouponSuggestions } from "@/features/promotion/components/coupon-suggestions";
 import type { CouponResult } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 
-type Props = { code: string; onChange: (code: string) => void; result: CouponResult | null | undefined };
+type Props = { code: string; onChange: (code: string) => void; result: CouponResult | null | undefined; subtotal: number };
 
 /** Mỗi đơn dùng một mã. Backend chỉ biết mã có dùng được không khi đã có nơi nhận, vì có mã giảm phí giao. */
-export function CouponBox({ code, onChange, result }: Props) {
+export function CouponBox({ code, onChange, result, subtotal }: Props) {
   const [typed, setTyped] = useState("");
   const apply = (event: FormEvent) => {
     event.preventDefault();
@@ -52,6 +53,8 @@ export function CouponBox({ code, onChange, result }: Props) {
           </Button>
         </div>
       )}
+      {/* Đang dùng một mã rồi thì thôi gợi ý. Mã bị từ chối thì gợi ý lại để đổi */}
+      {(!code || result?.applied === false) && <CouponSuggestions subtotal={subtotal} onPick={onChange} />}
     </section>
   );
 }

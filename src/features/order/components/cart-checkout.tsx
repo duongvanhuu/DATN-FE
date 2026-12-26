@@ -151,7 +151,7 @@ function CheckoutForm({ cart, me, addresses, store }: { cart: Cart; me: Me | und
           </form>
         </div>
         <aside className="flex flex-col gap-2.5 lg:sticky lg:top-2.5">
-          <CouponBox code={couponCode} onChange={setCouponCode} result={quote?.coupon} />
+          <CouponBox code={couponCode} onChange={setCouponCode} result={quote?.coupon} subtotal={cart.subtotal} />
           <section aria-label="Tổng tiền" className="flex flex-col gap-3 rounded-lg bg-card p-4">
             <OrderTotal lines={lines} subtotal={cart.subtotal} quote={quote} isPickup={isPickup} isStale={isCalculating} />
             <Consent />
