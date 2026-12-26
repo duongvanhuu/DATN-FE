@@ -67,6 +67,14 @@
   --radius-xl: 6px;
 
   --shadow-pop: 0 10px 26px rgb(7 50 36 / 0.22);
+
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --animate-bump: bump 300ms var(--ease-snap);
+  @keyframes bump {
+    40% {
+      scale: 1.35;
+    }
+  }
 }
 
 @layer base {

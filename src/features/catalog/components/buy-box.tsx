@@ -1,14 +1,13 @@
 "use client";
 
 import { cn } from "cn";
-import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { QuantityField } from "@/components/ui/quantity-field";
-import { useAddToCart } from "@/features/order/components/add-to-cart-button";
+import { AddToCartLabel, useAddToCart } from "@/features/order/components/add-to-cart-button";
 import type { ProductDetail, Variant, VariantOffer } from "@/lib/api-types";
 import { discountPercent, formatMoney, formatNumber } from "@/lib/format";
 import { toValidQuantity } from "@/lib/quantity";
@@ -27,7 +26,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
     initialOffers,
   );
   const [typed, setTyped] = useState(1);
-  const { addToCart, isPending } = useAddToCart();
+  const { addToCart, isPending, addedId } = useAddToCart();
   const router = useRouter();
   const [buttons, setButtons] = useState<HTMLElement | null>(null);
   const isPassed = useScrolledPast(buttons);
@@ -92,8 +91,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
           </div>
           <div ref={setButtons} className="flex gap-2 max-md:hidden">
             <Button variant="outline" className="h-[50px] flex-1 text-[15px]" disabled={!canBuy} onClick={() => addToCart(item)}>
-              <ShoppingCart size={20} />
-              Thêm vào giỏ
+              <AddToCartLabel isAdded={addedId === variant.id} />
             </Button>
             <Button variant="buy" className="h-[50px] flex-[1.2] flex-col gap-0 text-base leading-tight font-bold" disabled={!canBuy} onClick={buyNow}>
               Mua ngay
@@ -115,13 +113,13 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
         </div>
       )}
 
-      {isSellable && <StickyBar product={product} variant={variant} total={total} disabled={!canBuy} isPassed={isPassed} onAdd={() => addToCart(item)} onBuy={buyNow} />}
+      {isSellable && <StickyBar product={product} variant={variant} total={total} disabled={!canBuy} isAdded={addedId === variant.id} isPassed={isPassed} onAdd={() => addToCart(item)} onBuy={buyNow} />}
     </section>
   );
 }
 
 /** Điện thoại luôn có thanh mua ở đáy. Máy tính chỉ hiện khi khách đã cuộn qua hai nút ở trên. */
-function StickyBar({ product, variant, total, disabled, isPassed, onAdd, onBuy }: { product: ProductDetail; variant: Variant; total: string; disabled: boolean; isPassed: boolean; onAdd: () => void; onBuy: () => void }) {
+function StickyBar({ product, variant, total, disabled, isAdded, isPassed, onAdd, onBuy }: { product: ProductDetail; variant: Variant; total: string; disabled: boolean; isAdded: boolean; isPassed: boolean; onAdd: () => void; onBuy: () => void }) {
   const image = product.images[0];
   return (
     <div role="region" aria-label="Mua nhanh" className={cn("fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(7_50_36/0.14)]", !isPassed && "md:hidden")}>
@@ -134,9 +132,8 @@ function StickyBar({ product, variant, total, disabled, isPassed, onAdd, onBuy }
             {total}
           </span>
         </p>
-        <Button variant="outline" className="h-[54px] flex-1 rounded-none border-0 bg-primary-soft text-[15px] md:h-11 md:flex-none md:rounded-md md:border md:bg-card" disabled={disabled} onClick={onAdd}>
-          <ShoppingCart size={20} />
-          Thêm vào giỏ
+        <Button variant="outline" className="h-[54px] flex-1 rounded-none border-0 bg-primary-soft text-[15px] md:h-11 md:w-40 md:flex-none md:rounded-md md:border md:bg-card" disabled={disabled} onClick={onAdd}>
+          <AddToCartLabel isAdded={isAdded} />
         </Button>
         <Button variant="buy" className="h-[54px] flex-[1.2] flex-col gap-0 rounded-none text-[15px] leading-tight font-bold md:h-11 md:w-44 md:flex-none md:rounded-md" disabled={disabled} onClick={onBuy}>
           Mua ngay

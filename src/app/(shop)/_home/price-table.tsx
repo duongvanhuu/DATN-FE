@@ -1,6 +1,7 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
+import { Check } from "lucide-react";
 import Link from "next/link";
 import { type FormEvent } from "react";
 
@@ -50,7 +51,7 @@ export function PriceTable({ tabs }: { tabs: PriceTab[] }) {
 
 function Rows({ tab }: { tab: PriceTab }) {
   const { data: offers } = useOffers(tab.rows.map((v) => v.id));
-  const { addToCart, isPending } = useAddToCart();
+  const { addToCart, isPending, addedId } = useAddToCart();
   // Mốc sỉ của các trị số trong cùng một sản phẩm giống nhau, lấy của dòng đầu làm tên cột
   const steps = tab.rows[0]?.tiers.map((t) => t.minQuantity) ?? [];
 
@@ -113,8 +114,8 @@ function Rows({ tab }: { tab: PriceTab }) {
                       defaultValue={variant.tiers[0]?.minQuantity ?? variant.minOrderQty}
                       className="h-7 w-[62px] rounded-md border border-input px-2 text-right max-sm:h-9"
                     />
-                    <Button type="submit" size="sm" className="h-7 max-sm:h-9" disabled={isPending || offer?.isSellable === false}>
-                      Thêm
+                    <Button type="submit" size="sm" className="h-7 w-[62px] max-sm:h-9" disabled={isPending || offer?.isSellable === false}>
+                      {addedId === variant.id ? <Check size={16} strokeWidth={2.4} aria-label="Đã thêm" /> : "Thêm"}
                     </Button>
                   </form>
                 </td>
