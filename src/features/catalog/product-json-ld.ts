@@ -3,7 +3,10 @@ import { SITE_URL } from "@/lib/site-url";
 
 const absolute = (url: string) => (url.startsWith("/") ? SITE_URL + url : url);
 
-/** Dữ liệu cho Google hiện giá, sao và tình trạng hàng ngay ở kết quả tìm kiếm. Nhiều loại thì gom vào một ProductGroup. */
+/**
+ * Dữ liệu cho Google hiện giá và tình trạng hàng ngay ở kết quả tìm kiếm. Không khai điểm đánh giá: web chưa có phần đánh giá, mà Google
+ * chỉ nhận điểm khi trang có đánh giá thật để đọc. Nhiều loại thì gom vào một ProductGroup.
+ */
 export function productJsonLd(product: ProductDetail, offers: VariantOffer[]) {
   const url = `${SITE_URL}/san-pham/${product.slug}`;
   const images = product.images.map((image) => absolute(image.url));
@@ -31,9 +34,6 @@ export function productJsonLd(product: ProductDetail, offers: VariantOffer[]) {
     image: images,
     ...(product.shortDescription && { description: product.shortDescription }),
     ...(product.brand && { brand: { "@type": "Brand", name: product.brand.name } }),
-    ...(product.ratingCount > 0 && {
-      aggregateRating: { "@type": "AggregateRating", ratingValue: product.ratingAvg, reviewCount: product.ratingCount },
-    }),
   };
 
   const [first] = product.variants;

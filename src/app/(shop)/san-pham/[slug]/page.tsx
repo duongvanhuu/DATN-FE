@@ -118,10 +118,12 @@ function Facts({ product }: { product: ProductDetail }) {
   return (
     <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-0.5 text-[13px] text-muted-foreground">
       {product.ratingCount > 0 && (
+        // Chỉ có điểm, không ghi "2.733 đánh giá": web chưa có phần đánh giá, ghi số lượt là mời khách đi tìm thứ không có
         <span className="inline-flex items-center gap-1">
+          <span className="sr-only">Điểm </span>
           <b className="text-foreground">{formatRating(product.ratingAvg)}</b>
-          <Star size={13} className="fill-[#f5a300] text-[#f5a300]" aria-label="sao" />
-          {formatNumber(product.ratingCount)} đánh giá
+          <Star size={13} className="fill-[#f5a300] text-[#f5a300]" aria-hidden="true" />
+          <span className="sr-only">trên 5 sao</span>
         </span>
       )}
       {product.soldCount > 0 && <span>Đã bán {formatCompact(product.soldCount)}</span>}
