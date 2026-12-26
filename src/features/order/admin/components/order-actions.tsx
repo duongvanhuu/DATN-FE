@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ConfirmButton, ConfirmDialog } from "@/components/ui/confirm-button";
@@ -28,8 +28,19 @@ export function OrderActions({ order }: { order: AdminOrder }) {
     setClosedForm(openForm);
     setOpenForm(null);
   };
-  const move = (to: TransitionRequest["to"], reason?: string) =>
+  // Bước cuối xong thì nút bước biến mất. Đưa tiêu điểm về khung này, không để người dùng bàn phím rơi về đầu trang
+  const sectionRef = useRef<HTMLElement>(null);
+  const hasMoved = useRef(false);
+  useEffect(() => {
+    if (!hasMoved.current) return;
+    // Đợi một nhịp: hộp hỏi lại của bước "đã giao" còn đang đóng và trả tiêu điểm, xét ngay thì chưa biết tiêu điểm có rơi không
+    const timer = setTimeout(() => document.activeElement === document.body && sectionRef.current?.focus(), 300);
+    return () => clearTimeout(timer);
+  }, [order.status]);
+  const move = (to: TransitionRequest["to"], reason?: string) => {
+    hasMoved.current = true;
     action.mutate({ run: () => moveOrder(code, { to, version, reason: reason || undefined }), done: `${code}: ${ORDER_STATUS[to].toLowerCase()}` }, { onSettled: closeForm });
+  };
 
   const step = mainStep(order);
   const isBusy = action.isPending;
@@ -39,7 +50,7 @@ export function OrderActions({ order }: { order: AdminOrder }) {
   if (!step && !canCancel && !canFail && !canComplete && !order.cancelRequestedAt) return null;
 
   return (
-    <section aria-label="Xử lý đơn" className="flex flex-col gap-3 rounded-lg bg-card p-4">
+    <section ref={sectionRef} tabIndex={-1} aria-label="Xử lý đơn" className="flex flex-col gap-3 rounded-lg bg-card p-4">
       {order.cancelRequestedAt && (
         <div className="rounded-lg border border-highlight-dark bg-highlight-soft p-3">
           <p>

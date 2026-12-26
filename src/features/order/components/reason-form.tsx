@@ -29,7 +29,16 @@ export function ReasonForm({ title, description, suggestions, confirmLabel, isBu
     onConfirm(reason.trim());
   };
   return (
-    <form ref={focusOnMount} tabIndex={-1} onSubmit={onSubmit} noValidate aria-label={title} className="flex flex-col gap-3 rounded-lg border border-buy p-4">
+    <form
+      ref={focusOnMount}
+      tabIndex={-1}
+      onSubmit={onSubmit}
+      // Esc là "thôi", như mọi hộp hỏi lại khác trên web
+      onKeyDown={(event) => event.key === "Escape" && onClose()}
+      noValidate
+      aria-label={title}
+      className="flex flex-col gap-3 rounded-lg border border-buy p-4"
+    >
       <div>
         <h3 className="font-bold">{title}</h3>
         <p className="text-[13px] text-muted-foreground">{description}</p>
