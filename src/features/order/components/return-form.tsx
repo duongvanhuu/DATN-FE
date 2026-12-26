@@ -73,6 +73,7 @@ export function ReturnForm({ order, orderKey, onClose }: { order: Order; orderKe
                 value={quantities[item.id] ?? 0}
                 max={item.returnableQuantity}
                 rule={{ minOrderQty: 0, orderMultiple: 1 }}
+                live
                 onChange={(quantity) => {
                   setQuantities({ ...quantities, [item.id]: quantity });
                   setErrors({ ...errors, items: undefined });
