@@ -86,6 +86,9 @@ export function ProductCard({ product, eager = false, morphs = false, className 
   );
 }
 
+/** Khung chờ cũng dùng lưới này để đúng số cột. */
+export const GRID = "grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(178px,1fr))] sm:gap-2";
+
 const ON_FILTER = { loc: "the-hang", default: "none" };
 
 /**
@@ -94,7 +97,7 @@ const ON_FILTER = { loc: "the-hang", default: "none" };
  */
 export function ProductGrid({ products, eagerCount = 0, isListing = false, className }: { products: Product[]; eagerCount?: number; isListing?: boolean; className?: string }) {
   return (
-    <div className={cn("grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(178px,1fr))] sm:gap-2", className)}>
+    <div className={cn(GRID, className)}>
       {products.map((product, i) => {
         const card = <ProductCard key={product.id} product={product} eager={i < eagerCount} morphs={isListing} className="overflow-hidden rounded-md" />;
         if (!isListing) return card;

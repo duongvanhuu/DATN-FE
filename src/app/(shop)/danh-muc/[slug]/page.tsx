@@ -4,12 +4,21 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { CategorySkeleton, type KnownCategories } from "@/features/catalog/components/category-skeleton";
 import { ListingSkeleton, ProductListing } from "@/features/catalog/components/product-listing";
 import { isRefined, linkTo, loadFilter } from "@/features/catalog/filter-params";
 import { getCategories, getCategory } from "@/features/catalog/server";
 import { movedOrNotFound } from "@/features/content/server";
+import type { CategoryNode } from "@/lib/api-types";
 
 type Props = PageProps<"/danh-muc/[slug]">;
+
+const withChildren = (tree: CategoryNode[]): CategoryNode[] => tree.flatMap((category) => [category, ...withChildren(category.children)]);
+
+/** Dựng sẵn phần đầu của mọi danh mục, để mở thẳng link là thấy ngay tên nhóm. */
+export async function generateStaticParams() {
+  return withChildren(await getCategories()).map(({ slug }) => ({ slug }));
+}
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ slug }, filter] = await Promise.all([params, loadFilter(searchParams)]);
@@ -23,16 +32,30 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-export default function CategoryPage({ params, searchParams }: Props) {
+export default async function CategoryPage({ params, searchParams }: Props) {
+  const known = await getKnownCategories();
   return (
-    <Suspense fallback={<ListingSkeleton />}>
+    <Suspense
+      fallback={
+        <>
+          <CategorySkeleton known={known} />
+          <ListingSkeleton />
+        </>
+      }
+    >
       <CategoryContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
+/** Cây danh mục không có mô tả nên phải hỏi từng danh mục. Các câu trả lời đều đã có trong cache từ lúc dựng sẵn trang. */
+async function getKnownCategories(): Promise<KnownCategories> {
+  const all = await Promise.all(withChildren(await getCategories()).map(({ slug }) => getCategory(slug)));
+  return Object.fromEntries(all.flatMap((c) => (c ? [[c.slug, { name: c.name, description: c.description, hasChildren: c.children.length > 0 }]] : [])));
+}
+
 async function CategoryContent({ params, searchParams }: Props) {
-  const [{ slug }, filter] = await Promise.all([params, loadFilter(searchParams)]);
+  const { slug } = await params;
   const category = (await getCategory(slug)) ?? (await movedOrNotFound(`/danh-muc/${slug}`, searchParams));
   const parents = category.breadcrumbs.filter((crumb) => crumb.slug !== slug);
   return (
@@ -46,16 +69,20 @@ async function CategoryContent({ params, searchParams }: Props) {
         </div>
       </div>
       <Suspense fallback={<ListingSkeleton />}>
-        <ProductListing path={`/danh-muc/${slug}`} scope={{ category: slug }} filter={filter} />
+        <CategoryProducts slug={slug} searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
+/** Tách riêng vì chỉ phần này phụ thuộc bộ lọc trên URL, phần đầu trang không phải chờ theo. */
+async function CategoryProducts({ slug, searchParams }: { slug: string } & Pick<Props, "searchParams">) {
+  return <ProductListing path={`/danh-muc/${slug}`} scope={{ category: slug }} filter={await loadFilter(searchParams)} />;
+}
+
 /** Ô danh mục con có ảnh. Ảnh chỉ có trong cây danh mục nên phải tìm lại nhánh ở đó. */
 async function SubCategories({ slug }: { slug: string }) {
-  const all = (await getCategories()).flatMap((c) => [c, ...c.children]);
-  const children = all.find((c) => c.slug === slug)?.children ?? [];
+  const children = withChildren(await getCategories()).find((c) => c.slug === slug)?.children ?? [];
   return (
     <ul className="no-scrollbar mt-3 flex gap-2 overflow-x-auto lg:flex-wrap">
       {children.map((child) => (

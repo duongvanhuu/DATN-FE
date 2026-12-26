@@ -14,7 +14,16 @@ export default function SearchPage({ searchParams }: Props) {
   return (
     <>
       <Breadcrumbs steps={[{ name: "Tìm kiếm" }]} />
-      <Suspense fallback={<ListingSkeleton />}>
+      <Suspense
+        fallback={
+          <>
+            <div className="wrap" aria-hidden="true">
+              <div className="my-1 h-5 w-56 animate-pulse rounded-sm bg-border" />
+            </div>
+            <ListingSkeleton />
+          </>
+        }
+      >
         <Results searchParams={searchParams} />
       </Suspense>
     </>

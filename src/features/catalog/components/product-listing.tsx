@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import Link from "next/link";
 
 import { Notice } from "@/components/notice";
@@ -10,7 +11,7 @@ import { getFacets, getPriceCounts, listProducts } from "../server";
 import { FilterBar } from "./filter-bar";
 import { FilterPanel } from "./filter-panel";
 import { Pagination } from "./pagination";
-import { ProductGrid } from "./product-card";
+import { GRID, ProductGrid } from "./product-card";
 
 /** Cột lọc, thanh sắp xếp, lưới hàng, số trang. Dùng chung cho trang danh mục và trang tìm kiếm. */
 export async function ProductListing({ path, scope, filter }: { path: string; scope: Scope; filter: Filter }) {
@@ -88,10 +89,11 @@ export function ListingSkeleton() {
     <div className="wrap flex gap-3 pt-3" aria-hidden="true">
       <div className="hidden h-[600px] w-[222px] shrink-0 rounded-lg bg-card lg:block" />
       <div className="flex-1">
-        <div className="flex h-[50px] items-center rounded-lg bg-card px-4">
+        <div className="flex h-14 items-center rounded-lg bg-card px-4 lg:h-[50px]">
           <LoadingBands label="Đang tải hàng…" />
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-2 lg:grid-cols-5">
+        <div className="mt-2 h-[19.5px] lg:hidden" />
+        <div className={cn(GRID, "mt-2 lg:grid-cols-5")}>
           {Array.from({ length: 10 }, (_, i) => (
             <div key={i} className="h-[346px] rounded-md bg-card" />
           ))}
