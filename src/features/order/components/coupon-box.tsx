@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { type FormEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -37,18 +38,24 @@ export function CouponBox({ code, onChange, result, subtotal }: Props) {
         </Button>
       </form>
       {code && (
-        <div className="mt-2 flex items-center justify-between gap-3 rounded-md border border-primary bg-primary-soft px-3 py-2">
+        // Chỉ viền xanh khi backend đã nhận mã. Chưa có nơi nhận thì chưa ai kiểm tra, không được trông như đã dùng được
+        <div
+          className={cn(
+            "mt-2 flex items-center justify-between gap-3 rounded-md border px-3 py-2",
+            !result ? "border-dashed border-input bg-muted" : result.applied ? "border-primary bg-primary-soft" : "border-buy bg-buy-soft",
+          )}
+        >
           <div role="status" className="min-w-0 text-[13px]">
             <b>{code}</b>
             {!result ? (
-              <span className="block text-muted-foreground">Chọn nơi nhận hàng để biết được giảm bao nhiêu</span>
+              <span className="block text-muted-foreground">Chưa kiểm tra mã. Chọn nơi nhận hàng để biết mã có dùng được không.</span>
             ) : result.applied ? (
               <span className="block text-primary">Đang dùng, bớt {formatMoney(result.discount)}</span>
             ) : (
               <span className="block text-buy">{result.reason ?? "Mã này không dùng được cho đơn này"}</span>
             )}
           </div>
-          <Button variant="outline" size="sm" onClick={() => onChange("")}>
+          <Button variant="outline" size="sm" className="max-md:h-10 max-md:px-4" onClick={() => onChange("")}>
             Bỏ
           </Button>
         </div>
