@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { getCategories, getProduct, listProducts } from "@/features/catalog/server";
+import { formatMoney } from "@/lib/format";
 
 import { Floor, FloorProducts } from "./floor";
 import { PriceFrom } from "./price-from";
@@ -12,18 +13,40 @@ const bestSellers = async (category: string, size: number) => (await listProduct
 
 const childrenOf = async (slug: string) => (await getCategories()).find((category) => category.slug === slug)?.children ?? [];
 
-/** Các phần cần có của một xe tránh vật cản, mỗi dòng dẫn tới nhóm hàng tương ứng. */
+/**
+ * Đúng các món để lắp một xe tránh vật cản. Món nào cửa hàng ẩn hoặc ngừng bán thì dòng đó trỏ về nhóm hàng.
+ * Bộ linh kiện của bài hướng dẫn nên ghi thẳng trong mã, giống banner.
+ */
 const ROBOT_PARTS = [
-  { name: "Board Arduino", category: "arduino" },
-  { name: "Cảm biến siêu âm", category: "khoang-cach-chuyen-dong" },
-  { name: "Servo", category: "servo" },
-  { name: "Breadboard", category: "breadboard" },
-  { name: "Dây cắm", category: "day-cam" },
-  { name: "Mạch hạ áp", category: "mach-ha-ap" },
+  { name: "Arduino Uno R3", slug: "arduino-uno-r3-chip-cam-dip-atmega328p", category: "arduino" },
+  { name: "Siêu âm HC-SR04", slug: "cam-bien-sieu-am-do-khoang-cach-hc-sr04", category: "khoang-cach-chuyen-dong" },
+  { name: "Servo SG90", slug: "dong-co-servo-sg90-kem-canh-tay-nhua-va-oc", category: "servo" },
+  { name: "Breadboard 830 lỗ", slug: "breadboard-830-lo-mb-102-nhua-trong", category: "breadboard" },
+  { name: "Dây cắm 40 sợi", slug: "day-cam-breadboard-20-cm-bo-40-soi", category: "day-cam" },
+  { name: "Hạ áp LM2596", slug: "mach-ha-ap-lm2596-3-a-chinh-ap-ra-bang-bien-tro", category: "mach-ha-ap" },
 ];
 
+const robotParts = () =>
+  Promise.all(
+    ROBOT_PARTS.map(async (part) => {
+      const product = await getProduct(part.slug);
+      return { ...part, product: product?.status === "ACTIVE" ? product : null };
+    }),
+  );
+
+/** Mã các món đã hiện ở ba tầng, để "Gợi ý hôm nay" không lặp lại. Các câu hỏi này đã có trong cache của từng tầng. */
+export async function shownOnFloors(): Promise<Set<number>> {
+  const [boards, sensors, passives, parts] = await Promise.all([
+    bestSellers("board-mach", BOARDS),
+    bestSellers("cam-bien", SENSORS),
+    Promise.all(PASSIVES.map(({ category }) => tabProduct(category))),
+    robotParts(),
+  ]);
+  return new Set([...boards, ...sensors, ...passives, ...parts.map(({ product }) => product)].flatMap((product) => (product ? [product.id] : [])));
+}
+
 export async function BoardFloor() {
-  const [products, links] = await Promise.all([bestSellers("board-mach", 10), childrenOf("board-mach")]);
+  const [products, links, parts] = await Promise.all([bestSellers("board-mach", BOARDS), childrenOf("board-mach"), robotParts()]);
   return (
     <Floor title="Board mạch, kit phát triển" href="/danh-muc/board-mach" links={links}>
       <div className="flex">
@@ -31,11 +54,18 @@ export async function BoardFloor() {
           <div className="px-4 pt-4 pb-3">
             <h3 className="font-display text-[26px] leading-[1.15] font-bold">Làm xe tránh vật cản</h3>
             <ul className="mt-1.5 text-[13px]">
-              {ROBOT_PARTS.map(({ name, category }) => (
-                <li key={category} className="border-b border-white/20">
-                  <Link href={`/danh-muc/${category}`} className="flex justify-between gap-2 py-[5px] hover:underline">
+              {parts.map(({ name, slug, category, product }) => (
+                <li key={slug} className="border-b border-white/20">
+                  <Link href={product ? `/san-pham/${slug}` : `/danh-muc/${category}`} className="flex justify-between gap-2 py-[5px] hover:underline">
                     {name}
-                    <PriceFrom category={category} className="shrink-0 tabular-nums" />
+                    {product ? (
+                      <span className="shrink-0 tabular-nums">
+                        {product.variants.length > 1 && "từ "}
+                        {formatMoney(Math.min(...product.variants.map((variant) => variant.price)))}
+                      </span>
+                    ) : (
+                      <PriceFrom category={category} className="shrink-0 tabular-nums" />
+                    )}
                   </Link>
                 </li>
               ))}
@@ -55,7 +85,7 @@ export async function BoardFloor() {
 }
 
 export async function SensorFloor() {
-  const [products, links] = await Promise.all([bestSellers("cam-bien", 6), childrenOf("cam-bien")]);
+  const [products, links] = await Promise.all([bestSellers("cam-bien", SENSORS), childrenOf("cam-bien")]);
   return (
     <Floor title="Module cảm biến" href="/danh-muc/cam-bien" links={links}>
       <FloorProducts products={products} className="lg:grid-cols-6" />
@@ -69,6 +99,11 @@ const PASSIVES = [
   { label: "Diode", category: "diode" },
 ];
 const ROWS = 6;
+const BOARDS = 10;
+const SENSORS = 6;
+
+/** Sản phẩm của một mục trong bảng giá: bán chạy nhất có nhiều loại. */
+const tabProduct = async (category: string) => (await bestSellers(category, 5)).find((product) => product.variantCount > 1);
 
 /** Linh kiện bán theo trị số thì hiện thành bảng, vì khách so trị số với giá chứ không nhìn ảnh. */
 export async function PassiveFloor() {
@@ -85,9 +120,9 @@ export async function PassiveFloor() {
   );
 }
 
-/** Lấy sản phẩm nhiều loại bán chạy nhất trong nhóm. Bỏ loại bán theo gói để mọi dòng cùng đơn vị là một con. */
+/** Bỏ loại bán theo gói để mọi dòng cùng đơn vị là một con. */
 async function priceTab(label: string, category: string): Promise<PriceTab | null> {
-  const card = (await bestSellers(category, 5)).find((product) => product.variantCount > 1);
+  const card = await tabProduct(category);
   const product = card && (await getProduct(card.slug));
   if (!product) return null;
   const singles = product.variants.filter((variant) => variant.packageQuantity === null && variant.optionValues.length > 0);

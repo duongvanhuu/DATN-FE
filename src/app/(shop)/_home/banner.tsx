@@ -12,10 +12,10 @@ export type Slide = { id: string; title: string; note: string; content: ReactNod
 export function Banner({ slides }: { slides: Slide[] }) {
   const { ref, embla, selected } = useCarousel();
   return (
-    <section aria-label="Nổi bật" aria-roledescription="băng chuyền" className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg bg-card">
+    <section aria-label="Nổi bật" aria-roledescription="băng chuyền" className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-t-lg bg-card">
       <div className="relative flex-1">
         <div ref={ref} className="h-full overflow-hidden">
-          <div className="flex h-[186px] sm:h-[336px] lg:h-full lg:min-h-[336px]">
+          <div className="flex h-[186px] sm:h-[336px] lg:h-full lg:min-h-[290px]">
             {slides.map((slide, i) => (
               <div key={slide.id} role="group" aria-label={slide.title} inert={i !== selected} className="relative min-w-0 flex-[0_0_100%] overflow-hidden">
                 {slide.content}

@@ -6,15 +6,19 @@ import { getCategories } from "@/features/catalog/server";
 import { Banner } from "./banner";
 import { HeroMenu } from "./hero-menu";
 import { PriceFrom } from "./price-from";
+import { Shortcuts } from "./shortcuts";
 import { getSlides } from "./slides";
 
-/** Màn hình đầu tiên: cột danh mục, banner, hai ô ảnh. Điện thoại chỉ còn banner. */
+/** Màn hình đầu tiên: cột danh mục, banner kèm dải lối tắt, hai ô ảnh. Điện thoại chỉ còn banner và lối tắt. */
 export async function Hero() {
   const [categories, slides] = await Promise.all([getCategories(), getSlides()]);
   return (
     <div className="wrap pt-3">
       <HeroMenu categories={categories}>
-        <Banner slides={slides} />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <Banner slides={slides} />
+          <Shortcuts />
+        </div>
         <div className="hidden w-[232px] shrink-0 flex-col gap-3 xl:flex">
           <Link href="/danh-muc/mo-han" className="group relative flex-1 overflow-hidden rounded-lg text-white">
             <Image src="/banner/han-mach.webp" alt="" fill sizes="232px" className="object-cover transition-transform group-hover:scale-105" />

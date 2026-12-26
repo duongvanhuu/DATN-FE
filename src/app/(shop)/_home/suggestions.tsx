@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { ProductGrid } from "@/features/catalog/components/product-card";
 import { listProducts, type ProductQuery } from "@/features/catalog/server";
 
+import { shownOnFloors } from "./floors";
 import { ProductTabs } from "./product-tabs";
 
 const TABS: { id: string; label: string; query: ProductQuery }[] = [
@@ -12,13 +13,17 @@ const TABS: { id: string; label: string; query: ProductQuery }[] = [
   { id: "moi-ve", label: "Mới về kho", query: { sort: "newest" } },
 ];
 
+const COUNT = 12;
+
 export async function Suggestions() {
+  const shown = await shownOnFloors();
   const tabs = await Promise.all(
-    TABS.map(async ({ id, label, query }) => ({
-      id,
-      label,
-      content: <ProductGrid products={(await listProducts({ ...query, inStock: true, size: 12 })).data} className="lg:grid-cols-6" />,
-    })),
+    TABS.map(async ({ id, label, query }) => {
+      // Lấy dư đúng bằng số món đã hiện ở trên, bỏ chúng đi rồi vẫn đủ
+      const { data } = await listProducts({ ...query, inStock: true, size: COUNT + shown.size });
+      const products = data.filter((product) => !shown.has(product.id)).slice(0, COUNT);
+      return { id, label, content: <ProductGrid products={products} className="lg:grid-cols-6" /> };
+    }),
   );
   return (
     <section aria-label="Gợi ý hôm nay" className="wrap pt-4 max-sm:px-0">

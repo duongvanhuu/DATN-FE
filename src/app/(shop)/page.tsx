@@ -9,7 +9,6 @@ import { About } from "./_home/about";
 import { CategoryGrid } from "./_home/category-grid";
 import { BoardFloor, PassiveFloor, SensorFloor } from "./_home/floors";
 import { Hero } from "./_home/hero";
-import { Shortcuts } from "./_home/shortcuts";
 import { Suggestions } from "./_home/suggestions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -24,7 +23,6 @@ export default async function HomePage() {
       {/* Tiêu đề của trang phải đứng trước mấy chục tiêu đề nhóm hàng. Người nhìn màn hình đã có logo và banner nói điều này */}
       <h1 className="sr-only">{store.name}: linh kiện điện tử, module và kit cho sinh viên, thợ sửa và xưởng nhỏ</h1>
       <Hero />
-      <Shortcuts />
       <CategoryGrid />
       <BoardFloor />
       <SensorFloor />
