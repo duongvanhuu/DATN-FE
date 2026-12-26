@@ -365,6 +365,12 @@ paths:
         schema:
           type: string
         example: onsemi
+      - name: tag
+        in: query
+        description: Slug của nhãn
+        schema:
+          type: string
+        example: ban-chay
       - name: q
         in: query
         description: Từ khoá, không dấu vẫn tìm được
@@ -467,6 +473,12 @@ paths:
         schema:
           type: string
         example: onsemi
+      - name: tag
+        in: query
+        description: Slug của nhãn
+        schema:
+          type: string
+        example: ban-chay
       - name: q
         in: query
         description: Từ khoá, không dấu vẫn tìm được
@@ -720,7 +732,7 @@ paths:
       tags:
       - Sản phẩm
       operationId: listRelatedProducts
-      summary: Hàng thay thế, phụ kiện
+      summary: Hàng thay thế, phụ kiện đang bán
       x-phase: 5
       security: []
       parameters:
@@ -733,7 +745,7 @@ paths:
         example: transistor-2n2222-npn
       - name: type
         in: query
-        description: Loại liên quan
+        description: Loại liên quan, bỏ trống là lấy cả hai, hàng thay thế trước
         schema:
           type: string
           enum:
@@ -811,7 +823,7 @@ paths:
       tags:
       - Sản phẩm
       operationId: listQuestions
-      summary: Hỏi đáp
+      summary: Câu hỏi của khách và câu trả lời, câu hỏi mới nhất trước
       x-phase: 5
       security: []
       parameters:
@@ -852,6 +864,8 @@ paths:
       - Sản phẩm
       operationId: askQuestion
       summary: Đặt câu hỏi hoặc trả lời
+      description: Ai đăng nhập cũng hỏi và trả lời được. Nhân viên viết thì hiện tên cửa hàng. Luôn trả về cả câu hỏi kèm mọi câu trả lời, để thay
+        thẳng vào danh sách. Mỗi khách 10 lần một giờ.
       x-phase: 5
       security:
       - cookieAuth: []
@@ -894,7 +908,7 @@ paths:
                 success: true
                 data:
                   id: 61
-                  authorName: Nguyễn Văn A
+                  authorName: Anh
                   content: Con này thay được BC547 không?
                   createdAt: '2026-12-25T03:00:00Z'
                   answers: []
@@ -905,12 +919,15 @@ paths:
           $ref: '#/components/responses/E401'
         '404':
           $ref: '#/components/responses/E404'
+        '429':
+          $ref: '#/components/responses/E429'
   /variants/{variantId}/stock-alerts:
     post:
       tags:
       - Sản phẩm
       operationId: createStockAlert
       summary: Báo khi có hàng
+      description: Gửi một email khi món này mua lại được, rồi thôi. Đăng ký hai lần vẫn chỉ nhận một email.
       x-phase: 5
       security: []
       parameters:
@@ -2436,7 +2453,7 @@ paths:
       tags:
       - Tài khoản
       operationId: listWishlist
-      summary: Sản phẩm yêu thích
+      summary: Sản phẩm yêu thích đang bán, mới thêm trước
       x-phase: 5
       security:
       - cookieAuth: []
@@ -2466,12 +2483,45 @@ paths:
                     $ref: '#/components/schemas/PageMeta'
         '401':
           $ref: '#/components/responses/E401'
+  /me/wishlist/ids:
+    get:
+      tags:
+      - Tài khoản
+      operationId: listWishlistIds
+      summary: Mã mọi sản phẩm đã yêu thích, để tô trái tim ở danh sách và trang sản phẩm
+      x-phase: 5
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      type: integer
+                      format: int64
+                  meta:
+                    type: 'null'
+        '401':
+          $ref: '#/components/responses/E401'
   /me/wishlist/{productId}:
     put:
       tags:
       - Tài khoản
       operationId: addToWishlist
-      summary: Thêm yêu thích, gọi lại nhiều lần vẫn đúng
+      summary: Thêm yêu thích, gọi lại nhiều lần vẫn đúng. Tối đa 500 sản phẩm
       x-phase: 5
       security:
       - cookieAuth: []
@@ -2503,6 +2553,8 @@ paths:
                     type: 'null'
                   meta:
                     type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
         '401':
           $ref: '#/components/responses/E401'
         '404':
@@ -2551,6 +2603,7 @@ paths:
       - Tài khoản
       operationId: getMyPoints
       summary: Điểm tích luỹ và lịch sử
+      description: Mỗi trang 50 dòng, mới nhất trước. Cách tính điểm nằm ở `loyalty` của `GET /store`.
       x-phase: 5
       security:
       - cookieAuth: []
@@ -3506,6 +3559,8 @@ paths:
       - BOM
       operationId: uploadBom
       summary: Tải file .xlsx/.csv, tối đa 800 dòng, 4MB
+      description: Tự tìm dòng tiêu đề và nhận cột theo tên của KiCad, Altium, EasyEDA hoặc tiếng Việt (mã, mô tả, số lượng, vị trí). Không có cột số lượng thì
+        đếm số vị trí. Mỗi khách 20 lần một giờ, lưu tối đa 100 danh sách. File không đọc được thì lỗi nằm ở trường `file`.
       x-phase: 5
       security:
       - cookieAuth: []
@@ -3547,12 +3602,14 @@ paths:
           $ref: '#/components/responses/E401'
         '413':
           $ref: '#/components/responses/E413'
+        '429':
+          $ref: '#/components/responses/E429'
   /me/boms/{bomId}:
     get:
       tags:
       - BOM
       operationId: getBom
-      summary: Kết quả dò mã
+      summary: Kết quả dò mã, giá và tồn tính lại mỗi lần mở
       x-phase: 5
       security:
       - cookieAuth: []
@@ -3652,7 +3709,7 @@ paths:
         description: Số thứ tự dòng
         schema:
           type: integer
-          format: int64
+          format: int32
         example: 3
       requestBody:
         required: true
@@ -3690,7 +3747,9 @@ paths:
       tags:
       - BOM
       operationId: addBomToCart
-      summary: Cho các dòng đã khớp vào giỏ
+      summary: Cho các dòng đã ghép vào giỏ
+      description: Lấy mọi dòng trừ `NONE`. Các dòng cùng một món thì cộng lại, rồi nâng số lượng lên cho đủ mức mua tối thiểu và bội số. Món đã có trong giỏ thì
+        lấy số lớn hơn, nên bấm hai lần không thành gấp đôi.
       x-phase: 5
       security:
       - cookieAuth: []
@@ -3722,6 +3781,8 @@ paths:
                     $ref: '#/components/schemas/Cart'
                   meta:
                     type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
         '401':
           $ref: '#/components/responses/E401'
         '404':
@@ -4662,7 +4723,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/ProductRelation'
+                      $ref: '#/components/schemas/RelatedProduct'
                   meta:
                     type: 'null'
         '400':
@@ -4738,6 +4799,9 @@ paths:
       - 'Admin: Sản phẩm'
       operationId: adminSetBundle
       summary: Thành phần của bộ kit
+      description: Gửi đủ danh sách, danh sách cũ bị thay hết. Có thành phần thì sản phẩm thành bộ kit (`BUNDLE`), không có tồn riêng, số bán được tính từ tồn của các
+        món bên trong. Gửi rỗng thì về lại sản phẩm thường. Trả về `IN_USE` khi sản phẩm đã nhập kho, đã có đơn, đang nằm trong bộ kit khác, hoặc khi đổi thành
+        phần của bộ đã có khách đặt.
       x-phase: 5
       x-errors:
       - IN_USE
@@ -4777,7 +4841,7 @@ paths:
                   data:
                     type: array
                     items:
-                      $ref: '#/components/schemas/BundleItem'
+                      $ref: '#/components/schemas/BundlePart'
                   meta:
                     type: 'null'
         '400':
@@ -7051,6 +7115,7 @@ paths:
           - PAYMENT_REVIEW
           - DELIVERY_PROBLEM
           - CANCEL_REQUESTED
+          - NEEDS_INVOICE
         example: NEEDS_REFUND
       - name: customerId
         in: query
@@ -9658,6 +9723,7 @@ paths:
       - 'Admin: Khách hàng và khuyến mãi'
       operationId: adminAdjustPoints
       summary: Cộng trừ điểm thủ công
+      description: Khách đọc được ghi chú trong lịch sử điểm. Trừ nhiều hơn số đang có thì trả `INSUFFICIENT_POINTS`, không trừ phần nào.
       x-phase: 5
       x-errors:
       - INSUFFICIENT_POINTS
@@ -10430,11 +10496,51 @@ paths:
         '403':
           $ref: '#/components/responses/E403'
   /admin/redirects:
+    get:
+      tags:
+      - 'Admin: Nội dung và hệ thống'
+      operationId: adminListRedirects
+      summary: Các đường dẫn đang chuyển hướng, mới nhất trước
+      x-phase: 5
+      x-permission: content.write
+      security:
+      - cookieAuth: []
+      parameters:
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Redirect'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
     post:
       tags:
       - 'Admin: Nội dung và hệ thống'
       operationId: adminCreateRedirect
       summary: Chuyển hướng đường dẫn cũ
+      description: Đổi slug sản phẩm hay danh mục thì hệ thống tự tạo, chỉ cần tạo tay cho link từ web cũ.
       x-phase: 5
       x-errors:
       - DUPLICATE
@@ -10463,7 +10569,7 @@ paths:
                     type: boolean
                     const: true
                   data:
-                    $ref: '#/components/schemas/RedirectInput'
+                    $ref: '#/components/schemas/Redirect'
                   meta:
                     type: 'null'
         '400':
@@ -10474,6 +10580,150 @@ paths:
           $ref: '#/components/responses/E403'
         '409':
           $ref: '#/components/responses/E409'
+    delete:
+      tags:
+      - 'Admin: Nội dung và hệ thống'
+      operationId: adminDeleteRedirect
+      summary: Bỏ chuyển hướng
+      x-phase: 5
+      x-permission: content.write
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: path
+        in: query
+        required: true
+        description: Đường dẫn cũ
+        schema:
+          type: string
+        example: /san-pham/2n2222
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: 'null'
+                  meta:
+                    type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /admin/questions:
+    get:
+      tags:
+      - 'Admin: Nội dung và hệ thống'
+      operationId: adminListQuestions
+      summary: Câu hỏi của khách ở mọi sản phẩm
+      x-phase: 5
+      x-permission: content.write
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: unanswered
+        in: query
+        description: '`true` chỉ lấy câu đang chờ shop trả lời, chờ lâu nhất trước. Không gửi thì lấy hết, mới nhất trước'
+        schema:
+          type: boolean
+          default: false
+        example: true
+      - $ref: '#/components/parameters/Page'
+      - $ref: '#/components/parameters/Size'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AdminQuestion'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /admin/questions/{id}:
+    patch:
+      tags:
+      - 'Admin: Nội dung và hệ thống'
+      operationId: adminUpdateQuestion
+      summary: Ẩn hoặc hiện lại một câu hỏi, câu trả lời
+      description: Trả về cả câu hỏi kèm các câu trả lời, kể cả khi `id` là của một câu trả lời.
+      x-phase: 5
+      x-permission: content.write
+      security:
+      - cookieAuth: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: Mã câu hỏi hoặc câu trả lời
+        schema:
+          type: integer
+          format: int64
+        example: 61
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionPatch'
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - success
+                - data
+                - meta
+                properties:
+                  success:
+                    type: boolean
+                    const: true
+                  data:
+                    $ref: '#/components/schemas/AdminQuestion'
+                  meta:
+                    type: 'null'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
   /admin/banners/{id}:
     put:
       tags:
@@ -12196,6 +12446,8 @@ components:
       - specs
       - images
       - documents
+      - tags
+      - bundleItems
       properties:
         id:
           type: integer
@@ -12332,6 +12584,16 @@ components:
           items:
             $ref: '#/components/schemas/Document'
           description: Datasheet, sơ đồ mạch, mã nguồn, video
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+          description: Các nhãn, bấm vào thì mở `GET /products?tag=slug`
+        bundleItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/BundlePart'
+          description: Các món trong bộ kit, rỗng khi là hàng thường. Bộ có nhiều loại thì lọc theo `bundleVariantId`
     SitemapEntry:
       type: object
       required:
@@ -12532,6 +12794,7 @@ components:
       - taxCode
       - freeShippingThreshold
       - paymentMethods
+      - loyalty
       properties:
         name:
           type: string
@@ -12580,6 +12843,9 @@ components:
           - VNPAY
           - MOMO
           - BANK_TRANSFER
+        loyalty:
+          $ref: '#/components/schemas/LoyaltyRules'
+          description: Cách tính điểm tích luỹ
     VerificationRequest:
       type: object
       required:
@@ -13269,7 +13535,7 @@ components:
         taxCode:
           type: string
           maxLength: 20
-          description: Mã số thuế
+          description: Mã số thuế, 10 hoặc 12 số, chi nhánh thêm gạch ngang và 3 số
           example: '0100000000'
         address:
           type: string
@@ -13306,7 +13572,7 @@ components:
           example: 801
         type:
           type: string
-          description: 'Loại thông báo, như `ORDER_PAID`, `ORDER_READY`, `ORDER_SHIPPED`, `ORDER_CANCELLED`, `ORDER_KEPT`, `SUPPORT_REPLIED`. Có thể thêm loại mới, gặp loại lạ thì hiện như bình thường'
+          description: 'Loại thông báo, như `ORDER_PAID`, `ORDER_READY`, `ORDER_SHIPPED`, `ORDER_CANCELLED`, `ORDER_KEPT`, `SUPPORT_REPLIED`, `QUESTION_ANSWERED`. Có thể thêm loại mới, gặp loại lạ thì hiện như bình thường'
           example: ORDER_SHIPPED
         title:
           type: string
@@ -13377,7 +13643,7 @@ components:
           - REVOKE
           - EXPIRE
           - ADJUST
-          description: Lý do cộng hoặc trừ
+          description: '`EARN` đơn hoàn thành, `REDEEM` dùng cho đơn, `REFUND` trả lại khi huỷ đơn hoặc trả hàng, `ADJUST` nhân viên sửa. `REVOKE`, `EXPIRE` để dành'
           example: EARN
         points:
           type: integer
@@ -13421,13 +13687,65 @@ components:
         lifetimeEarned:
           type: integer
           format: int32
-          description: Tổng điểm từng tích được
+          description: Tổng điểm từng tích được từ các đơn hoàn thành
           example: 1200
         entries:
           type: array
           items:
             $ref: '#/components/schemas/PointEntry'
           description: Lịch sử cộng trừ điểm, mới nhất trước
+    LoyaltyRules:
+      type: object
+      required:
+      - earnAmount
+      - pointValue
+      - maxPercent
+      properties:
+        earnAmount:
+          type:
+          - integer
+          - 'null'
+          format: int64
+          description: Mỗi chừng này tiền hàng được 1 điểm, `null` là không tích điểm nữa. Đồng, số nguyên
+          example: 10000
+        pointValue:
+          type: integer
+          format: int64
+          description: Một điểm giảm được bao nhiêu. Đồng, số nguyên
+          example: 100
+        maxPercent:
+          type: integer
+          format: int32
+          description: Điểm trả được tối đa bao nhiêu phần trăm tiền hàng của một đơn, sau khi trừ mã giảm giá. `0` là không cho dùng điểm
+          example: 50
+    QuotePoints:
+      type: object
+      required:
+      - balance
+      - usable
+      - used
+      - toEarn
+      properties:
+        balance:
+          type: integer
+          format: int32
+          description: Số điểm đang có
+          example: 500
+        usable:
+          type: integer
+          format: int32
+          description: Dùng được tối đa bao nhiêu điểm cho đơn này
+          example: 300
+        used:
+          type: integer
+          format: int32
+          description: Số điểm sẽ dùng, là `pointsToUse` nhưng không quá `usable`. Tiền giảm nằm ở `totals.pointsDiscount`
+          example: 0
+        toEarn:
+          type: integer
+          format: int32
+          description: Số điểm được cộng khi đơn hoàn thành, nếu không trả lại món nào
+          example: 13
     CartItemInput:
       type: object
       required:
@@ -13710,7 +14028,8 @@ components:
         pointsToUse:
           type: integer
           format: int32
-          description: Số điểm muốn dùng. Từ giai đoạn 5
+          minimum: 0
+          description: Số điểm muốn dùng, phải đăng nhập. Nhiều hơn số dùng được thì tự giảm xuống
           example: 0
     PaymentOption:
       type: object
@@ -13830,6 +14149,7 @@ components:
       - estimatedDeliveryTo
       - paymentOptions
       - requiredPolicyIds
+      - points
       properties:
         lines:
           type: array
@@ -13872,6 +14192,11 @@ components:
           example:
           - 1
           - 4
+        points:
+          oneOf:
+          - $ref: '#/components/schemas/QuotePoints'
+          - type: 'null'
+          description: Điểm tích luỹ, `null` khi chưa đăng nhập
     PickupLocation:
       type: object
       required:
@@ -13915,7 +14240,7 @@ components:
         taxCode:
           type: string
           maxLength: 20
-          description: Mã số thuế
+          description: Mã số thuế, 10 hoặc 12 số, chi nhánh thêm gạch ngang và 3 số
           example: '0100000000'
         address:
           type: string
@@ -13929,7 +14254,7 @@ components:
           example: a@example.com
     CreateOrderRequest:
       type: object
-      description: '`pointsToUse` và `invoice` chỉ dùng từ giai đoạn 5. Không có đơn giá. `expectedGrandTotal` chỉ để đối chiếu: server tính lại,
+      description: 'Không có đơn giá. `expectedGrandTotal` chỉ để đối chiếu: server tính lại,
         khác thì trả 409 PRICE_CHANGED.'
       required:
       - items
@@ -13996,7 +14321,8 @@ components:
         pointsToUse:
           type: integer
           format: int32
-          description: Số điểm muốn dùng. Từ giai đoạn 5
+          minimum: 0
+          description: Số điểm muốn dùng, phải đăng nhập. Nhiều hơn số dùng được thì tự giảm xuống
           example: 0
         expectedGrandTotal:
           type: integer
@@ -14015,7 +14341,7 @@ components:
           - 4
         invoice:
           $ref: '#/components/schemas/InvoiceInput'
-          description: Thông tin xuất hoá đơn công ty. Từ giai đoạn 5
+          description: Thông tin xuất hoá đơn công ty. Bỏ trống là không cần hoá đơn
         customerNote:
           type: string
           maxLength: 500
@@ -14400,6 +14726,8 @@ components:
       - estimatedDeliveryTo
       - customerNote
       - allowedActions
+      - invoice
+      - pointsUsed
       properties:
         code:
           type: string
@@ -14567,6 +14895,16 @@ components:
             (để sau), `REVIEW` đánh giá, `REORDER` mua lại'
           example:
           - REQUEST_CANCEL
+        invoice:
+          oneOf:
+          - $ref: '#/components/schemas/InvoiceInfo'
+          - type: 'null'
+          description: Hoá đơn công ty khách yêu cầu, `null` nếu không có
+        pointsUsed:
+          type: integer
+          format: int32
+          description: Số điểm khách đã dùng cho đơn này. Tiền giảm nằm ở `totals.pointsDiscount`
+          example: 0
     OrderSummary:
       type: object
       required:
@@ -15419,8 +15757,8 @@ components:
           example: 61
         authorName:
           type: string
-          description: Tên người viết
-          example: Nguyễn Văn A
+          description: Tên gọi của khách, không có họ và tên đệm. Nhân viên viết thì là tên cửa hàng
+          example: Anh
         content:
           type: string
           description: Câu hỏi
@@ -15434,7 +15772,7 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Answer'
-          description: Các câu trả lời
+          description: Các câu trả lời, cũ nhất trước
     Answer:
       type: object
       required:
@@ -15445,8 +15783,8 @@ components:
       properties:
         authorName:
           type: string
-          description: Tên người viết
-          example: Nguyễn Văn A
+          description: Tên gọi của khách, không có họ và tên đệm. Nhân viên viết thì là tên cửa hàng
+          example: Bốn Vạch
         isStaff:
           type: boolean
           description: Là câu trả lời của shop
@@ -15475,6 +15813,109 @@ components:
           format: int64
           description: Mã câu hỏi muốn trả lời, bỏ trống là câu hỏi mới
           example: 61
+    AdminQuestion:
+      type: object
+      required:
+      - id
+      - productId
+      - productSlug
+      - productName
+      - authorName
+      - isStaff
+      - content
+      - isHidden
+      - createdAt
+      - answers
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Mã câu hỏi
+          example: 61
+        productId:
+          type: integer
+          format: int64
+          description: Mã sản phẩm
+          example: 15
+        productSlug:
+          type: string
+          description: Slug sản phẩm, dùng để trả lời qua `POST /products/{slug}/questions`
+          example: transistor-2n2222-npn
+        productName:
+          type: string
+          description: Tên sản phẩm
+          example: Transistor 2N2222 NPN
+        authorName:
+          type: string
+          description: Họ tên đầy đủ của người hỏi
+          example: Nguyễn Văn Anh
+        isStaff:
+          type: boolean
+          description: Người hỏi là nhân viên
+          example: false
+        content:
+          type: string
+          description: Câu hỏi
+          example: Con này thay được BC547 không?
+        isHidden:
+          type: boolean
+          description: Đang ẩn thì khách không thấy cả câu hỏi lẫn các câu trả lời
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          description: Thời điểm tạo
+          example: '2026-12-25T03:00:00Z'
+        answers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminAnswer'
+          description: Các câu trả lời, cũ nhất trước, kể cả câu đang ẩn
+    AdminAnswer:
+      type: object
+      required:
+      - id
+      - authorName
+      - isStaff
+      - content
+      - isHidden
+      - createdAt
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: Mã câu trả lời
+          example: 62
+        authorName:
+          type: string
+          description: Họ tên đầy đủ của người trả lời, kể cả nhân viên
+          example: Trần Bình
+        isStaff:
+          type: boolean
+          description: Là câu trả lời của shop
+          example: true
+        content:
+          type: string
+          description: Câu trả lời
+          example: Được, nhưng thứ tự chân khác nhau.
+        isHidden:
+          type: boolean
+          description: Đang ẩn
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          description: Thời điểm tạo
+          example: '2026-12-25T03:10:00Z'
+    QuestionPatch:
+      type: object
+      required:
+      - isHidden
+      properties:
+        isHidden:
+          type: boolean
+          description: '`true` ẩn với khách, `false` hiện lại'
+          example: true
     ArticleSummary:
       type: object
       required:
@@ -15683,7 +16124,7 @@ components:
         quantity:
           type: integer
           format: int32
-          description: Số lượng cần
+          description: Số lượng cần, như trong file
           example: 10
         matchStatus:
           type: string
@@ -15692,18 +16133,18 @@ components:
           - PARTIAL
           - NONE
           - MANUAL
-          description: 'Kết quả ghép: `EXACT` đúng mã, `PARTIAL` gần đúng, `NONE` không thấy, `MANUAL` khách tự chọn'
+          description: 'Kết quả ghép: `EXACT` đúng mã, `PARTIAL` gần đúng nên khách phải xem lại, `NONE` không thấy, `MANUAL` khách tự chọn'
           example: EXACT
         match:
           oneOf:
           - $ref: '#/components/schemas/CartLine'
           - type: 'null'
-          description: Hàng đã ghép, `null` nếu chưa có
+          description: Hàng đã ghép, `null` nếu chưa có. `quantity` trong này đã nâng lên cho đủ mức mua tối thiểu và bội số
         candidates:
           type: array
           items:
             $ref: '#/components/schemas/ProductCard'
-          description: Các sản phẩm gợi ý
+          description: Tối đa 5 sản phẩm khác để chọn thay, chỉ có ở dòng `PARTIAL` và `NONE`
     Bom:
       type: object
       required:
@@ -15742,7 +16183,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: Tạm tính. Đồng, số nguyên
+          description: Tạm tính tiền các dòng đã ghép mà còn bán, chưa có phí ship. Đồng, số nguyên
           example: 850000
     BomSummary:
       type: object
@@ -15783,13 +16224,15 @@ components:
         variantId:
           type: integer
           format: int64
-          description: Mã biến thể
+          minimum: 0
+          description: Mã biến thể muốn dùng, dòng thành `MANUAL`. `0` là bỏ món đang ghép, dòng thành `NONE`. Không gửi thì giữ nguyên
           example: 15
         quantity:
           type: integer
           format: int32
           minimum: 1
-          description: Số lượng
+          maximum: 100000
+          description: Số lượng cần. Không gửi thì giữ nguyên
           example: 100
     VnpayIpnReply:
       type: object
@@ -16423,7 +16866,7 @@ components:
           type:
           - number
           - 'null'
-          description: Giá vốn bình quân, đồng. `null` nếu không có quyền `report.profit`
+          description: Giá vốn bình quân, đồng. Bộ kit là 0 vì giá vốn nằm ở các món bên trong. `null` nếu không có quyền `report.profit`
           example: 812.5
         minOrderQty:
           type: integer
@@ -16528,6 +16971,10 @@ components:
       - version
       - createdAt
       - updatedAt
+      - tags
+      - relations
+      - productType
+      - bundleItems
       properties:
         id:
           type: integer
@@ -16679,6 +17126,30 @@ components:
           format: date-time
           description: Sửa lần cuối lúc
           example: '2026-12-25T04:00:00Z'
+        tags:
+          type: array
+          items:
+            type: string
+          description: Các nhãn, sửa ở `PUT /admin/products/{productId}/tags`
+          example:
+          - Bán chạy
+        relations:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatedProduct'
+          description: Hàng thay thế, phụ kiện, sửa ở `PUT /admin/products/{productId}/relations`
+        productType:
+          type: string
+          enum:
+          - STANDARD
+          - BUNDLE
+          description: '`STANDARD` hàng thường, `BUNDLE` bộ kit. Đổi bằng `PUT /admin/products/{productId}/bundle-items`'
+          example: STANDARD
+        bundleItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/BundlePart'
+          description: Các món trong bộ kit, rỗng khi là hàng thường
       description: Đủ mọi trường mà `PUT` nhận, để form sửa gửi lại không làm mất dữ liệu.
     AdminProductRow:
       type: object
@@ -18300,8 +18771,10 @@ components:
             - PAYMENT_REVIEW
             - DELIVERY_PROBLEM
             - CANCEL_REQUESTED
+            - NEEDS_INVOICE
           description: 'Việc cần chú ý, rỗng là bình thường: `NEEDS_REFUND` cần hoàn tiền, `PAYMENT_REVIEW` tiền cần kiểm tra hoặc
-            khách trả thiếu, `DELIVERY_PROBLEM` giao lỗi, `CANCEL_REQUESTED` khách xin huỷ'
+            khách trả thiếu, `DELIVERY_PROBLEM` giao lỗi, `CANCEL_REQUESTED` khách xin huỷ, `NEEDS_INVOICE`
+            hàng đã giao đi mà chưa ghi số hoá đơn khách yêu cầu'
           example:
           - CANCEL_REQUESTED
     AdminPayment:
@@ -18512,7 +18985,6 @@ components:
         - shipmentId
         - carrierFee
         - grossProfit
-        - invoice
         - cancelRequestedAt
         - version
         properties:
@@ -18578,11 +19050,6 @@ components:
             format: int64
             description: Lợi nhuận gộp, `null` nếu không có quyền `report.profit`. Đồng, có thể âm
             example: 45000
-          invoice:
-            oneOf:
-            - $ref: '#/components/schemas/InvoiceInfo'
-            - type: 'null'
-            description: Yêu cầu xuất hoá đơn, `null` nếu không có
           cancelRequestedAt:
             type:
             - string
@@ -19417,6 +19884,7 @@ components:
       - lastOrderAt
       - status
       - mfaEnabled
+      - pointBalance
       properties:
         id:
           type: integer
@@ -19482,6 +19950,11 @@ components:
           type: boolean
           description: Đã bật 2FA chưa
           example: false
+        pointBalance:
+          type: integer
+          format: int32
+          description: Số điểm tích luỹ đang có
+          example: 500
     CustomerPatch:
       type: object
       properties:
@@ -20173,6 +20646,54 @@ components:
           format: int32
           description: Thứ tự hiển thị, nhỏ đứng trước
           example: 1
+    RelatedProduct:
+      type: object
+      required:
+      - relatedProductId
+      - type
+      - sortOrder
+      - code
+      - name
+      properties:
+        relatedProductId:
+          type: integer
+          format: int64
+          description: Mã sản phẩm liên quan
+          example: 21
+        type:
+          type: string
+          enum:
+          - ALTERNATIVE
+          - ACCESSORY
+          description: '`ALTERNATIVE` hàng thay thế, `ACCESSORY` phụ kiện'
+          example: ALTERNATIVE
+        sortOrder:
+          type: integer
+          format: int32
+          description: Thứ tự hiển thị, nhỏ đứng trước
+          example: 1
+        code:
+          type: string
+          description: Mã sản phẩm của shop
+          example: BC547
+        name:
+          type: string
+          description: Tên sản phẩm
+          example: Transistor BC547 NPN
+    Tag:
+      type: object
+      required:
+      - name
+      - slug
+      properties:
+        name:
+          type: string
+          description: Tên nhãn
+          example: Bán chạy
+        slug:
+          type: string
+          description: Dùng để lọc ở `GET /products?tag=`
+          example: ban-chay
     RelationsRequest:
       type: object
       required:
@@ -20182,7 +20703,8 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProductRelation'
-          description: Danh sách sản phẩm liên quan
+          maxItems: 50
+          description: Danh sách sản phẩm liên quan, thay cho toàn bộ danh sách đang có
     TagsRequest:
       type: object
       required:
@@ -20192,15 +20714,44 @@ components:
           type: array
           items:
             type: string
-          description: Các nhãn
+          maxItems: 20
+          description: Các nhãn, mỗi nhãn tối đa 60 ký tự, thay cho toàn bộ nhãn đang có. Khác nhau mỗi dấu hay chữ hoa thì vẫn là một nhãn
           example:
-          - ban-chay
+          - Bán chạy
     BundleItem:
       type: object
       required:
       - bundleVariantId
       - componentVariantId
       - quantity
+      properties:
+        bundleVariantId:
+          type: integer
+          format: int64
+          description: Mã biến thể của bộ kit, thuộc sản phẩm này
+          example: 90
+        componentVariantId:
+          type: integer
+          format: int64
+          description: Mã biến thể thành phần, không được là bộ kit khác
+          example: 15
+        quantity:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 1000
+          description: Số lượng trong một bộ
+          example: 5
+    BundlePart:
+      type: object
+      required:
+      - bundleVariantId
+      - componentVariantId
+      - quantity
+      - sku
+      - name
+      - variantName
+      - slug
       properties:
         bundleVariantId:
           type: integer
@@ -20215,9 +20766,28 @@ components:
         quantity:
           type: integer
           format: int32
-          minimum: 1
           description: Số lượng trong một bộ
           example: 5
+        sku:
+          type: string
+          description: Mã SKU của món bên trong
+          example: TR-2N2222
+        name:
+          type: string
+          description: Tên của món bên trong
+          example: Transistor 2N2222 NPN 40V 0.6A TO-92
+        variantName:
+          type:
+          - string
+          - 'null'
+          description: Tên biến thể, `null` khi sản phẩm chỉ có một loại
+          example: null
+        slug:
+          type:
+          - string
+          - 'null'
+          description: Đường dẫn trang của món bên trong, `null` khi món đó không có trang riêng cho khách
+          example: transistor-2n2222-npn-to-92
     BundleRequest:
       type: object
       required:
@@ -20225,9 +20795,10 @@ components:
       properties:
         items:
           type: array
+          maxItems: 200
           items:
             $ref: '#/components/schemas/BundleItem'
-          description: Các dòng hàng
+          description: Mọi thành phần của mọi biến thể
     RedirectInput:
       type: object
       required:
@@ -20244,6 +20815,26 @@ components:
           maxLength: 320
           description: Đường dẫn mới
           example: /san-pham/transistor-2n2222-npn
+    Redirect:
+      type: object
+      required:
+      - oldPath
+      - newPath
+      - createdAt
+      properties:
+        oldPath:
+          type: string
+          description: Đường dẫn cũ
+          example: /san-pham/2n2222
+        newPath:
+          type: string
+          description: Đường dẫn mới. Luôn là đích cuối, không cần tra tiếp
+          example: /san-pham/transistor-2n2222-npn
+        createdAt:
+          type: string
+          format: date-time
+          description: Thời điểm tạo
+          example: '2026-12-25T03:00:00Z'
     RedirectTarget:
       type: object
       required:
@@ -20629,13 +21220,15 @@ components:
         points:
           type: integer
           format: int32
-          description: Số điểm, âm là trừ
+          minimum: -1000000
+          maximum: 1000000
+          description: Số điểm, âm là trừ, khác 0
           example: 137
         note:
           type: string
           maxLength: 300
-          description: Ghi chú
-          example: Giao giờ hành chính
+          description: Vì sao cộng hoặc trừ, khách cũng đọc được
+          example: Bù điểm do lỗi đơn trước
     AdminCategory:
       type: object
       description: Danh mục phía admin, gồm cả đang ẩn

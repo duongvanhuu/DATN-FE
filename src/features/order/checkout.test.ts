@@ -28,6 +28,7 @@ const quote: Quote = {
     { method: "COD", available: true, reason: null },
   ],
   requiredPolicyIds: [1, 4],
+  points: null,
 };
 const errorsOf = (input: CheckoutValues) => checkoutSchema.safeParse(input).error?.issues.map((issue) => issue.path.join(".")) ?? [];
 

@@ -30,6 +30,8 @@ const order = (patch: Partial<Order>): Order => ({
   estimatedDeliveryTo: "2026-12-28",
   customerNote: null,
   allowedActions: [],
+  invoice: null,
+  pointsUsed: 0,
   ...patch,
 });
 

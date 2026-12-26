@@ -45,6 +45,7 @@ export const FLAGS: Record<AdminOrderRow["flags"][number], string> = {
   DELIVERY_PROBLEM: "Giao có vấn đề",
   NEEDS_REFUND: "Cần hoàn tiền",
   PAYMENT_REVIEW: "Kiểm tra thanh toán",
+  NEEDS_INVOICE: "Thiếu hoá đơn",
 };
 
 /** Làm được cho nhiều đơn một lúc, và đơn nào đang ở bước nào thì làm được. */

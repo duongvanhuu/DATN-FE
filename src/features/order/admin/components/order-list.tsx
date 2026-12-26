@@ -25,7 +25,7 @@ import { BULK_STEPS, FLAGS } from "../order-flow";
 
 const METHODS = ["COD", "CASH", "BANK_TRANSFER", "VNPAY", "MOMO"] as const;
 const PAYMENT_STATUSES = ["UNPAID", "PAID", "PARTIALLY_REFUNDED", "REFUNDED"] as const;
-const FLAG_KEYS = ["CANCEL_REQUESTED", "DELIVERY_PROBLEM", "NEEDS_REFUND", "PAYMENT_REVIEW"] as const;
+const FLAG_KEYS = ["CANCEL_REQUESTED", "DELIVERY_PROBLEM", "NEEDS_REFUND", "PAYMENT_REVIEW", "NEEDS_INVOICE"] as const;
 
 const params = {
   q: parseAsString.withDefault(""),

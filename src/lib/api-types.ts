@@ -284,7 +284,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Hàng thay thế, phụ kiện */
+        /** Hàng thay thế, phụ kiện đang bán */
         get: operations["listRelatedProducts"];
         put?: never;
         post?: never;
@@ -318,10 +318,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Hỏi đáp */
+        /** Câu hỏi của khách và câu trả lời, câu hỏi mới nhất trước */
         get: operations["listQuestions"];
         put?: never;
-        /** Đặt câu hỏi hoặc trả lời */
+        /**
+         * Đặt câu hỏi hoặc trả lời
+         * @description Ai đăng nhập cũng hỏi và trả lời được. Nhân viên viết thì hiện tên cửa hàng. Luôn trả về cả câu hỏi kèm mọi câu trả lời, để thay thẳng vào danh sách. Mỗi khách 10 lần một giờ.
+         */
         post: operations["askQuestion"];
         delete?: never;
         options?: never;
@@ -338,7 +341,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Báo khi có hàng */
+        /**
+         * Báo khi có hàng
+         * @description Gửi một email khi món này mua lại được, rồi thôi. Đăng ký hai lần vẫn chỉ nhận một email.
+         */
         post: operations["createStockAlert"];
         delete?: never;
         options?: never;
@@ -853,8 +859,25 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Sản phẩm yêu thích */
+        /** Sản phẩm yêu thích đang bán, mới thêm trước */
         get: operations["listWishlist"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/wishlist/ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mã mọi sản phẩm đã yêu thích, để tô trái tim ở danh sách và trang sản phẩm */
+        get: operations["listWishlistIds"];
         put?: never;
         post?: never;
         delete?: never;
@@ -871,7 +894,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Thêm yêu thích, gọi lại nhiều lần vẫn đúng */
+        /** Thêm yêu thích, gọi lại nhiều lần vẫn đúng. Tối đa 500 sản phẩm */
         put: operations["addToWishlist"];
         post?: never;
         /** Bỏ yêu thích */
@@ -888,7 +911,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Điểm tích luỹ và lịch sử */
+        /**
+         * Điểm tích luỹ và lịch sử
+         * @description Mỗi trang 50 dòng, mới nhất trước. Cách tính điểm nằm ở `loyalty` của `GET /store`.
+         */
         get: operations["getMyPoints"];
         put?: never;
         post?: never;
@@ -1161,7 +1187,10 @@ export interface paths {
         /** BOM đã lưu */
         get: operations["listBoms"];
         put?: never;
-        /** Tải file .xlsx/.csv, tối đa 800 dòng, 4MB */
+        /**
+         * Tải file .xlsx/.csv, tối đa 800 dòng, 4MB
+         * @description Tự tìm dòng tiêu đề và nhận cột theo tên của KiCad, Altium, EasyEDA hoặc tiếng Việt (mã, mô tả, số lượng, vị trí). Không có cột số lượng thì đếm số vị trí. Mỗi khách 20 lần một giờ, lưu tối đa 100 danh sách. File không đọc được thì lỗi nằm ở trường `file`.
+         */
         post: operations["uploadBom"];
         delete?: never;
         options?: never;
@@ -1176,7 +1205,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kết quả dò mã */
+        /** Kết quả dò mã, giá và tồn tính lại mỗi lần mở */
         get: operations["getBom"];
         put?: never;
         post?: never;
@@ -1213,7 +1242,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cho các dòng đã khớp vào giỏ */
+        /**
+         * Cho các dòng đã ghép vào giỏ
+         * @description Lấy mọi dòng trừ `NONE`. Các dòng cùng một món thì cộng lại, rồi nâng số lượng lên cho đủ mức mua tối thiểu và bội số. Món đã có trong giỏ thì lấy số lớn hơn, nên bấm hai lần không thành gấp đôi.
+         */
         post: operations["addBomToCart"];
         delete?: never;
         options?: never;
@@ -1508,7 +1540,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Thành phần của bộ kit */
+        /**
+         * Thành phần của bộ kit
+         * @description Gửi đủ danh sách, danh sách cũ bị thay hết. Có thành phần thì sản phẩm thành bộ kit (`BUNDLE`), không có tồn riêng, số bán được tính từ tồn của các món bên trong. Gửi rỗng thì về lại sản phẩm thường. Trả về `IN_USE` khi sản phẩm đã nhập kho, đã có đơn, đang nằm trong bộ kit khác, hoặc khi đổi thành phần của bộ đã có khách đặt.
+         */
         put: operations["adminSetBundle"];
         post?: never;
         delete?: never;
@@ -2876,7 +2911,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cộng trừ điểm thủ công */
+        /**
+         * Cộng trừ điểm thủ công
+         * @description Khách đọc được ghi chú trong lịch sử điểm. Trừ nhiều hơn số đang có thì trả `INSUFFICIENT_POINTS`, không trừ phần nào.
+         */
         post: operations["adminAdjustPoints"];
         delete?: never;
         options?: never;
@@ -3050,14 +3088,56 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Các đường dẫn đang chuyển hướng, mới nhất trước */
+        get: operations["adminListRedirects"];
         put?: never;
-        /** Chuyển hướng đường dẫn cũ */
+        /**
+         * Chuyển hướng đường dẫn cũ
+         * @description Đổi slug sản phẩm hay danh mục thì hệ thống tự tạo, chỉ cần tạo tay cho link từ web cũ.
+         */
         post: operations["adminCreateRedirect"];
+        /** Bỏ chuyển hướng */
+        delete: operations["adminDeleteRedirect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Câu hỏi của khách ở mọi sản phẩm */
+        get: operations["adminListQuestions"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/admin/questions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Ẩn hoặc hiện lại một câu hỏi, câu trả lời
+         * @description Trả về cả câu hỏi kèm các câu trả lời, kể cả khi `id` là của một câu trả lời.
+         */
+        patch: operations["adminUpdateQuestion"];
         trace?: never;
     };
     "/admin/banners/{id}": {
@@ -3339,6 +3419,8 @@ export interface components {
         NotificationReadRequest: NotificationReadRequest;
         PointEntry: PointEntry;
         PointAccount: PointAccount;
+        LoyaltyRules: LoyaltyRules;
+        QuotePoints: QuotePoints;
         CartItemInput: CartItemInput;
         CartItemPatch: CartItemPatch;
         LineIssue: LineIssue;
@@ -3384,6 +3466,9 @@ export interface components {
         Question: Question;
         Answer: Answer;
         QuestionInput: QuestionInput;
+        AdminQuestion: AdminQuestion;
+        AdminAnswer: AdminAnswer;
+        QuestionPatch: QuestionPatch;
         ArticleSummary: ArticleSummary;
         Article: Article;
         Banner: Banner;
@@ -3488,11 +3573,15 @@ export interface components {
         RevenueRow: RevenueRow;
         RevenueReport: RevenueReport;
         ProductRelation: ProductRelation;
+        RelatedProduct: RelatedProduct;
+        Tag: Tag;
         RelationsRequest: RelationsRequest;
         TagsRequest: TagsRequest;
         BundleItem: BundleItem;
+        BundlePart: BundlePart;
         BundleRequest: BundleRequest;
         RedirectInput: RedirectInput;
+        Redirect: Redirect;
         RedirectTarget: RedirectTarget;
         ArticleCategory: ArticleCategory;
         ArticleCategoryInput: ArticleCategoryInput;
@@ -4015,6 +4104,11 @@ export interface operations {
                  */
                 brand?: string;
                 /**
+                 * @description Slug của nhãn
+                 * @example ban-chay
+                 */
+                tag?: string;
+                /**
                  * @description Từ khoá, không dấu vẫn tìm được
                  * @example 2n2222
                  */
@@ -4093,6 +4187,11 @@ export interface operations {
                  * @example onsemi
                  */
                 brand?: string;
+                /**
+                 * @description Slug của nhãn
+                 * @example ban-chay
+                 */
+                tag?: string;
                 /**
                  * @description Từ khoá, không dấu vẫn tìm được
                  * @example 2n2222
@@ -4308,7 +4407,7 @@ export interface operations {
         parameters: {
             query?: {
                 /**
-                 * @description Loại liên quan
+                 * @description Loại liên quan, bỏ trống là lấy cả hai, hàng thay thế trước
                  * @example ALTERNATIVE
                  */
                 type?: "ALTERNATIVE" | "ACCESSORY";
@@ -4464,7 +4563,7 @@ export interface operations {
                      *       "success": true,
                      *       "data": {
                      *         "id": 61,
-                     *         "authorName": "Nguyễn Văn A",
+                     *         "authorName": "Anh",
                      *         "content": "Con này thay được BC547 không?",
                      *         "createdAt": "2026-12-25T03:00:00Z",
                      *         "answers": []
@@ -4483,6 +4582,7 @@ export interface operations {
             400: components["responses"]["E400"];
             401: components["responses"]["E401"];
             404: components["responses"]["E404"];
+            429: components["responses"]["E429"];
         };
     };
     createStockAlert: {
@@ -5620,6 +5720,32 @@ export interface operations {
             401: components["responses"]["E401"];
         };
     };
+    listWishlistIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: number[];
+                        meta: null;
+                    };
+                };
+            };
+            401: components["responses"]["E401"];
+        };
+    };
     addToWishlist: {
         parameters: {
             query?: never;
@@ -5649,6 +5775,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["E400"];
             401: components["responses"]["E401"];
             404: components["responses"]["E404"];
         };
@@ -6419,6 +6546,7 @@ export interface operations {
             400: components["responses"]["E400"];
             401: components["responses"]["E401"];
             413: components["responses"]["E413"];
+            429: components["responses"]["E429"];
         };
     };
     getBom: {
@@ -6559,6 +6687,7 @@ export interface operations {
                     };
                 };
             };
+            400: components["responses"]["E400"];
             401: components["responses"]["E401"];
             404: components["responses"]["E404"];
         };
@@ -7423,7 +7552,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         success: true;
-                        data: ProductRelation[];
+                        data: RelatedProduct[];
                         meta: null;
                     };
                 };
@@ -7510,7 +7639,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         success: true;
-                        data: BundleItem[];
+                        data: BundlePart[];
                         meta: null;
                     };
                 };
@@ -9246,7 +9375,7 @@ export interface operations {
                  * @description Việc cần xử lý trên dashboard
                  * @example NEEDS_REFUND
                  */
-                flag?: "NEEDS_REFUND" | "PAYMENT_REVIEW" | "DELIVERY_PROBLEM" | "CANCEL_REQUESTED";
+                flag?: "NEEDS_REFUND" | "PAYMENT_REVIEW" | "DELIVERY_PROBLEM" | "CANCEL_REQUESTED" | "NEEDS_INVOICE";
                 /**
                  * @description Chỉ lấy đơn của khách này
                  * @example 7
@@ -11919,6 +12048,45 @@ export interface operations {
             403: components["responses"]["E403"];
         };
     };
+    adminListRedirects: {
+        parameters: {
+            query?: {
+                /**
+                 * @description Bắt đầu từ 1
+                 * @example 1
+                 */
+                page?: components["parameters"]["Page"];
+                /**
+                 * @description Số dòng mỗi trang, tối đa 100
+                 * @example 24
+                 */
+                size?: components["parameters"]["Size"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: Redirect[];
+                        meta: PageMeta;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
     adminCreateRedirect: {
         parameters: {
             query?: never;
@@ -11941,7 +12109,7 @@ export interface operations {
                     "application/json": {
                         /** @constant */
                         success: true;
-                        data: RedirectInput;
+                        data: Redirect;
                         meta: null;
                     };
                 };
@@ -11950,6 +12118,124 @@ export interface operations {
             401: components["responses"]["E401"];
             403: components["responses"]["E403"];
             409: components["responses"]["E409"];
+        };
+    };
+    adminDeleteRedirect: {
+        parameters: {
+            query: {
+                /**
+                 * @description Đường dẫn cũ
+                 * @example /san-pham/2n2222
+                 */
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: null;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+            404: components["responses"]["E404"];
+        };
+    };
+    adminListQuestions: {
+        parameters: {
+            query?: {
+                /**
+                 * @description `true` chỉ lấy câu đang chờ shop trả lời, chờ lâu nhất trước. Không gửi thì lấy hết, mới nhất trước
+                 * @example true
+                 */
+                unanswered?: boolean;
+                /**
+                 * @description Bắt đầu từ 1
+                 * @example 1
+                 */
+                page?: components["parameters"]["Page"];
+                /**
+                 * @description Số dòng mỗi trang, tối đa 100
+                 * @example 24
+                 */
+                size?: components["parameters"]["Size"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: AdminQuestion[];
+                        meta: PageMeta;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+        };
+    };
+    adminUpdateQuestion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description Mã câu hỏi hoặc câu trả lời
+                 * @example 61
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": QuestionPatch;
+            };
+        };
+        responses: {
+            /** @description Thành công */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        success: true;
+                        data: AdminQuestion;
+                        meta: null;
+                    };
+                };
+            };
+            400: components["responses"]["E400"];
+            401: components["responses"]["E401"];
+            403: components["responses"]["E403"];
+            404: components["responses"]["E404"];
         };
     };
     adminUpdateBanner: {
@@ -13140,6 +13426,10 @@ export interface ProductDetail {
     images: Image[];
     /** @description Datasheet, sơ đồ mạch, mã nguồn, video */
     documents: Document[];
+    /** @description Các nhãn, bấm vào thì mở `GET /products?tag=slug` */
+    tags: Tag[];
+    /** @description Các món trong bộ kit, rỗng khi là hàng thường. Bộ có nhiều loại thì lọc theo `bundleVariantId` */
+    bundleItems: BundlePart[];
 }
 export interface SitemapEntry {
     /**
@@ -13338,6 +13628,8 @@ export interface StoreInfo {
      *     ]
      */
     paymentMethods: ("COD" | "VNPAY" | "MOMO" | "BANK_TRANSFER" | "CASH")[];
+    /** @description Cách tính điểm tích luỹ */
+    loyalty: LoyaltyRules;
 }
 export interface VerificationRequest {
     /**
@@ -13885,7 +14177,7 @@ export interface CompanyInput {
      */
     companyName: string;
     /**
-     * @description Mã số thuế
+     * @description Mã số thuế, 10 hoặc 12 số, chi nhánh thêm gạch ngang và 3 số
      * @example 0100000000
      */
     taxCode: string;
@@ -13914,7 +14206,7 @@ export interface Notification {
      */
     id: number;
     /**
-     * @description Loại thông báo, như `ORDER_PAID`, `ORDER_READY`, `ORDER_SHIPPED`, `ORDER_CANCELLED`, `ORDER_KEPT`, `SUPPORT_REPLIED`. Có thể thêm loại mới, gặp loại lạ thì hiện như bình thường
+     * @description Loại thông báo, như `ORDER_PAID`, `ORDER_READY`, `ORDER_SHIPPED`, `ORDER_CANCELLED`, `ORDER_KEPT`, `SUPPORT_REPLIED`, `QUESTION_ANSWERED`. Có thể thêm loại mới, gặp loại lạ thì hiện như bình thường
      * @example ORDER_SHIPPED
      */
     type: string;
@@ -13968,7 +14260,7 @@ export interface PointEntry {
      */
     id: number;
     /**
-     * @description Lý do cộng hoặc trừ
+     * @description `EARN` đơn hoàn thành, `REDEEM` dùng cho đơn, `REFUND` trả lại khi huỷ đơn hoặc trả hàng, `ADJUST` nhân viên sửa. `REVOKE`, `EXPIRE` để dành
      * @example EARN
      * @enum {string}
      */
@@ -14011,12 +14303,58 @@ export interface PointAccount {
     balance: number;
     /**
      * Format: int32
-     * @description Tổng điểm từng tích được
+     * @description Tổng điểm từng tích được từ các đơn hoàn thành
      * @example 1200
      */
     lifetimeEarned: number;
     /** @description Lịch sử cộng trừ điểm, mới nhất trước */
     entries: PointEntry[];
+}
+export interface LoyaltyRules {
+    /**
+     * Format: int64
+     * @description Mỗi chừng này tiền hàng được 1 điểm, `null` là không tích điểm nữa. Đồng, số nguyên
+     * @example 10000
+     */
+    earnAmount: number | null;
+    /**
+     * Format: int64
+     * @description Một điểm giảm được bao nhiêu. Đồng, số nguyên
+     * @example 100
+     */
+    pointValue: number;
+    /**
+     * Format: int32
+     * @description Điểm trả được tối đa bao nhiêu phần trăm tiền hàng của một đơn, sau khi trừ mã giảm giá. `0` là không cho dùng điểm
+     * @example 50
+     */
+    maxPercent: number;
+}
+export interface QuotePoints {
+    /**
+     * Format: int32
+     * @description Số điểm đang có
+     * @example 500
+     */
+    balance: number;
+    /**
+     * Format: int32
+     * @description Dùng được tối đa bao nhiêu điểm cho đơn này
+     * @example 300
+     */
+    usable: number;
+    /**
+     * Format: int32
+     * @description Số điểm sẽ dùng, là `pointsToUse` nhưng không quá `usable`. Tiền giảm nằm ở `totals.pointsDiscount`
+     * @example 0
+     */
+    used: number;
+    /**
+     * Format: int32
+     * @description Số điểm được cộng khi đơn hoàn thành, nếu không trả lại món nào
+     * @example 13
+     */
+    toEarn: number;
 }
 export interface CartItemInput {
     /**
@@ -14248,7 +14586,7 @@ export interface QuoteRequest {
     couponCode?: string;
     /**
      * Format: int32
-     * @description Số điểm muốn dùng. Từ giai đoạn 5
+     * @description Số điểm muốn dùng, phải đăng nhập. Nhiều hơn số dùng được thì tự giảm xuống
      * @example 0
      */
     pointsToUse?: number;
@@ -14367,6 +14705,8 @@ export interface Quote {
      *     ]
      */
     requiredPolicyIds: number[];
+    /** @description Điểm tích luỹ, `null` khi chưa đăng nhập */
+    points: QuotePoints | null;
 }
 export interface PickupLocation {
     /**
@@ -14398,7 +14738,7 @@ export interface InvoiceInput {
      */
     companyName: string;
     /**
-     * @description Mã số thuế
+     * @description Mã số thuế, 10 hoặc 12 số, chi nhánh thêm gạch ngang và 3 số
      * @example 0100000000
      */
     taxCode: string;
@@ -14460,7 +14800,7 @@ export interface CreateOrderRequest {
     couponCode?: string;
     /**
      * Format: int32
-     * @description Số điểm muốn dùng. Từ giai đoạn 5
+     * @description Số điểm muốn dùng, phải đăng nhập. Nhiều hơn số dùng được thì tự giảm xuống
      * @example 0
      */
     pointsToUse?: number;
@@ -14478,7 +14818,7 @@ export interface CreateOrderRequest {
      *     ]
      */
     acceptedPolicyIds: number[];
-    /** @description Thông tin xuất hoá đơn công ty. Từ giai đoạn 5 */
+    /** @description Thông tin xuất hoá đơn công ty. Bỏ trống là không cần hoá đơn */
     invoice?: InvoiceInput;
     /**
      * @description Lời nhắn của khách
@@ -14866,6 +15206,14 @@ export interface Order {
      *     ]
      */
     allowedActions: ("PAY" | "CANCEL" | "REQUEST_CANCEL" | "RETURN" | "WARRANTY" | "REVIEW" | "REORDER")[];
+    /** @description Hoá đơn công ty khách yêu cầu, `null` nếu không có */
+    invoice: InvoiceInfo | null;
+    /**
+     * Format: int32
+     * @description Số điểm khách đã dùng cho đơn này. Tiền giảm nằm ở `totals.pointsDiscount`
+     * @example 0
+     */
+    pointsUsed: number;
 }
 export interface OrderSummary {
     /**
@@ -15502,8 +15850,8 @@ export interface Question {
      */
     id: number;
     /**
-     * @description Tên người viết
-     * @example Nguyễn Văn A
+     * @description Tên gọi của khách, không có họ và tên đệm. Nhân viên viết thì là tên cửa hàng
+     * @example Anh
      */
     authorName: string;
     /**
@@ -15517,13 +15865,13 @@ export interface Question {
      * @example 2026-12-25T03:00:00Z
      */
     createdAt: string;
-    /** @description Các câu trả lời */
+    /** @description Các câu trả lời, cũ nhất trước */
     answers: Answer[];
 }
 export interface Answer {
     /**
-     * @description Tên người viết
-     * @example Nguyễn Văn A
+     * @description Tên gọi của khách, không có họ và tên đệm. Nhân viên viết thì là tên cửa hàng
+     * @example Bốn Vạch
      */
     authorName: string;
     /**
@@ -15555,6 +15903,99 @@ export interface QuestionInput {
      * @example 61
      */
     parentId?: number;
+}
+export interface AdminQuestion {
+    /**
+     * Format: int64
+     * @description Mã câu hỏi
+     * @example 61
+     */
+    id: number;
+    /**
+     * Format: int64
+     * @description Mã sản phẩm
+     * @example 15
+     */
+    productId: number;
+    /**
+     * @description Slug sản phẩm, dùng để trả lời qua `POST /products/{slug}/questions`
+     * @example transistor-2n2222-npn
+     */
+    productSlug: string;
+    /**
+     * @description Tên sản phẩm
+     * @example Transistor 2N2222 NPN
+     */
+    productName: string;
+    /**
+     * @description Họ tên đầy đủ của người hỏi
+     * @example Nguyễn Văn Anh
+     */
+    authorName: string;
+    /**
+     * @description Người hỏi là nhân viên
+     * @example false
+     */
+    isStaff: boolean;
+    /**
+     * @description Câu hỏi
+     * @example Con này thay được BC547 không?
+     */
+    content: string;
+    /**
+     * @description Đang ẩn thì khách không thấy cả câu hỏi lẫn các câu trả lời
+     * @example false
+     */
+    isHidden: boolean;
+    /**
+     * Format: date-time
+     * @description Thời điểm tạo
+     * @example 2026-12-25T03:00:00Z
+     */
+    createdAt: string;
+    /** @description Các câu trả lời, cũ nhất trước, kể cả câu đang ẩn */
+    answers: AdminAnswer[];
+}
+export interface AdminAnswer {
+    /**
+     * Format: int64
+     * @description Mã câu trả lời
+     * @example 62
+     */
+    id: number;
+    /**
+     * @description Họ tên đầy đủ của người trả lời, kể cả nhân viên
+     * @example Trần Bình
+     */
+    authorName: string;
+    /**
+     * @description Là câu trả lời của shop
+     * @example true
+     */
+    isStaff: boolean;
+    /**
+     * @description Câu trả lời
+     * @example Được, nhưng thứ tự chân khác nhau.
+     */
+    content: string;
+    /**
+     * @description Đang ẩn
+     * @example false
+     */
+    isHidden: boolean;
+    /**
+     * Format: date-time
+     * @description Thời điểm tạo
+     * @example 2026-12-25T03:10:00Z
+     */
+    createdAt: string;
+}
+export interface QuestionPatch {
+    /**
+     * @description `true` ẩn với khách, `false` hiện lại
+     * @example true
+     */
+    isHidden: boolean;
 }
 export interface ArticleSummary {
     /**
@@ -15721,19 +16162,19 @@ export interface BomLine {
     designators: string | null;
     /**
      * Format: int32
-     * @description Số lượng cần
+     * @description Số lượng cần, như trong file
      * @example 10
      */
     quantity: number;
     /**
-     * @description Kết quả ghép: `EXACT` đúng mã, `PARTIAL` gần đúng, `NONE` không thấy, `MANUAL` khách tự chọn
+     * @description Kết quả ghép: `EXACT` đúng mã, `PARTIAL` gần đúng nên khách phải xem lại, `NONE` không thấy, `MANUAL` khách tự chọn
      * @example EXACT
      * @enum {string}
      */
     matchStatus: "EXACT" | "PARTIAL" | "NONE" | "MANUAL";
-    /** @description Hàng đã ghép, `null` nếu chưa có */
+    /** @description Hàng đã ghép, `null` nếu chưa có. `quantity` trong này đã nâng lên cho đủ mức mua tối thiểu và bội số */
     match: CartLine | null;
-    /** @description Các sản phẩm gợi ý */
+    /** @description Tối đa 5 sản phẩm khác để chọn thay, chỉ có ở dòng `PARTIAL` và `NONE` */
     candidates: ProductCard[];
 }
 export interface Bom {
@@ -15764,7 +16205,7 @@ export interface Bom {
     matchedCount: number;
     /**
      * Format: int64
-     * @description Tạm tính. Đồng, số nguyên
+     * @description Tạm tính tiền các dòng đã ghép mà còn bán, chưa có phí ship. Đồng, số nguyên
      * @example 850000
      */
     estimatedTotal: number;
@@ -15803,13 +16244,13 @@ export interface BomSummary {
 export interface BomLinePatch {
     /**
      * Format: int64
-     * @description Mã biến thể
+     * @description Mã biến thể muốn dùng, dòng thành `MANUAL`. `0` là bỏ món đang ghép, dòng thành `NONE`. Không gửi thì giữ nguyên
      * @example 15
      */
     variantId?: number;
     /**
      * Format: int32
-     * @description Số lượng
+     * @description Số lượng cần. Không gửi thì giữ nguyên
      * @example 100
      */
     quantity?: number;
@@ -16301,7 +16742,7 @@ export interface AdminVariant {
      */
     compareAtPrice: number | null;
     /**
-     * @description Giá vốn bình quân, đồng. `null` nếu không có quyền `report.profit`
+     * @description Giá vốn bình quân, đồng. Bộ kit là 0 vì giá vốn nằm ở các món bên trong. `null` nếu không có quyền `report.profit`
      * @example 812.5
      */
     avgCost: number | null;
@@ -16509,6 +16950,23 @@ export interface AdminProduct {
      * @example 2026-12-25T04:00:00Z
      */
     updatedAt: string;
+    /**
+     * @description Các nhãn, sửa ở `PUT /admin/products/{productId}/tags`
+     * @example [
+     *       "Bán chạy"
+     *     ]
+     */
+    tags: string[];
+    /** @description Hàng thay thế, phụ kiện, sửa ở `PUT /admin/products/{productId}/relations` */
+    relations: RelatedProduct[];
+    /**
+     * @description `STANDARD` hàng thường, `BUNDLE` bộ kit. Đổi bằng `PUT /admin/products/{productId}/bundle-items`
+     * @example STANDARD
+     * @enum {string}
+     */
+    productType: "STANDARD" | "BUNDLE";
+    /** @description Các món trong bộ kit, rỗng khi là hàng thường */
+    bundleItems: BundlePart[];
 }
 export interface AdminProductRow {
     /**
@@ -17788,12 +18246,12 @@ export interface AdminOrderRow {
      */
     placedAt: string;
     /**
-     * @description Việc cần chú ý, rỗng là bình thường: `NEEDS_REFUND` cần hoàn tiền, `PAYMENT_REVIEW` tiền cần kiểm tra hoặc khách trả thiếu, `DELIVERY_PROBLEM` giao lỗi, `CANCEL_REQUESTED` khách xin huỷ
+     * @description Việc cần chú ý, rỗng là bình thường: `NEEDS_REFUND` cần hoàn tiền, `PAYMENT_REVIEW` tiền cần kiểm tra hoặc khách trả thiếu, `DELIVERY_PROBLEM` giao lỗi, `CANCEL_REQUESTED` khách xin huỷ, `NEEDS_INVOICE` hàng đã giao đi mà chưa ghi số hoá đơn khách yêu cầu
      * @example [
      *       "CANCEL_REQUESTED"
      *     ]
      */
-    flags: ("NEEDS_REFUND" | "PAYMENT_REVIEW" | "DELIVERY_PROBLEM" | "CANCEL_REQUESTED")[];
+    flags: ("NEEDS_REFUND" | "PAYMENT_REVIEW" | "DELIVERY_PROBLEM" | "CANCEL_REQUESTED" | "NEEDS_INVOICE")[];
 }
 export interface AdminPayment {
     /**
@@ -17989,8 +18447,6 @@ export type AdminOrder = Order & {
      * @example 45000
      */
     grossProfit: number | null;
-    /** @description Yêu cầu xuất hoá đơn, `null` nếu không có */
-    invoice: InvoiceInfo | null;
     /**
      * Format: date-time
      * @description Khách xin huỷ lúc, `null` nếu không
@@ -18688,6 +19144,12 @@ export interface CustomerRow {
      * @example false
      */
     mfaEnabled: boolean;
+    /**
+     * Format: int32
+     * @description Số điểm tích luỹ đang có
+     * @example 500
+     */
+    pointBalance: number;
 }
 export interface CustomerPatch {
     /**
@@ -19260,20 +19722,82 @@ export interface ProductRelation {
      */
     sortOrder: number;
 }
+export interface RelatedProduct {
+    /**
+     * Format: int64
+     * @description Mã sản phẩm liên quan
+     * @example 21
+     */
+    relatedProductId: number;
+    /**
+     * @description `ALTERNATIVE` hàng thay thế, `ACCESSORY` phụ kiện
+     * @example ALTERNATIVE
+     * @enum {string}
+     */
+    type: "ALTERNATIVE" | "ACCESSORY";
+    /**
+     * Format: int32
+     * @description Thứ tự hiển thị, nhỏ đứng trước
+     * @example 1
+     */
+    sortOrder: number;
+    /**
+     * @description Mã sản phẩm của shop
+     * @example BC547
+     */
+    code: string;
+    /**
+     * @description Tên sản phẩm
+     * @example Transistor BC547 NPN
+     */
+    name: string;
+}
+export interface Tag {
+    /**
+     * @description Tên nhãn
+     * @example Bán chạy
+     */
+    name: string;
+    /**
+     * @description Dùng để lọc ở `GET /products?tag=`
+     * @example ban-chay
+     */
+    slug: string;
+}
 export interface RelationsRequest {
-    /** @description Danh sách sản phẩm liên quan */
+    /** @description Danh sách sản phẩm liên quan, thay cho toàn bộ danh sách đang có */
     relations: ProductRelation[];
 }
 export interface TagsRequest {
     /**
-     * @description Các nhãn
+     * @description Các nhãn, mỗi nhãn tối đa 60 ký tự, thay cho toàn bộ nhãn đang có. Khác nhau mỗi dấu hay chữ hoa thì vẫn là một nhãn
      * @example [
-     *       "ban-chay"
+     *       "Bán chạy"
      *     ]
      */
     tags: string[];
 }
 export interface BundleItem {
+    /**
+     * Format: int64
+     * @description Mã biến thể của bộ kit, thuộc sản phẩm này
+     * @example 90
+     */
+    bundleVariantId: number;
+    /**
+     * Format: int64
+     * @description Mã biến thể thành phần, không được là bộ kit khác
+     * @example 15
+     */
+    componentVariantId: number;
+    /**
+     * Format: int32
+     * @description Số lượng trong một bộ
+     * @example 5
+     */
+    quantity: number;
+}
+export interface BundlePart {
     /**
      * Format: int64
      * @description Mã biến thể của bộ kit
@@ -19292,9 +19816,29 @@ export interface BundleItem {
      * @example 5
      */
     quantity: number;
+    /**
+     * @description Mã SKU của món bên trong
+     * @example TR-2N2222
+     */
+    sku: string;
+    /**
+     * @description Tên của món bên trong
+     * @example Transistor 2N2222 NPN 40V 0.6A TO-92
+     */
+    name: string;
+    /**
+     * @description Tên biến thể, `null` khi sản phẩm chỉ có một loại
+     * @example null
+     */
+    variantName: string | null;
+    /**
+     * @description Đường dẫn trang của món bên trong, `null` khi món đó không có trang riêng cho khách
+     * @example transistor-2n2222-npn-to-92
+     */
+    slug: string | null;
 }
 export interface BundleRequest {
-    /** @description Các dòng hàng */
+    /** @description Mọi thành phần của mọi biến thể */
     items: BundleItem[];
 }
 export interface RedirectInput {
@@ -19308,6 +19852,24 @@ export interface RedirectInput {
      * @example /san-pham/transistor-2n2222-npn
      */
     newPath: string;
+}
+export interface Redirect {
+    /**
+     * @description Đường dẫn cũ
+     * @example /san-pham/2n2222
+     */
+    oldPath: string;
+    /**
+     * @description Đường dẫn mới. Luôn là đích cuối, không cần tra tiếp
+     * @example /san-pham/transistor-2n2222-npn
+     */
+    newPath: string;
+    /**
+     * Format: date-time
+     * @description Thời điểm tạo
+     * @example 2026-12-25T03:00:00Z
+     */
+    createdAt: string;
 }
 export interface RedirectTarget {
     /**
@@ -19612,13 +20174,13 @@ export interface FlashSaleInput {
 export interface PointAdjustment {
     /**
      * Format: int32
-     * @description Số điểm, âm là trừ
+     * @description Số điểm, âm là trừ, khác 0
      * @example 137
      */
     points: number;
     /**
-     * @description Ghi chú
-     * @example Giao giờ hành chính
+     * @description Vì sao cộng hoặc trừ, khách cũng đọc được
+     * @example Bù điểm do lỗi đơn trước
      */
     note: string;
 }
