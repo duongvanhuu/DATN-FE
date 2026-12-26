@@ -167,9 +167,10 @@ function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormPro
         });
         orderKeys.reset();
         if (handsOver.current) {
-          // Khách đứng ở quầy, trả tiền mặt và cầm hàng về luôn: chạy thay ba bước nhân viên vẫn bấm tay ở trang đơn
+          // Khách đứng ở quầy, trả tiền mặt và cầm hàng về luôn: chạy thay ba bước nhân viên vẫn bấm tay ở trang đơn.
+          // `quiet`: bước đóng gói không gửi lời mời "tới lấy hàng", vì khách đã cầm hàng rồi
           try {
-            for (const to of ["CONFIRMED", "PACKED", "DELIVERED"] as const) await moveOrder(order.code, { to });
+            for (const to of ["CONFIRMED", "PACKED", "DELIVERED"] as const) await moveOrder(order.code, { to, quiet: true });
             toast.success(`Đã tạo đơn ${order.code} và giao cho khách`);
           } catch {
             toast.warning(`Đã tạo đơn ${order.code} nhưng chưa ghi giao xong. Bấm tiếp các bước ở trang đơn.`);
