@@ -2,6 +2,7 @@
 
 import { cn } from "cn";
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
+import { useState } from "react";
 
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/ui/button";
@@ -30,8 +31,17 @@ const params = { tab: parseAsStringLiteral(["tat", "het"]), page: parseAsInteger
 export function CouponManager() {
   const [{ tab, page, editing }, setView] = useQueryStates(params, { history: "push", urlKeys: { tab: "loc", page: "trang", editing: "sua" } });
   const { data, error, dataUpdatedAt, isPlaceholderData } = useCoupons({ active: tab ? ACTIVE[tab] : true, page, size: 30 });
-  const coupon = data?.data.find(({ id }) => String(id) === editing);
-  const close = () => void setView({ editing: null });
+  // Giữ mã đã bấm Sửa: danh sách tự tải lại mà mã đó vừa hết hạn hay sang trang khác thì form đang gõ dở không được đóng theo
+  const [opened, setOpened] = useState<Coupon | null>(null);
+  const coupon = opened && String(opened.id) === editing ? opened : data?.data.find(({ id }) => String(id) === editing);
+  const edit = (row: Coupon) => {
+    setOpened(row);
+    void setView({ editing: String(row.id) });
+  };
+  const close = () => {
+    setOpened(null);
+    void setView({ editing: null });
+  };
   if (editing === "moi" || coupon) return <CouponForm key={editing} coupon={coupon ?? null} onDone={close} />;
   return (
     <>
@@ -61,7 +71,7 @@ export function CouponManager() {
             </thead>
             <tbody>
               {data.data.map((row) => (
-                <CouponRow key={row.id} coupon={row} state={couponState(row, dataUpdatedAt)} onEdit={() => void setView({ editing: String(row.id) })} />
+                <CouponRow key={row.id} coupon={row} state={couponState(row, dataUpdatedAt)} onEdit={() => edit(row)} />
               ))}
             </tbody>
           </Table>
