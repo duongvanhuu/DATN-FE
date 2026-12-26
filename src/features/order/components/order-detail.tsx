@@ -10,7 +10,7 @@ import { Section } from "@/features/account/components/section";
 import type { Order } from "@/lib/api-types";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
-import { type OrderKey, useCancelOrder, useOrder } from "../hooks";
+import { type OrderKey, useCancelOrder, useOrder, useReorder } from "../hooks";
 import { PAYMENT_STATUS, SHIPMENT_STATUS } from "../labels";
 import { amountDue } from "../money";
 import { isCancelRequested, orderMessage } from "../order-message";
@@ -96,6 +96,7 @@ const paymentText = ({ paymentMethod, paymentStatus, refundedAmount }: Order) =>
 function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
   const router = useRouter();
   const cancel = useCancelOrder(orderKey);
+  const reorder = useReorder(orderKey);
   const [openForm, setOpenForm] = useState<"cancel" | "return" | null>(null);
   const { code, status, allowedActions } = order;
   const isRequest = allowedActions.includes("REQUEST_CANCEL");
@@ -123,6 +124,11 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
           {allowedActions.includes("PAY") && (
             <Button variant="buy" onClick={pay}>
               Thanh toán {formatMoney(amountDue(order))}
+            </Button>
+          )}
+          {allowedActions.includes("REORDER") && (
+            <Button variant="outline" disabled={reorder.isPending} onClick={() => reorder.mutate(undefined, { onSuccess: () => router.push("/gio-hang") })}>
+              Mua lại
             </Button>
           )}
           {canCancel && (

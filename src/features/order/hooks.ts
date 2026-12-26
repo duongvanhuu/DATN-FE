@@ -89,6 +89,17 @@ export function useRemoveCartItem() {
   });
 }
 
+/** Mua lại đơn cũ: cả đơn vào giỏ một lần. Món đã hết vẫn vào giỏ, kèm lý do để khách tự bỏ. */
+export function useReorder({ code, token }: OrderKey) {
+  const { onSuccess } = useCartSync();
+  return useMutation<Cart, ApiError>({
+    ...cartMutation,
+    mutationFn: async () => (await unwrap(api.POST("/orders/{code}/cart-items", { params: { path: { code } }, headers: tokenHeader(token) }))).data,
+    onSuccess,
+    onError: (error) => toast.error(error.message),
+  });
+}
+
 /* Đặt hàng */
 
 /** Tính thử tiền. Không giữ hàng, nên gọi lại mỗi khi giỏ, nơi nhận hoặc mã giảm giá đổi. */
