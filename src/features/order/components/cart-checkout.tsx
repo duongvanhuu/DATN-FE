@@ -171,7 +171,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
   );
 
   const submitButton = (className: string) => (
-    <Button type="submit" form="dat-hang" variant="buy" size="lg" disabled={isSending || isCalculating || blocked !== null} className={className}>
+    <Button type="submit" form="dat-hang" variant="buy" size="lg" focusableWhenDisabled disabled={isSending || isCalculating || blocked !== null} className={className}>
       {isSending ? "Đang đặt hàng" : "Đặt hàng"}
     </Button>
   );

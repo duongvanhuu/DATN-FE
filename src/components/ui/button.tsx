@@ -3,7 +3,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
 const variants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] duration-150 select-none active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-45 [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-transparent font-medium whitespace-nowrap transition-[color,background-color,border-color,scale] duration-150 select-none active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -32,6 +32,10 @@ type ButtonStyle = VariantProps<typeof variants> & { className?: string };
 /** Kiểu nút cho thẻ khác, như `<Link className={buttonVariants({ variant: "buy" })}>`. Lớp truyền vào thắng lớp có sẵn. */
 export const buttonVariants = ({ className, ...style }: ButtonStyle = {}) => cn(variants(style), className);
 
+/**
+ * Nút bị khoá trong lúc chờ máy chủ thì thêm `focusableWhenDisabled`: nút thường bị khoá là mất tiêu điểm, người dùng bàn phím
+ * bấm Enter xong phải Tab lại từ đầu trang.
+ */
 export function Button({ className, variant, size, ...props }: Omit<ButtonPrimitive.Props, "className"> & ButtonStyle) {
   return <ButtonPrimitive className={buttonVariants({ variant, size, className })} {...props} />;
 }

@@ -160,7 +160,7 @@ function Row({ tab, variant, steps, offer, isPending, isAdded, onAdd }: RowProps
             onChange={(e) => setQuantity(Number.isFinite(e.target.valueAsNumber) ? e.target.valueAsNumber : variant.minOrderQty)}
             className="h-7 w-[62px] rounded-md border border-input px-2 text-right max-sm:h-9 max-sm:w-[54px] max-sm:px-1.5"
           />
-          <Button type="submit" size="sm" className="h-7 w-[62px] max-sm:h-9 max-sm:w-[54px]" disabled={isPending || offer?.isSellable === false}>
+          <Button type="submit" size="sm" focusableWhenDisabled className="h-7 w-[62px] max-sm:h-9 max-sm:w-[54px]" disabled={isPending || offer?.isSellable === false}>
             {isAdded ? <Check size={16} strokeWidth={2.4} aria-label="Đã thêm" /> : "Thêm"}
           </Button>
         </form>

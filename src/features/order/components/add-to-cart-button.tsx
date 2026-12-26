@@ -56,10 +56,12 @@ export function AddToCartIcon({ variantId, quantity, name, disabled, className }
   return (
     <button
       type="button"
-      disabled={disabled || isPending}
-      onClick={() => addToCart({ variantId, quantity, name })}
+      disabled={disabled}
+      // Đang gửi thì không khoá hẳn nút: nút bị khoá là mất tiêu điểm, người dùng bàn phím phải Tab lại từ đầu trang
+      aria-disabled={isPending || undefined}
+      onClick={() => !isPending && addToCart({ variantId, quantity, name })}
       aria-label={`Thêm vào giỏ: ${name}`}
-      className={`${className} disabled:pointer-events-none disabled:opacity-40`}
+      className={`${className} disabled:pointer-events-none disabled:opacity-40 aria-disabled:opacity-40`}
     >
       {addedId === variantId ? <Check size={18} strokeWidth={2.4} /> : <ShoppingCart size={18} strokeWidth={1.9} />}
     </button>

@@ -95,10 +95,10 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
             )}
           </div>
           <div ref={setButtons} className="flex gap-2 max-md:hidden">
-            <Button variant="outline" className="h-[50px] flex-1 text-[15px]" disabled={!canBuy} onClick={() => addToCart(item)}>
+            <Button variant="outline" className="h-[50px] flex-1 text-[15px]" focusableWhenDisabled disabled={!canBuy} onClick={() => addToCart(item)}>
               <AddToCartLabel isAdded={addedId === variant.id} />
             </Button>
-            <Button variant="buy" className="h-[50px] flex-[1.2] flex-col gap-0 text-base leading-tight font-bold" disabled={!canBuy} onClick={buyNow}>
+            <Button variant="buy" className="h-[50px] flex-[1.2] flex-col gap-0 text-base leading-tight font-bold" focusableWhenDisabled disabled={!canBuy} onClick={buyNow}>
               Mua ngay
               <span className="text-xs font-normal">{total}</span>
             </Button>
@@ -137,10 +137,10 @@ function StickyBar({ product, variant, total, disabled, isAdded, isPassed, onAdd
             {total}
           </span>
         </p>
-        <Button variant="outline" className="h-[54px] flex-1 rounded-none border-0 max-md:active:scale-100 bg-primary-soft text-[15px] md:h-11 md:w-40 md:flex-none md:rounded-md md:border md:bg-card" disabled={disabled} onClick={onAdd}>
+        <Button variant="outline" className="h-[54px] flex-1 rounded-none border-0 max-md:active:scale-100 bg-primary-soft text-[15px] md:h-11 md:w-40 md:flex-none md:rounded-md md:border md:bg-card" focusableWhenDisabled disabled={disabled} onClick={onAdd}>
           <AddToCartLabel isAdded={isAdded} />
         </Button>
-        <Button variant="buy" className="h-[54px] flex-[1.2] flex-col gap-0 rounded-none max-md:active:scale-100 text-[15px] leading-tight font-bold md:h-11 md:w-44 md:flex-none md:rounded-md" disabled={disabled} onClick={onBuy}>
+        <Button variant="buy" className="h-[54px] flex-[1.2] flex-col gap-0 rounded-none max-md:active:scale-100 text-[15px] leading-tight font-bold md:h-11 md:w-44 md:flex-none md:rounded-md" focusableWhenDisabled disabled={disabled} onClick={onBuy}>
           Mua ngay
           <span className="text-xs font-normal md:hidden">{total}</span>
         </Button>
