@@ -34,21 +34,23 @@ export function NotificationList() {
   }
   return (
     <>
-      {unread > 0 && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <p>{unread} thông báo chưa đọc</p>
-          <Button variant="plain" size="sm" disabled={markRead.isPending} onClick={() => markRead.mutate({ all: true })}>
-            Đánh dấu đã đọc hết
-          </Button>
-        </div>
-      )}
-      <ul className="divide-y overflow-hidden rounded-lg bg-card">
+      <div className="stack-face">
+        {unread > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2">
+            <p>{unread} thông báo chưa đọc</p>
+            <Button variant="plain" size="sm" disabled={markRead.isPending} onClick={() => markRead.mutate({ all: true })}>
+              Đánh dấu đã đọc hết
+            </Button>
+          </div>
+        )}
+        <ul className="divide-y">
         {notifications.map((notification) => (
           <li key={notification.id}>
             <Row notification={notification} onRead={() => markRead.mutate({ ids: [notification.id] })} />
           </li>
         ))}
-      </ul>
+        </ul>
+      </div>
       {hasNextPage && (
         <Button variant="plain" className="mt-3" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
           Xem cũ hơn

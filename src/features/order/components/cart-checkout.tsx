@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { type ReactNode, useEffect, useState, useTransition } from "react";
 import { FormProvider, useForm, useFormContext, useWatch } from "react-hook-form";
 
 import { Notice } from "@/components/notice";
@@ -23,6 +23,7 @@ import { clearDraft, loadCoupon, loadDraft, saveCoupon, saveDraft } from "../che
 import { cartQuery, placeOrder, setOrderUnsure, useCart, useIsCartChanging, useQuote } from "../hooks";
 import { savePlacedOrder, toPlacedOrder } from "../placed-order";
 import { CartLines } from "./cart-lines";
+import { CartSkeleton } from "./cart-skeleton";
 import { CouponBox } from "./coupon-box";
 import { InvoiceSection } from "./invoice-section";
 import { OrderTotal } from "./order-total";
@@ -31,8 +32,8 @@ import { ReceiverSection } from "./receiver-section";
 
 type Store = Pick<StoreInfo, "paymentMethods" | "freeShippingThreshold" | "loyalty">;
 
-/** Giỏ hàng và đặt hàng trên cùng một trang. */
-export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: Store }) {
+/** Giỏ hàng và đặt hàng trên cùng một trang. `suggestions` hiện dưới lời báo khi giỏ trống. */
+export function CartCheckout({ signedIn, store, suggestions }: { signedIn: boolean; store: Store; suggestions: ReactNode }) {
   // Giá và tồn kho đổi liên tục nên mỗi lần mở trang đều hỏi lại
   const { data: cart, error, refetch } = useCart({ refetchOnMount: "always" });
   const me = useMe(signedIn);
@@ -50,10 +51,11 @@ export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: St
     );
   }
   // Form chỉ nhận giá trị ban đầu một lần, nên đợi có hồ sơ, địa chỉ, công ty rồi mới mở. Tải hỏng thì cho khách tự điền
-  if (!cart || me.isLoading || addresses.isLoading || company.isLoading) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
+  if (!cart || me.isLoading || addresses.isLoading || company.isLoading) return <CartSkeleton />;
   if (cart.items.length === 0) {
     if (isLeaving) return <Notice heading="h2" title="Đặt hàng xong, đang mở đơn của bạn" />;
     return (
+      <>
       <Notice
         heading="h2"
         title="Giỏ hàng đang trống"
@@ -65,6 +67,8 @@ export function CartCheckout({ signedIn, store }: { signedIn: boolean; store: St
       >
         Bạn có thể tìm theo mã linh kiện, trị số hoặc tên.
       </Notice>
+      {suggestions}
+      </>
     );
   }
   return (
@@ -181,21 +185,22 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
   return (
     <FormProvider {...form}>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="stack-face min-w-0">
           <div id="mon-trong-gio" className="scroll-mt-3">
             <CartLines cart={cart} showFreeShipping={!isPickup} />
           </div>
           {/* Mã giảm giá có form riêng, HTML không cho lồng form, nên nút Đặt hàng trỏ về đây bằng thuộc tính `form` */}
-          <form id="dat-hang" onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
+          <form id="dat-hang" onSubmit={onSubmit} noValidate className="stack-face">
             <ReceiverSection signedIn={me !== undefined} addresses={addresses} freeShippingThreshold={store.freeShippingThreshold} />
-            <PaymentSection options={options} value={method} onChange={setChosenMethod} />
-            <InvoiceSection />
+            <PaymentSection options={options} value={method} onChange={setChosenMethod}>
+              <InvoiceSection />
+            </PaymentSection>
           </form>
         </div>
-        <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-18">
+        <aside className="stack-face min-w-0 lg:sticky lg:top-18">
           <CouponBox code={couponCode} onChange={setCouponCode} result={quote?.coupon} subtotal={cart.subtotal} />
           {quote?.points && <PointBox points={quote.points} wanted={pointsToUse} discount={quote.totals.pointsDiscount} rules={store.loyalty} onChange={setPointsToUse} />}
-          <section aria-label="Tổng tiền" className="flex flex-col gap-3 rounded-lg bg-card p-4">
+          <section aria-label="Tổng tiền" className="flex flex-col gap-3 p-4">
             <OrderTotal lines={lines} subtotal={cart.subtotal} quote={quote} isPickup={isPickup} isFreeShipping={isFreeShipping} isStale={isCalculating} />
             <Consent />
             <FormError>{formError ?? quoteQuery.error?.message}</FormError>

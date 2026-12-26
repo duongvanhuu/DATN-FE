@@ -23,7 +23,7 @@ export function ProfilePanel() {
   const { me, error } = useRequiredMe();
   if (!me) return error ? <FormError>{error.message}</FormError> : <SectionSkeleton />;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="stack-face">
       <Section title="Thông tin cá nhân" description={me.customerGroup ? `Nhóm khách hàng: ${me.customerGroup}` : undefined}>
         <ProfileForm me={me} />
       </Section>

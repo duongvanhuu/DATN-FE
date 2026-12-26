@@ -25,7 +25,7 @@ export function SecurityPanel() {
   const { me, error } = useRequiredMe();
   if (!me) return error ? <FormError>{error.message}</FormError> : <SectionSkeleton />;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="stack-face">
       {me.hasPassword ? (
         <>
           <Section title="Mật khẩu" description="Đổi xong thì các thiết bị khác bị đăng xuất, thiết bị này vẫn giữ.">

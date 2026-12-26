@@ -31,8 +31,8 @@ export function OrderLookup() {
     return submit(async () => setFound(await lookupOrder(values)));
   });
   return (
-    <div className="grid gap-3 md:grid-cols-[320px_minmax(0,1fr)] md:items-start">
-      <form onSubmit={onSubmit} noValidate aria-label="Tra cứu đơn" className="flex flex-col gap-4 rounded-lg bg-card p-4 md:p-5">
+    <div className="stack-face">
+      <form onSubmit={onSubmit} noValidate aria-label="Tra cứu đơn" className="mx-auto flex w-full max-w-[420px] flex-col gap-4 px-4 py-6">
         <FormError>{formError}</FormError>
         <TextField label="Mã đơn" placeholder="DH261225000001" autoComplete="off" autoCapitalize="characters" required error={errors.code?.message} {...register("code")} />
         <TextField label="Số điện thoại đặt hàng" type="tel" autoComplete="tel" required error={errors.phone?.message} {...register("phone")} />
@@ -40,7 +40,8 @@ export function OrderLookup() {
           {isSubmitting ? "Đang tìm" : "Xem đơn"}
         </Button>
       </form>
-      <div role="status">
+      {/* Vùng thông báo phải có sẵn trước khi kết quả về thì trình đọc màn hình mới đọc */}
+      <div role="status" className="empty:border-t-0">
         {found && (
           <Section title={`Đơn ${found.code}`} description={`Đặt lúc ${formatDateTime(found.placedAt)}. ${PAYMENT_STATUS[found.paymentStatus]}.${found.trackingCode ? ` Mã vận đơn ${found.trackingCode}.` : ""}`} action={<OrderStatus status={found.status} />}>
             <OrderTimeline entries={found.timeline} />

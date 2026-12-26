@@ -25,35 +25,35 @@ export function MyOrders() {
   const { data, error, isPlaceholderData } = useMyOrders({ status: status ?? undefined, page, size: 10 });
   return (
     <>
-      <StatusTabs label="Trạng thái đơn" tabs={TABS} current={status} onChange={(next) => void setFilter({ status: next, page: null })} />
-      <FormError className="mb-3">{error?.message}</FormError>
-      {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
-      {data?.data.length === 0 && (
-        <EmptyList
-          meta={data.meta}
-          onFirstPage={() => void setFilter({ page: null })}
-          title={status ? "Không có đơn nào ở bước này" : "Bạn chưa có đơn hàng nào"}
-          action={
-            !status && (
-              <Link href="/" className={buttonVariants()}>
-                Xem hàng
-              </Link>
-            )
-          }
-        >
-          {!status && "Đơn đặt lúc chưa đăng nhập thì xem bằng đường dẫn trong email, hoặc ở trang Tra cứu đơn."}
-        </EmptyList>
-      )}
-      {data && data.data.length > 0 && (
-        <div className={cn(isPlaceholderData && "opacity-60")}>
-          <ul className="flex flex-col gap-3">
+      <div className="stack-face">
+        <StatusTabs label="Trạng thái đơn" className="mb-0" tabs={TABS} current={status} onChange={(next) => void setFilter({ status: next, page: null })} />
+        {error && <FormError className="m-3">{error.message}</FormError>}
+        {!data && !error && <div className="h-96 animate-pulse" />}
+        {data?.data.length === 0 && (
+          <EmptyList
+            meta={data.meta}
+            onFirstPage={() => void setFilter({ page: null })}
+            title={status ? "Không có đơn nào ở bước này" : "Bạn chưa có đơn hàng nào"}
+            action={
+              !status && (
+                <Link href="/" className={buttonVariants()}>
+                  Xem hàng
+                </Link>
+              )
+            }
+          >
+            {!status && "Đơn đặt lúc chưa đăng nhập thì xem bằng đường dẫn trong email, hoặc ở trang Tra cứu đơn."}
+          </EmptyList>
+        )}
+        {data && data.data.length > 0 && (
+          <ul className={cn("divide-y", isPlaceholderData && "opacity-60")}>
             {data.data.map((order) => (
               <OrderRow key={order.code} order={order} />
             ))}
           </ul>
-          <Pager meta={data.meta} onPage={(next) => void setFilter({ page: next })} />
-        </div>
-      )}
+        )}
+      </div>
+      {data && data.data.length > 0 && <Pager meta={data.meta} onPage={(next) => void setFilter({ page: next })} />}
     </>
   );
 }
@@ -61,7 +61,7 @@ export function MyOrders() {
 function OrderRow({ order }: { order: OrderSummary }) {
   return (
     <li>
-      <Link href={`/tai-khoan/don-hang/${order.code}`} className="flex gap-3 rounded-lg bg-card p-3 hover:bg-primary-soft md:p-4">
+      <Link href={`/tai-khoan/don-hang/${order.code}`} className="flex gap-3 p-3 hover:bg-primary-soft md:p-4">
         {order.firstItemImageUrl ? (
           <Image src={order.firstItemImageUrl} alt="" width={72} height={72} className="size-16 shrink-0 rounded-md border bg-card object-cover md:size-18" />
         ) : (

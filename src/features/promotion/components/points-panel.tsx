@@ -19,7 +19,7 @@ export function PointsPanel({ rules }: { rules: LoyaltyRules }) {
   if (!data) return <div className="h-96 animate-pulse rounded-lg bg-card" />;
   const { balance, lifetimeEarned, entries } = data;
   return (
-    <div className="flex flex-col gap-3">
+    <div className="stack-face">
       <section className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-lg bg-card p-4 md:p-5">
         <p>
           <span className="block text-[13px] text-muted-foreground">Đang có</span>

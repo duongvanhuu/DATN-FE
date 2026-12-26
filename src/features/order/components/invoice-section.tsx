@@ -3,7 +3,6 @@
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { TextField } from "@/components/ui/text-field";
-import { Section } from "@/features/account/components/section";
 
 import type { CheckoutValues } from "../checkout";
 
@@ -13,7 +12,7 @@ export function InvoiceSection() {
   const errors = formState.errors.invoice;
   const isWanted = useWatch({ control, name: "wantsInvoice" });
   return (
-    <Section title="Hoá đơn">
+    <div className="mt-4 border-t pt-4">
       <label className="flex gap-3">
         <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 accent-primary" {...register("wantsInvoice")} />
         <span>
@@ -29,6 +28,6 @@ export function InvoiceSection() {
           <TextField label="Địa chỉ trên hoá đơn" autoComplete="off" required className="sm:col-span-2" error={errors?.address?.message} {...register("invoice.address")} />
         </div>
       )}
-    </Section>
+    </div>
   );
 }

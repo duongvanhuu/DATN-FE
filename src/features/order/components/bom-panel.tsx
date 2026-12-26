@@ -24,7 +24,7 @@ const saveSample = () => saveBlob(new Blob(["\uFEFF", SAMPLE_BOM], { type: "text
 /** Tải danh sách linh kiện lên, và các danh sách đã tải trước đây. */
 export function BomPanel() {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="stack-face">
       <Upload />
       <SavedBoms />
     </div>

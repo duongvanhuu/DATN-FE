@@ -167,8 +167,9 @@
   overflow: clip;
   border-radius: var(--radius);
   background: var(--card);
+  /* Phần con hay mang sẵn rounded-lg của một hộp đứng riêng, trong mặt chung thì bỏ để nét ngăn chạy thẳng */
   & > * {
-    border-radius: 0;
+    border-radius: 0 !important;
   }
   & > * + * {
     border-top: 1px solid var(--border);

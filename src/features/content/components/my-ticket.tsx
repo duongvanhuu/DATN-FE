@@ -43,12 +43,13 @@ export function MyTicket({ code }: { code: string }) {
   if (error && !ticket) return <FormError>{error.message}</FormError>;
   if (!ticket) return <div className="h-96 animate-pulse rounded-lg bg-card" />;
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <>
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <h1 className="text-xl font-bold break-words">{ticket.subject}</h1>
         <TicketBadge status={ticket.status} />
       </div>
-      <section aria-label="Yêu cầu" className="rounded-lg bg-card p-4 md:p-5">
+      <div className="stack-face">
+      <section aria-label="Yêu cầu" className="px-4 py-3 md:px-5">
         <p className="text-[13px] text-muted-foreground">
           {TICKET_TYPE[ticket.type]} {ticket.code}, gửi lúc {formatDateTime(ticket.createdAt)}
           {ticket.orderCode && (
@@ -87,6 +88,7 @@ export function MyTicket({ code }: { code: string }) {
           onSettled={() => queryClient.invalidateQueries({ queryKey: myTicketKey(code) })}
         />
       )}
-    </div>
+      </div>
+    </>
   );
 }

@@ -30,15 +30,15 @@ export function AddressBook() {
   const isFirst = addresses.length === 0;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="stack-face">
       {editing === "new" || isFirst ? (
         <Section title="Thêm địa chỉ" description={isFirst ? "Bạn chưa lưu địa chỉ nào. Lưu sẵn thì lúc đặt hàng khỏi nhập lại." : undefined}>
           <AddressForm defaults={isFirst ? { recipientName: me.fullName, phone: me.phone ?? "" } : undefined} onDone={saved} onCancel={isFirst ? undefined : close} />
         </Section>
       ) : (
-        <Button className="self-start" onClick={() => setEditing("new")}>
-          Thêm địa chỉ
-        </Button>
+        <div className="px-4 py-3 md:px-5">
+          <Button onClick={() => setEditing("new")}>Thêm địa chỉ</Button>
+        </div>
       )}
       {addresses.map((address) =>
         editing === address.id ? (
@@ -55,7 +55,7 @@ export function AddressBook() {
 
 function AddressCard({ address, onEdit, onDelete }: { address: Address; onEdit: () => void; onDelete: () => void }) {
   return (
-    <article className="flex flex-wrap items-start justify-between gap-3 rounded-lg bg-card p-4 md:p-5">
+    <article className="flex flex-wrap items-start justify-between gap-3 p-4 md:p-5">
       <div className="min-w-0 flex-1 basis-64">
         <p>
           <b>{address.recipientName}</b> <span className="ml-1.5 text-muted-foreground tabular-nums">{address.phone}</span>

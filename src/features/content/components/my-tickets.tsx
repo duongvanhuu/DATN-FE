@@ -34,11 +34,11 @@ export function MyTickets() {
   }
   return (
     <>
-      <div className="mb-3">
-        <NewTicketLink />
-      </div>
-      <div className={cn(isPlaceholderData && "opacity-60")}>
-        <ul className="divide-y overflow-hidden rounded-lg bg-card">
+      <div className="stack-face">
+        <div className="px-4 py-3">
+          <NewTicketLink />
+        </div>
+        <ul className={cn("divide-y", isPlaceholderData && "opacity-60")}>
           {data.data.map(({ code, type, subject, status, updatedAt }) => (
             <li key={code}>
               <Link href={`/tai-khoan/ho-tro/${code}`} className="block px-4 py-3 hover:bg-primary-soft">
@@ -53,8 +53,8 @@ export function MyTickets() {
             </li>
           ))}
         </ul>
-        <Pager meta={data.meta} onPage={(next) => void setPage(next)} />
       </div>
+      <Pager meta={data.meta} onPage={(next) => void setPage(next)} />
     </>
   );
 }

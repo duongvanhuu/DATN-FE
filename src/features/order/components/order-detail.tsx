@@ -77,7 +77,7 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
       <span className="text-[13px] text-muted-foreground">Đặt lúc {formatDateTime(order.placedAt)}</span>
     </div>
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="stack-face min-w-0">
         <Progress order={order} orderKey={{ code, token }} />
         <ReturnList order={order} orderKey={{ code, token }} />
         {shipment && shipment.status !== "CANCELLED" && (
@@ -87,7 +87,7 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
           <OrderTimeline entries={order.timeline} />
         </Section>
       </div>
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="stack-face min-w-0">
         <OrderSummary order={order} title="Món hàng" />
         <Section title="Thanh toán" description={paymentText(order)} />
         {order.customerNote && <Section title="Lời nhắn của bạn" description={order.customerNote} />}
@@ -133,7 +133,7 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
   };
 
   return (
-    <section aria-label="Tình trạng đơn" className="rounded-lg bg-card p-4 md:p-5">
+    <section aria-label="Tình trạng đơn" className="bg-card p-4 md:p-5">
       <p>{orderMessage(order)}</p>
       {isCancelRequested(order) && <p className="mt-2 rounded-lg border border-highlight-dark bg-highlight-soft px-3 py-2">Bạn đã xin huỷ đơn, cửa hàng đang xem và sẽ trả lời qua email.</p>}
       {status !== "CANCELLED" && status !== "RETURNED" && <OrderSteps status={status} isPickup={order.fulfillmentType === "PICKUP"} />}

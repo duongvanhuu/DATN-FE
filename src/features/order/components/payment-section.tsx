@@ -1,4 +1,5 @@
 import { Banknote, CreditCard, QrCode, Store, Wallet } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Section } from "@/features/account/components/section";
 import type { PaymentOption } from "@/lib/api-types";
@@ -14,7 +15,10 @@ export const METHODS: Record<PaymentMethod, { title: string; note: string; icon:
   MOMO: { title: "Ví MoMo", note: "Mở app MoMo để trả", icon: Wallet },
 };
 
-export function PaymentSection({ options, value, onChange }: { options: PaymentOption[]; value: PaymentMethod | undefined; onChange: (method: PaymentMethod) => void }) {
+type Props = { options: PaymentOption[]; value: PaymentMethod | undefined; onChange: (method: PaymentMethod) => void; children?: ReactNode };
+
+/** `children` là các việc cùng nhóm tiền nong, đặt ở cuối mục: xuất hoá đơn. */
+export function PaymentSection({ options, value, onChange, children }: Props) {
   return (
     <Section title="Thanh toán">
       <div role="radiogroup" aria-label="Cách thanh toán" className="grid gap-2 sm:grid-cols-2">
@@ -34,6 +38,7 @@ export function PaymentSection({ options, value, onChange }: { options: PaymentO
           );
         })}
       </div>
+      {children}
     </Section>
   );
 }
