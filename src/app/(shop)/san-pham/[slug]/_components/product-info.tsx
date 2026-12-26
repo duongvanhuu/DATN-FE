@@ -83,7 +83,7 @@ export function Documents({ documents }: { documents: Document[] }) {
           return (
             <li key={document.url}>
               <a href={document.url} target="_blank" rel="noopener" className="inline-flex min-h-9 items-center gap-2 rounded-md border border-line pr-3 pl-2 text-[13px] hover:border-primary hover:text-primary max-sm:min-h-11">
-                <b className="rounded-sm px-1.5 text-[11px] leading-[18px] text-white" style={{ backgroundColor: color }}>
+                <b className="rounded-sm px-1.5 text-xs leading-[18px] text-white" style={{ backgroundColor: color }}>
                   {label}
                 </b>
                 {document.title}

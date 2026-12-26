@@ -106,7 +106,7 @@ function Entry({ authorName, isStaff = false, content, createdAt }: Pick<Questio
     <>
       <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
         <b className={cn("text-sm", isStaff && "text-primary")}>{authorName}</b>
-        {isStaff && <span className="rounded-sm bg-primary px-1.5 text-[11px] leading-[18px] text-white">Cửa hàng</span>}
+        {isStaff && <span className="rounded-sm bg-primary px-1.5 text-xs leading-[18px] text-white">Cửa hàng</span>}
         <time dateTime={createdAt} className="text-muted-foreground">
           {formatDate(createdAt)}
         </time>

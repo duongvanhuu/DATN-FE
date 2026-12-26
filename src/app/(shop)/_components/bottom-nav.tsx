@@ -22,7 +22,7 @@ export function BottomNav({ hotline, unread }: { hotline: string; unread: ReactN
   const pathname = usePathname();
   if (pathname.startsWith("/san-pham/") || pathname === "/gio-hang") return null;
   const isCurrent = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-  const item = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-[11px]";
+  const item = "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs";
   return (
     <nav aria-label="Thanh điều hướng" className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden">
       {LINKS.map(({ href, label, icon: Icon }) => (
