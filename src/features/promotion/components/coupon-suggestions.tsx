@@ -37,7 +37,7 @@ export function CouponSuggestions({ subtotal, onPick }: { subtotal: number; onPi
                   <span className="block tabular-nums">{formatMoney(missing)}</span>
                 </span>
               ) : (
-                <Button variant="outline" size="sm" aria-label={`Dùng mã ${coupon.code}`} onClick={() => onPick(coupon.code)}>
+                <Button variant="outline" size="sm" className="max-md:h-10 max-md:px-4" aria-label={`Dùng mã ${coupon.code}`} onClick={() => onPick(coupon.code)}>
                   Dùng
                 </Button>
               )}

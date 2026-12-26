@@ -25,7 +25,7 @@ export function CartLines({ cart, showFreeShipping }: { cart: Cart; showFreeShip
   return (
     <section aria-label="Các món trong giỏ" className="rounded-lg bg-card">
       <div className="flex items-center justify-between gap-3 px-3 py-3 md:px-5">
-        <label className="flex items-center gap-3">
+        <label className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
             checked={isAllSelected}
@@ -59,14 +59,17 @@ function Line({ line }: { line: CartLine }) {
   const setQuantity = (quantity: number) => update.mutate({ variantId, quantity });
   return (
     <li className="grid grid-cols-[18px_70px_minmax(0,1fr)_auto] items-start gap-x-3 border-t px-3 py-3 md:grid-cols-[18px_78px_minmax(0,1fr)_88px_150px_100px_32px] md:items-center md:px-5">
-      <input
-        type="checkbox"
-        aria-label={`Chọn ${name}`}
-        checked={line.isSelected && canBuy}
-        disabled={!canBuy}
-        onChange={(e) => update.mutate({ variantId, isSelected: e.target.checked })}
-        className="mt-6 size-[18px] accent-primary md:mt-0"
-      />
+      {/* Ô tích chỉ 18px, nhãn bọc ngoài nới vùng bấm ra 42px mà không xô lệch các cột */}
+      <label className="-m-3 mt-3 block p-3 md:-my-3">
+        <input
+          type="checkbox"
+          aria-label={`Chọn ${name}`}
+          checked={line.isSelected && canBuy}
+          disabled={!canBuy}
+          onChange={(e) => update.mutate({ variantId, isSelected: e.target.checked })}
+          className="block size-[18px] accent-primary"
+        />
+      </label>
       <Link href={`/san-pham/${line.productSlug}`} tabIndex={-1} aria-hidden="true" className={cn("block overflow-hidden rounded-md border", !canBuy && "opacity-50")}>
         {line.imageUrl ? <Image src={line.imageUrl} alt="" width={78} height={78} className="aspect-square w-full object-cover" /> : <span className="block aspect-square bg-muted" />}
       </Link>
@@ -143,7 +146,7 @@ function RemoveButton({ line, className }: { line: CartLine; className?: string 
           action: isBuyable(line) ? { label: "Hoàn tác", onClick: () => add.mutate({ variantId, quantity }, { onError: (error) => toast.error(error.message) }) } : undefined,
         });
       }}
-      className={cn("inline-flex size-9 items-center justify-center text-muted-foreground hover:text-buy md:size-8", className)}
+      className={cn("inline-flex size-11 items-center justify-center text-muted-foreground hover:text-buy max-md:-mt-2 max-md:-mr-2 md:size-8", className)}
     >
       <Trash2 size={18} strokeWidth={1.7} />
     </button>
