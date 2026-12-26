@@ -35,7 +35,7 @@ export function CategoryManager() {
       <div className="rounded-lg bg-card p-2">
         <CategoryBranch categories={tree} selectedId={selectedId} onSelect={setSelectedId} />
         {canWrite && (
-          <Button variant="link" className="mt-1 px-2.5" onClick={() => setSelectedId(null)}>
+          <Button variant="link" className="mt-1 px-2.5" data-leave={selectedId === null ? undefined : true} onClick={() => setSelectedId(null)}>
             Thêm danh mục
           </Button>
         )}
@@ -57,6 +57,7 @@ function CategoryBranch({ categories, selectedId, onSelect }: { categories: Admi
         <li key={category.id}>
           <button
             type="button"
+            data-leave={category.id === selectedId ? undefined : true}
             onClick={() => onSelect(category.id)}
             aria-current={category.id === selectedId ? "true" : undefined}
             className={cn("flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left hover:bg-muted", category.id === selectedId && "bg-primary-soft font-medium text-primary", !category.isActive && "text-muted-foreground")}

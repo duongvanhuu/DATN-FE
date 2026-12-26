@@ -48,7 +48,7 @@ export function WarehouseManager() {
               <td className="whitespace-nowrap">{warehouse.isActive ? "Đang dùng" : "Đã tắt"}</td>
               {canWrite && (
                 <td className="text-right">
-                  <Button variant="plain" size="sm" aria-label={`Sửa ${warehouse.name}`} onClick={() => setEditing(warehouse)}>
+                  <Button variant="plain" size="sm" aria-label={`Sửa ${warehouse.name}`} data-leave={editing?.id === warehouse.id ? undefined : true} onClick={() => setEditing(warehouse)}>
                     Sửa
                   </Button>
                 </td>

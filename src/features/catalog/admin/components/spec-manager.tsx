@@ -49,7 +49,7 @@ export function SpecManager() {
               <td className="whitespace-nowrap">{spec.isFilterable ? "Có hiện" : "Không"}</td>
               {canWrite && (
                 <td className="text-right">
-                  <Button variant="plain" size="sm" aria-label={`Sửa ${spec.name}`} onClick={() => setEditing(spec)}>
+                  <Button variant="plain" size="sm" aria-label={`Sửa ${spec.name}`} data-leave={editing?.id === spec.id ? undefined : true} onClick={() => setEditing(spec)}>
                     Sửa
                   </Button>
                 </td>

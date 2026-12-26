@@ -47,7 +47,7 @@ export function BrandManager() {
               {canWrite && (
                 <td className="whitespace-nowrap">
                   <span className="flex justify-end gap-2">
-                    <Button variant="plain" size="sm" aria-label={`Sửa ${brand.name}`} onClick={() => setEditing(brand)}>
+                    <Button variant="plain" size="sm" aria-label={`Sửa ${brand.name}`} data-leave={editing?.id === brand.id ? undefined : true} onClick={() => setEditing(brand)}>
                       Sửa
                     </Button>
                     <ConfirmButton

@@ -51,7 +51,7 @@ export function CustomerGroupManager() {
                 <td className="whitespace-nowrap">{group.isActive ? "Đang dùng" : "Đã tắt"}</td>
                 {canWrite && (
                   <td className="text-right">
-                    <Button variant="plain" size="sm" aria-label={`Sửa ${group.name}`} onClick={() => setEditing(group)}>
+                    <Button variant="plain" size="sm" aria-label={`Sửa ${group.name}`} data-leave={editing?.id === group.id ? undefined : true} onClick={() => setEditing(group)}>
                       Sửa
                     </Button>
                   </td>

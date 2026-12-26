@@ -9,6 +9,7 @@ import { FormError } from "@/components/ui/text-field";
 import { Section } from "@/features/account/components/section";
 import type { ApiError } from "@/lib/api-client";
 import type { SpecDef } from "@/lib/api-types";
+import { useLeaveWarning } from "@/lib/use-leave-warning";
 
 import { categorySpecsQuery, saveCategorySpecs, useSpecDefinitions } from "../hooks";
 
@@ -36,6 +37,8 @@ function SpecPicker({ categoryId, initial, definitions, canWrite }: { categoryId
     },
     onError: (error) => toast.error(error.message),
   });
+  const changed = rows.length !== initial.length || rows.some((row, i) => row.id !== initial[i].id || row.isRequired !== initial[i].isRequired);
+  useLeaveWarning(changed && !save.isPending);
   const unused = definitions.filter((def) => !rows.some((row) => row.id === def.id));
   return (
     <fieldset disabled={!canWrite}>

@@ -72,7 +72,7 @@ function StaffRow({ person, isEditing, onEdit }: { person: Staff; isEditing: boo
       <td className="whitespace-nowrap">{person.lastLoginAt ? formatDateTime(person.lastLoginAt) : "Chưa đăng nhập"}</td>
       <td className="whitespace-nowrap">
         <span className="flex justify-end gap-2">
-          <Button variant="plain" size="sm" aria-label={`Sửa ${person.fullName}`} onClick={onEdit}>
+          <Button variant="plain" size="sm" aria-label={`Sửa ${person.fullName}`} data-leave={isEditing ? undefined : true} onClick={onEdit}>
             Sửa
           </Button>
           {/* Backend không cho tự gỡ 2FA của mình; tự khoá mình thì chỉ có hại */}

@@ -58,7 +58,7 @@ export function SupplierManager() {
                 <td className="whitespace-nowrap">{supplier.isActive ? "Đang dùng" : "Đã tắt"}</td>
                 {canWrite && (
                   <td className="text-right">
-                    <Button variant="plain" size="sm" aria-label={`Sửa ${supplier.name}`} onClick={() => setEditing(supplier)}>
+                    <Button variant="plain" size="sm" aria-label={`Sửa ${supplier.name}`} data-leave={editing?.id === supplier.id ? undefined : true} onClick={() => setEditing(supplier)}>
                       Sửa
                     </Button>
                   </td>

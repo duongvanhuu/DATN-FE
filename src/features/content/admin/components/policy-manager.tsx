@@ -36,6 +36,7 @@ export function PolicyManager() {
             key={p.slug}
             type="button"
             aria-current={p.slug === slug ? "true" : undefined}
+            data-leave={p.slug === slug ? undefined : true}
             onClick={() => void setSlug(p.slug)}
             className={cn("block w-full px-3.5 py-2 text-left hover:text-primary", p.slug === slug && "bg-primary-soft font-bold text-primary")}
           >
@@ -127,6 +128,7 @@ function PolicyEditor({ type, versions }: { type: Policy["type"]; versions: Retu
                     variant="plain"
                     size="sm"
                     aria-label={`Soạn từ bản ${policy.version}`}
+                    data-leave
                     onClick={() => {
                       reset({ title: policy.title, contentHtml: policy.contentHtml, effectiveFrom: "" });
                       setEditorNumber(editorNumber + 1);
