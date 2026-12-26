@@ -12041,6 +12041,21 @@ components:
           minimum: 0
           description: Đơn giá áp dụng. Đồng, số nguyên
           example: 1370
+    MatchedVariant:
+      type: object
+      description: Loại hàng mà từ khoá tìm kiếm chỉ tới
+      required:
+      - sku
+      - name
+      properties:
+        sku:
+          type: string
+          description: Mã hàng của loại đó, gắn vào đường dẫn trang sản phẩm bằng `?sku=`
+          example: RF14-10K
+        name:
+          type: string
+          description: Tên loại
+          example: 10 kΩ / Lẻ từng con
     ProductCard:
       type: object
       description: Một sản phẩm trong danh sách
@@ -12065,6 +12080,7 @@ components:
       - ratingCount
       - soldCount
       - specs
+      - matchedVariant
       properties:
         id:
           type: integer
@@ -12176,6 +12192,11 @@ components:
           items:
             $ref: '#/components/schemas/SpecValue'
           description: Thông số kỹ thuật
+        matchedVariant:
+          oneOf:
+          - $ref: '#/components/schemas/MatchedVariant'
+          - type: 'null'
+          description: Chỉ có ở kết quả tìm kiếm, khi từ khoá chỉ riêng tới một loại của sản phẩm nhiều loại (gõ trị số hoặc SKU). Dùng để mở thẳng đúng loại đó. Các danh sách khác luôn là `null`
     SpecValue:
       type: object
       required:

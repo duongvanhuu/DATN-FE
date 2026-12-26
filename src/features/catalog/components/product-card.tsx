@@ -20,7 +20,9 @@ const ACTION = "ml-auto inline-flex h-[30px] w-8 items-center justify-center rou
  * @param morphs bấm vào thì ảnh nở ra thành ảnh trang sản phẩm. Chỉ bật khi mỗi món hiện đúng một lần trên trang, vì tên không được trùng
  */
 export function ProductCard({ product, eager = false, morphs = false, className }: { product: Product; eager?: boolean; morphs?: boolean; className?: string }) {
-  const href = `/san-pham/${product.slug}`;
+  // Khách tìm "10 kΩ" thì mở trang với đúng loại đó đã chọn sẵn, không phải loại đầu tiên
+  const matched = product.matchedVariant;
+  const href = matched ? `/san-pham/${product.slug}?sku=${encodeURIComponent(matched.sku)}` : `/san-pham/${product.slug}`;
   const discount = discountPercent(product.priceFrom, product.compareAtPrice);
   const image = product.imageUrl ? (
     <Image src={product.imageUrl} alt="" width={240} height={240} loading={eager ? "eager" : "lazy"} sizes="(max-width: 768px) 50vw, 200px" className="aspect-square w-full object-cover" />
@@ -51,7 +53,13 @@ export function ProductCard({ product, eager = false, morphs = false, className 
           </Link>
         </h3>
         <div className="mt-1.5 flex h-5 gap-1 overflow-hidden">
-          {product.specs.slice(0, 2).map((spec) => (
+          {matched && (
+            <span className="max-w-[70%] shrink-0 truncate rounded-sm bg-primary-soft px-1.5 text-xs leading-5 font-medium text-primary">
+              <span className="sr-only">Loại khớp: </span>
+              {matched.name}
+            </span>
+          )}
+          {product.specs.slice(0, matched ? 1 : 2).map((spec) => (
             <span key={spec.code} title={spec.name} className="rounded-sm bg-muted px-1.5 text-[11px] leading-5 whitespace-nowrap text-[#434b4f] last:truncate">
               {spec.text}
             </span>

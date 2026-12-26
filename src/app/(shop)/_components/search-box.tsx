@@ -19,6 +19,8 @@ type Entry = { label: string; href: string; product?: ProductCard };
 type Group = { value: string; items: Entry[] };
 
 const searchHref = (keyword: string) => `/tim-kiem?q=${encodeURIComponent(keyword)}`;
+/** Từ khoá chỉ tới một loại của sản phẩm, như trị số điện trở, thì mở trang với loại đó đã chọn sẵn. */
+const productHref = (p: ProductCard) => `/san-pham/${p.slug}${p.matchedVariant ? `?sku=${encodeURIComponent(p.matchedVariant.sku)}` : ""}`;
 const QUICK: Group = { value: "Tìm nhanh", items: QUICK_KEYWORDS.slice(0, 8).map((label) => ({ label, href: searchHref(label) })) };
 
 export function SearchBox() {
@@ -33,7 +35,7 @@ export function SearchBox() {
       ? [QUICK]
       : [
           { value: "Nhóm hàng", items: data.categories.map((c) => ({ label: c.name, href: `/danh-muc/${c.slug}` })) },
-          { value: "Sản phẩm", items: data.products.map((p) => ({ label: p.name, href: `/san-pham/${p.slug}`, product: p })) },
+          { value: "Sản phẩm", items: data.products.map((p) => ({ label: p.name, href: productHref(p), product: p })) },
         ].filter((group) => group.items.length > 0);
 
   /** Đầu trang giữ nguyên khi sang trang khác, nên phải tự đóng hộp gợi ý. Rời ô nhập để điện thoại hạ bàn phím. */
@@ -100,7 +102,10 @@ export function SearchBox() {
                           ) : (
                             <Search size={15} className="text-muted-foreground" aria-hidden="true" />
                           )}
-                          <span className="min-w-0 flex-1">{entry.label}</span>
+                          <span className="min-w-0 flex-1">
+                            {entry.label}
+                            {entry.product?.matchedVariant && <span className="block text-[13px] font-medium text-primary">Loại {entry.product.matchedVariant.name}</span>}
+                          </span>
                           {entry.product && <b className="text-buy tabular-nums">{formatMoney(entry.product.priceFrom)}</b>}
                         </Autocomplete.Item>
                       )}

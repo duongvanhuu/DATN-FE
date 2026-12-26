@@ -3373,6 +3373,7 @@ export interface components {
         CategoryDetail: CategoryDetail;
         Brand: Brand;
         PriceTier: PriceTier;
+        MatchedVariant: MatchedVariant;
         ProductCard: ProductCard;
         SpecValue: SpecValue;
         FacetOption: FacetOption;
@@ -13011,6 +13012,18 @@ export interface PriceTier {
      */
     unitPrice: number;
 }
+export interface MatchedVariant {
+    /**
+     * @description Mã hàng của loại đó, gắn vào đường dẫn trang sản phẩm bằng `?sku=`
+     * @example RF14-10K
+     */
+    sku: string;
+    /**
+     * @description Tên loại
+     * @example 10 kΩ / Lẻ từng con
+     */
+    name: string;
+}
 export interface ProductCard {
     /**
      * Format: int64
@@ -13117,6 +13130,8 @@ export interface ProductCard {
     soldCount: number;
     /** @description Thông số kỹ thuật */
     specs: SpecValue[];
+    /** @description Chỉ có ở kết quả tìm kiếm, khi từ khoá chỉ riêng tới một loại của sản phẩm nhiều loại (gõ trị số hoặc SKU). Dùng để mở thẳng đúng loại đó. Các danh sách khác luôn là `null` */
+    matchedVariant: MatchedVariant | null;
 }
 export interface SpecValue {
     /**
