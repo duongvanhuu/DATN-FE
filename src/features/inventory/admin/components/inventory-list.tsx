@@ -17,6 +17,7 @@ import type { InventoryPatch, InventoryRow } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { useAfterSave } from "@/lib/use-after-save";
 
+import { daysLeft, describeDaysLeft } from "../../days-left";
 import { patchInventory, useInventory, useWarehouses } from "../hooks";
 import { encodeItems, parseCount } from "../stock-doc";
 
@@ -155,7 +156,10 @@ export function InventoryList() {
                     <StockWarning row={row} />
                   </td>
                   <td className="text-right tabular-nums">{formatNumber(row.incoming)}</td>
-                  <td className="text-right tabular-nums">{formatNumber(row.soldLast30Days)}</td>
+                  <td className="text-right tabular-nums">
+                    {formatNumber(row.soldLast30Days)}
+                    <DaysLeft row={row} />
+                  </td>
                   <EditableCells row={row} canWrite={canWrite} />
                   {showCost && <td className="text-right whitespace-nowrap tabular-nums">{row.avgCost ? formatMoney(row.avgCost) : <span className="text-muted-foreground">Chưa có</span>}</td>}
                 </tr>
@@ -167,6 +171,12 @@ export function InventoryList() {
       )}
     </>
   );
+}
+
+/** Chỉ ghi ở món đã xuống tới ngưỡng: món còn dồi dào thì số ngày không giúp quyết định gì. */
+function DaysLeft({ row }: { row: InventoryRow }) {
+  const days = row.available <= row.reorderPoint ? daysLeft(row.available, row.soldLast30Days) : null;
+  return days === null ? null : <span className="block text-xs whitespace-nowrap text-muted-foreground">{describeDaysLeft(days)}</span>;
 }
 
 function StockWarning({ row }: { row: InventoryRow }) {
