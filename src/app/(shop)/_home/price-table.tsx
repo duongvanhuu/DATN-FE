@@ -28,7 +28,7 @@ export function PriceTable({ tabs }: { tabs: PriceTab[] }) {
           <Tabs.Tab
             key={tab.slug}
             value={tab.slug}
-            className="h-9 shrink-0 border-r px-4 text-[13px] font-medium hover:text-[#a84a00] data-active:bg-[#a84a00] data-active:text-white"
+            className="h-9 shrink-0 border-r px-4 text-[13px] font-medium hover:text-primary data-active:bg-primary data-active:text-white"
           >
             {tab.label}
           </Tabs.Tab>

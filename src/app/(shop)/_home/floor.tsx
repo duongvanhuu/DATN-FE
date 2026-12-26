@@ -6,13 +6,12 @@ import { ProductCard } from "@/features/catalog/components/product-card";
 import type { ProductCard as Product } from "@/lib/api-types";
 
 /** Một tầng hàng: tiêu đề góc xiên, link các loại con, rồi tới hàng. */
-export function Floor({ title, href, color, links, children }: { title: string; href: string; color: string; links: { name: string; slug: string }[]; children: ReactNode }) {
+export function Floor({ title, href, links, children }: { title: string; href: string; links: { name: string; slug: string }[]; children: ReactNode }) {
   return (
     <section aria-label={title} className="wrap pt-4 max-sm:px-0">
-      <div className="flex items-end border-b-2" style={{ borderColor: color }}>
+      <div className="flex items-end border-b-2 border-primary">
         <h2
-          className="ring-on-color shrink-0 py-[7px] pr-[34px] pl-4 text-base leading-[22px] font-bold text-white [clip-path:polygon(0_0,calc(100%-20px)_0,100%_100%,0_100%)] sm:rounded-tl-lg"
-          style={{ backgroundColor: color }}
+          className="ring-on-color shrink-0 bg-primary py-[7px] pr-[34px] pl-4 text-base leading-[22px] font-bold text-white [clip-path:polygon(0_0,calc(100%-20px)_0,100%_100%,0_100%)] sm:rounded-tl-lg"
         >
           <Link href={href}>{title}</Link>
         </h2>
@@ -22,7 +21,7 @@ export function Floor({ title, href, color, links, children }: { title: string; 
               {name}
             </Link>
           ))}
-          <Link href={href} className="flex h-full shrink-0 items-center gap-0.5 font-medium" style={{ color }}>
+          <Link href={href} className="flex h-full shrink-0 items-center gap-0.5 font-medium text-primary">
             Xem tất cả
             <ChevronRight size={14} />
           </Link>

@@ -8,8 +8,6 @@ import { PriceFrom } from "./price-from";
 import { type PriceTab, PriceTable } from "./price-table";
 import { ResistorReader } from "./resistor-reader";
 
-const COLORS = { board: "#0b6b4a", sensor: "#0f5c8c", passive: "#a84a00" };
-
 const bestSellers = async (category: string, size: number) => (await listProducts({ category, sort: "bestselling", size })).data;
 
 const childrenOf = async (slug: string) => (await getCategories()).find((category) => category.slug === slug)?.children ?? [];
@@ -27,14 +25,14 @@ const ROBOT_PARTS = [
 export async function BoardFloor() {
   const [products, links] = await Promise.all([bestSellers("board-mach", 10), childrenOf("board-mach")]);
   return (
-    <Floor title="Board mạch, kit phát triển" href="/danh-muc/board-mach" color={COLORS.board} links={links}>
+    <Floor title="Board mạch, kit phát triển" href="/danh-muc/board-mach" links={links}>
       <div className="flex overflow-hidden sm:rounded-b-lg">
-        <div className="ring-on-color hidden w-[232px] shrink-0 flex-col text-white lg:flex" style={{ backgroundColor: COLORS.sensor }}>
+        <div className="ring-on-color hidden w-[232px] shrink-0 flex-col bg-primary-dark text-white lg:flex">
           <div className="px-4 pt-4 pb-3">
             <h3 className="font-display text-[26px] leading-[1.15] font-bold">Làm xe tránh vật cản</h3>
             <ul className="mt-1.5 text-[13px]">
               {ROBOT_PARTS.map(({ name, category }) => (
-                <li key={category} className="border-b border-[#3b7ca5]">
+                <li key={category} className="border-b border-white/20">
                   <Link href={`/danh-muc/${category}`} className="flex justify-between gap-2 py-[5px] hover:underline">
                     {name}
                     <PriceFrom category={category} className="shrink-0 tabular-nums" />
@@ -59,7 +57,7 @@ export async function BoardFloor() {
 export async function SensorFloor() {
   const [products, links] = await Promise.all([bestSellers("cam-bien", 6), childrenOf("cam-bien")]);
   return (
-    <Floor title="Module cảm biến" href="/danh-muc/cam-bien" color={COLORS.sensor} links={links}>
+    <Floor title="Module cảm biến" href="/danh-muc/cam-bien" links={links}>
       <FloorProducts products={products} className="overflow-hidden sm:rounded-b-lg lg:grid-cols-6" />
     </Floor>
   );
@@ -78,7 +76,7 @@ export async function PassiveFloor() {
   const resistors = tabs.find((tab) => tab.label === "Điện trở");
   const links = [...(await childrenOf("dien-tro-tu-dien")), ...(await childrenOf("diode-transistor"))];
   return (
-    <Floor title="Điện trở, tụ, diode" href="/danh-muc/dien-tro-tu-dien" color={COLORS.passive} links={links}>
+    <Floor title="Điện trở, tụ, diode" href="/danh-muc/dien-tro-tu-dien" links={links}>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_318px]">
         {tabs.length > 0 && <PriceTable tabs={tabs} />}
         <ResistorReader links={resistors?.all.map(({ label, sku }) => ({ label, href: `/san-pham/${resistors.slug}?sku=${sku}` })) ?? []} />

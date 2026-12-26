@@ -23,7 +23,7 @@ export async function Hero() {
               <PriceFrom category="mo-han" />
             </span>
           </Link>
-          <Link href="/danh-muc/dong-ho-do" className="relative flex-1 overflow-hidden rounded-lg bg-[#1d3557] text-white">
+          <Link href="/danh-muc/dong-ho-do" className="relative flex-1 overflow-hidden rounded-lg ring-on-color bg-primary-dark text-white">
             <Image src="/banner/cat-dong-ho.webp" alt="" width={318} height={640} sizes="104px" className="absolute -right-1 -bottom-8 w-[104px] rotate-9" />
             <span className="absolute top-3.5 left-3 w-32 leading-snug">
               <b className="block text-base">Đồng hồ vạn năng</b>
