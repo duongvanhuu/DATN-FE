@@ -65,6 +65,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </Link>
         <span className="rounded-sm bg-primary-dark px-2 py-0.5 text-xs max-sm:hidden">Quản trị</span>
         <span className="ml-auto flex items-center gap-4 text-[13px]">
+          <Link href="/admin/huong-dan" className="hover:underline">
+            Hướng dẫn
+          </Link>
           <Link href="/" className="hover:underline">
             Xem cửa hàng
           </Link>
