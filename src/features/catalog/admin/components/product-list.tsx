@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { ImageOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { parseAsInteger, parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
@@ -146,12 +147,24 @@ export function ProductList() {
   );
 }
 
+/** Ảnh hỏng hoặc chưa có thì hiện một ô xám có biểu tượng, không để trình duyệt vẽ hình ảnh vỡ. */
+function Thumb({ src }: { src: string | null }) {
+  const [isBroken, setBroken] = useState(false);
+  if (src && !isBroken) return <Image src={src} alt="" width={44} height={44} onError={() => setBroken(true)} className="size-11 rounded-sm border object-contain" />;
+  return (
+    <span title={src ? "Ảnh không tải được" : "Chưa có ảnh"} className="flex size-11 items-center justify-center rounded-sm border bg-muted text-muted-foreground">
+      <ImageOff size={18} aria-hidden />
+      <span className="sr-only">{src ? "Ảnh không tải được" : "Chưa có ảnh"}</span>
+    </span>
+  );
+}
+
 function ProductRow({ row, checkbox }: { row: AdminProductRow; checkbox: ReactNode }) {
   return (
     <tr className="hover:bg-muted/60">
       {checkbox}
       <td className="w-14 pr-0!">
-        {row.imageUrl ? <Image src={row.imageUrl} alt="" width={44} height={44} className="size-11 rounded-sm border object-contain" /> : <span className="flex size-11 items-center justify-center rounded-sm border bg-muted text-[10px] text-muted-foreground">Chưa có</span>}
+        <Thumb key={row.imageUrl} src={row.imageUrl} />
       </td>
       <td className="min-w-64">
         <Link href={`/admin/san-pham/${row.id}`} className="font-medium text-link hover:underline">
