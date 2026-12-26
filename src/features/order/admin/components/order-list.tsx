@@ -12,6 +12,7 @@ import { Pager } from "@/components/ui/pager";
 import { StatusTabs } from "@/components/ui/status-tabs";
 import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
+import { useCustomer } from "@/features/account/admin/hooks";
 import { useCan } from "@/features/account/hooks";
 import { ApiError } from "@/lib/api-client";
 import type { AdminOrderRow, BulkItemResult } from "@/lib/api-types";
@@ -32,11 +33,12 @@ const params = {
   paymentMethod: parseAsStringLiteral(METHODS),
   paymentStatus: parseAsStringLiteral(PAYMENT_STATUSES),
   flag: parseAsStringLiteral(FLAG_KEYS),
+  customerId: parseAsInteger,
   from: parseAsString,
   to: parseAsString,
   page: parseAsInteger.withDefault(1),
 };
-const urlKeys = { status: "trang-thai", paymentMethod: "cach-tra", paymentStatus: "tien", flag: "viec", from: "tu", to: "den", page: "trang" };
+const urlKeys = { status: "trang-thai", paymentMethod: "cach-tra", paymentStatus: "tien", flag: "viec", customerId: "khach", from: "tu", to: "den", page: "trang" };
 
 const TABS = [null, "PENDING", "CONFIRMED", "PACKED", "SHIPPING", "DELIVERED", "COMPLETED", "PENDING_PAYMENT", "CANCELLED", "RETURNED"] as const;
 
@@ -45,6 +47,7 @@ const SELECT = "h-10 rounded-md border border-input bg-card px-2.5";
 export function OrderList() {
   const canProcess = useCan("order.process");
   const [filter, setFilter] = useQueryStates(params, { history: "push", urlKeys });
+  const { data: customer } = useCustomer(filter.customerId);
   const [selected, setSelected] = useState<string[]>([]);
   const [failures, setFailures] = useState<BulkItemResult[]>([]);
   const change = (patch: Partial<typeof filter>) => {
@@ -59,6 +62,7 @@ export function OrderList() {
     paymentMethod: filter.paymentMethod ?? undefined,
     paymentStatus: filter.paymentStatus ?? undefined,
     flag: filter.flag ?? undefined,
+    customerId: filter.customerId ?? undefined,
     from: filter.from ?? undefined,
     to: filter.to ?? undefined,
     page: filter.page,
@@ -70,7 +74,7 @@ export function OrderList() {
 
   const rows = data?.data ?? [];
   const picked = rows.filter((row) => selected.includes(row.code));
-  const isFiltered = Boolean(filter.q || filter.paymentMethod || filter.paymentStatus || filter.flag || filter.from || filter.to);
+  const isFiltered = Boolean(filter.q || filter.paymentMethod || filter.paymentStatus || filter.flag || filter.customerId || filter.from || filter.to);
 
   return (
     <>
@@ -90,6 +94,15 @@ export function OrderList() {
           )}
         </p>
       ) : null}
+      {filter.customerId !== null && (
+        <p className="mb-3 rounded-lg bg-primary-soft px-3 py-2">
+          Chỉ hiện đơn của{" "}
+          <Link href={`/admin/khach-hang/${filter.customerId}`} className="font-medium text-link hover:underline">
+            {customer?.fullName ?? `khách số ${filter.customerId}`}
+          </Link>
+          , đặt khi đã đăng nhập.
+        </p>
+      )}
       <form
         className="mb-3 flex flex-wrap items-center gap-2"
         onSubmit={(event) => {
@@ -172,7 +185,7 @@ export function OrderList() {
   );
 }
 
-const EMPTY = { q: "", status: null, paymentMethod: null, paymentStatus: null, flag: null, from: null, to: null } as const;
+const EMPTY = { q: "", status: null, paymentMethod: null, paymentStatus: null, flag: null, customerId: null, from: null, to: null } as const;
 
 function OrderTable({ rows, selected, onSelect }: { rows: AdminOrderRow[]; selected: string[]; onSelect: (codes: string[]) => void }) {
   const isAll = rows.every((row) => selected.includes(row.code));

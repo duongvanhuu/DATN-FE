@@ -13,12 +13,14 @@ import { Button } from "@/components/ui/button";
 import { FormError, SelectField, TextAreaField, TextField } from "@/components/ui/text-field";
 import { LocationFields } from "@/features/account/components/location-fields";
 import { Section } from "@/features/account/components/section";
+import { CustomerSearch } from "@/features/account/admin/components/customer-search";
+import { useCustomer } from "@/features/account/admin/hooks";
 import { useCan } from "@/features/account/hooks";
 import { ItemSearch } from "@/features/inventory/admin/components/item-search";
 import { lookupItems, useWarehouses } from "@/features/inventory/admin/hooks";
 import { parseCount } from "@/features/inventory/admin/stock-doc";
 import { ApiError } from "@/lib/api-client";
-import type { PaymentOption, Quote, StockItem, Warehouse } from "@/lib/api-types";
+import type { CustomerRow, PaymentOption, Quote, StockItem, Warehouse } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { useApiSubmit } from "@/lib/use-api-submit";
 import { useLeaveWarning } from "@/lib/use-leave-warning";
@@ -34,13 +36,15 @@ import { checkLines, itemsOf, lineErrorsOf, type NewOrder, newOrderSchema, type 
 const quantityId = (variantId: number) => `so-luong-${variantId}`;
 
 /** Khách gọi điện, nhắn Zalo hoặc đứng ở quầy: nhân viên lên đơn giúp. */
-export function NewOrderScreen({ methods }: { methods: PaymentOption["method"][] }) {
+/** @param customerId mở từ trang của một khách thì chọn sẵn khách đó */
+export function NewOrderScreen({ methods, customerId }: { methods: PaymentOption["method"][]; customerId: number | null }) {
   const router = useRouter();
   const canProcess = useCan("order.process");
   const { data: warehouses, error } = useWarehouses();
+  const customer = useCustomer(customerId);
   const [formNumber, setFormNumber] = useState(1);
   if (error) return <FormError>{error.message}</FormError>;
-  if (!warehouses) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
+  if (!warehouses || customer.isLoading) return <div className="h-[70dvh] animate-pulse rounded-lg bg-card" />;
   if (!canProcess) return <Notice heading="h2" title="Bạn không có quyền tạo đơn" />;
   const active = warehouses.filter((w) => w.isActive);
   if (active.length === 0) return <Notice heading="h2" title="Chưa có kho nào đang dùng">Thêm kho ở mục Các kho trước.</Notice>;
@@ -50,6 +54,7 @@ export function NewOrderScreen({ methods }: { methods: PaymentOption["method"][]
       key={formNumber}
       warehouses={active}
       methods={methods}
+      firstCustomer={formNumber === 1 ? (customer.data ?? null) : null}
       onCreated={(code) => {
         setFormNumber(formNumber + 1);
         router.push(`/admin/don-hang/${code}`);
@@ -58,15 +63,17 @@ export function NewOrderScreen({ methods }: { methods: PaymentOption["method"][]
   );
 }
 
-function NewOrderForm({ warehouses, methods, onCreated }: { warehouses: Warehouse[]; methods: PaymentOption["method"][]; onCreated: (code: string) => void }) {
+type FormProps = { warehouses: Warehouse[]; methods: PaymentOption["method"][]; firstCustomer: CustomerRow | null; onCreated: (code: string) => void };
+
+function NewOrderForm({ warehouses, methods, firstCustomer, onCreated }: FormProps) {
   const refresh = useRefreshAdmin();
   const form = useForm<NewOrderValues, unknown, NewOrder>({
     resolver: zodResolver(newOrderSchema),
     defaultValues: {
       fulfillmentType: "DELIVERY",
-      customerName: "",
-      customerPhone: "",
-      customerEmail: "",
+      customerName: firstCustomer?.fullName ?? "",
+      customerPhone: firstCustomer?.phone ?? "",
+      customerEmail: firstCustomer?.email ?? "",
       shippingAddress: { provinceId: 0, wardId: 0, street: "" },
       warehouseId: mainWarehouse(warehouses),
       couponCode: "",
@@ -74,12 +81,13 @@ function NewOrderForm({ warehouses, methods, onCreated }: { warehouses: Warehous
       internalNote: "",
     },
   });
-  const { register, handleSubmit, setError, control, formState } = form;
+  const { register, handleSubmit, setError, setValue, control, formState } = form;
   const { errors, isSubmitting } = formState;
   const { formError, submit } = useApiSubmit(setError);
   const [orderKeys] = useState(createOrderKeys);
   const searchRef = useRef<HTMLInputElement>(null);
 
+  const [customer, setCustomer] = useState(firstCustomer);
   const [lines, setLines] = useState<OrderLine[]>([]);
   const [lineErrors, setLineErrors] = useState<Record<number, string>>({});
   const [noLines, setNoLines] = useState(false);
@@ -94,6 +102,13 @@ function NewOrderForm({ warehouses, methods, onCreated }: { warehouses: Warehous
   const usable = options.filter((option) => option.available).map((option) => option.method);
   const method = usable.includes(chosenMethod) ? chosenMethod : usable.at(0);
 
+  const pickCustomer = (next: CustomerRow) => {
+    setCustomer(next);
+    // Khách chưa lưu số điện thoại hay email thì giữ thứ nhân viên đã gõ
+    setValue("customerName", next.fullName, { shouldValidate: formState.isSubmitted });
+    if (next.phone) setValue("customerPhone", next.phone, { shouldValidate: formState.isSubmitted });
+    if (next.email) setValue("customerEmail", next.email, { shouldValidate: formState.isSubmitted });
+  };
   const changeLines = (next: OrderLine[]) => {
     setLines(next);
     setLineErrors({});
@@ -136,7 +151,7 @@ function NewOrderForm({ warehouses, methods, onCreated }: { warehouses: Warehous
     if (!areLinesReady() || !method) return;
     return submit(
       async () => {
-        const body = toCreateRequest(values, lines, method);
+        const body = toCreateRequest(values, lines, method, customer?.id);
         const order = await sendOrder(() => createOrder(body, orderKeys.keyFor(body))).catch((error: unknown) => {
           if (error instanceof ApiError) setLineErrors(lineErrorsOf(error, body.items));
           throw withFormFields(error);
@@ -162,6 +177,7 @@ function NewOrderForm({ warehouses, methods, onCreated }: { warehouses: Warehous
             {noLines && <p className="mt-1.5 text-[13px] text-buy">Đơn chưa có món nào</p>}
             <Lines lines={lines} errors={lineErrors} quote={quote} onChange={changeLines} onDone={() => searchRef.current?.focus()} />
           </Section>
+          <Member customer={customer} onPick={pickCustomer} onClear={() => setCustomer(null)} />
           <Receiver warehouses={warehouses} onWarehouse={(id) => void changeWarehouse(id)} />
         </div>
         <aside className="flex min-w-0 flex-col gap-3 lg:sticky lg:top-3">
@@ -265,6 +281,39 @@ function Lines({ lines, errors, quote, onChange, onDone }: { lines: OrderLine[];
         );
       })}
     </ul>
+  );
+}
+
+/** Gắn đơn vào tài khoản của khách. Không gắn thì vẫn tạo được, chỉ là khách không thấy đơn trong lịch sử. */
+function Member({ customer, onPick, onClear }: { customer: CustomerRow | null; onPick: (customer: CustomerRow) => void; onClear: () => void }) {
+  const canSearch = useCan("customer.read");
+  if (!canSearch) return null;
+  if (!customer) {
+    return (
+      <Section title="Khách có tài khoản" description="Gắn đơn vào tài khoản để khách thấy trong lịch sử và được giá của nhóm.">
+        <CustomerSearch onPick={onPick} />
+      </Section>
+    );
+  }
+  return (
+    <Section
+      title="Khách có tài khoản"
+      action={
+        <Button variant="plain" size="sm" onClick={onClear}>
+          Bỏ khách này
+        </Button>
+      }
+    >
+      <p>
+        <b className="font-medium">{customer.fullName}</b>
+        <span className="block text-[13px] text-muted-foreground">{[customer.email, customer.phone].filter(Boolean).join(", ")}</span>
+      </p>
+      {customer.groupName && (
+        <p className="mt-2 rounded-lg border border-highlight-dark bg-[#fff8e1] px-3 py-2">
+          Khách thuộc nhóm <b>{customer.groupName}</b>. Số tiền ở đây là giá chung, giá của nhóm được áp lúc tạo đơn. Xem lại tổng tiền ở trang đơn rồi hãy báo khách.
+        </p>
+      )}
+    </Section>
   );
 }
 

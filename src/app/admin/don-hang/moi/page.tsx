@@ -10,8 +10,9 @@ import { AdminHeading } from "../../_components/admin-heading";
 export const metadata: Metadata = { title: "Tạo đơn" };
 export const instant = false;
 
-export default async function NewOrderPage() {
-  const { paymentMethods } = await getStore();
+export default async function NewOrderPage({ searchParams }: PageProps<"/admin/don-hang/moi">) {
+  const [{ paymentMethods }, { khach }] = await Promise.all([getStore(), searchParams]);
+  const customerId = Number(khach) || null;
   return (
     <>
       <AdminHeading title="Tạo đơn giúp khách">
@@ -19,7 +20,7 @@ export default async function NewOrderPage() {
           Về danh sách
         </Link>
       </AdminHeading>
-      <NewOrderScreen methods={paymentMethods} />
+      <NewOrderScreen key={customerId} methods={paymentMethods} customerId={customerId} />
     </>
   );
 }

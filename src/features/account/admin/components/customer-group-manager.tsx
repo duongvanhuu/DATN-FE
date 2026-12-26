@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -39,7 +40,11 @@ export function CustomerGroupManager() {
           <tbody>
             {groups.map((group) => (
               <tr key={group.id}>
-                <td className="font-medium">{group.name}</td>
+                <td className="font-medium">
+                  <Link href={`/admin/khach-hang?nhom=${group.id}`} className="text-link hover:underline">
+                    {group.name}
+                  </Link>
+                </td>
                 <td className="text-muted-foreground">{group.code}</td>
                 <td className="text-right tabular-nums">{formatNumber(group.customerCount)}</td>
                 <td className="whitespace-nowrap">{group.isActive ? "Đang dùng" : "Đã tắt"}</td>

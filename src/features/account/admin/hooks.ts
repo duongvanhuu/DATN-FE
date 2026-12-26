@@ -1,12 +1,52 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { CustomerGroup, CustomerGroupInput, Permission, Role, Staff, StaffInput, StaffPatch } from "@/lib/api-types";
+import type { CustomerGroup, CustomerGroupInput, CustomerPatch, CustomerRow, PageMeta, paths, Permission, Role, Staff, StaffInput, StaffPatch } from "@/lib/api-types";
 
 const showError = (error: ApiError) => void toast.error(error.message);
+
+/* Khách hàng */
+
+type CustomerQuery = NonNullable<paths["/admin/customers"]["get"]["parameters"]["query"]>;
+
+export const useCustomers = (query: CustomerQuery, enabled = true) =>
+  useQuery<{ data: CustomerRow[]; meta: PageMeta }, ApiError>({
+    queryKey: ["admin", "customers", query],
+    queryFn: () => unwrap(api.GET("/admin/customers", { params: { query } })),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+export const useCustomer = (id: number | null) =>
+  useQuery<CustomerRow | null, ApiError>({
+    queryKey: ["admin", "customer", id],
+    queryFn: async () => (id === null ? null : (await unwrap(api.GET("/admin/customers/{id}", { params: { path: { id } } }))).data),
+    enabled: id !== null,
+  });
+
+/** Đổi nhóm, khoá, mở khoá. */
+export function useUpdateCustomer(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError, { patch: CustomerPatch; done: string }>({
+    mutationFn: ({ patch }) => unwrap(api.PATCH("/admin/customers/{id}", { params: { path: { id } }, body: patch })),
+    onSuccess: (_, { done }) => void toast.success(done),
+    onError: showError,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+  });
+}
+
+export function useResetCustomerMfa(id: number) {
+  const queryClient = useQueryClient();
+  return useMutation<unknown, ApiError>({
+    mutationFn: () => unwrap(api.DELETE("/admin/customers/{id}/mfa", { params: { path: { id } } })),
+    onSuccess: () => void toast.success("Đã gỡ xác thực 2 bước và gửi email báo cho khách"),
+    onError: showError,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["admin"] }),
+  });
+}
 
 /* Nhóm khách */
 

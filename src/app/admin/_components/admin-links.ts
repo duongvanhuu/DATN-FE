@@ -23,6 +23,7 @@ const GROUPS: { title: string; links: AdminLink[] }[] = [
   {
     title: "Khách hàng",
     links: [
+      { href: "/admin/khach-hang", label: "Khách hàng", permission: "customer.read" },
       { href: "/admin/ho-tro", label: "Hỗ trợ khách", permission: "support.handle" },
       { href: "/admin/nhom-khach", label: "Nhóm khách", permission: "customer.write" },
       { href: "/admin/ma-giam-gia", label: "Mã giảm giá", permission: "promotion.write" },

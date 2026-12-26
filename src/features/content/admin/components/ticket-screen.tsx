@@ -64,6 +64,7 @@ export function TicketScreen({ code }: { code: string }) {
 function Contact({ ticket }: { ticket: AdminTicket }) {
   const { contactName, contactPhone, contactEmail, customerId, orderCode } = ticket;
   const canReadOrder = useCan("order.read");
+  const canReadCustomer = useCan("customer.read");
   return (
     <Section title="Khách hàng">
       <p className="break-words">
@@ -75,7 +76,13 @@ function Contact({ ticket }: { ticket: AdminTicket }) {
         )}
         {contactEmail}
       </p>
-      <p className="mt-1 text-[13px] text-muted-foreground">{customerId ? "Có tài khoản" : "Khách vãng lai"}</p>
+      {customerId && canReadCustomer ? (
+        <Link href={`/admin/khach-hang/${customerId}`} className="mt-1 inline-block text-link hover:underline">
+          Xem tài khoản
+        </Link>
+      ) : (
+        <p className="mt-1 text-[13px] text-muted-foreground">{customerId ? "Có tài khoản" : "Khách vãng lai"}</p>
+      )}
       {orderCode && (
         <p className="mt-2">
           {canReadOrder ? (

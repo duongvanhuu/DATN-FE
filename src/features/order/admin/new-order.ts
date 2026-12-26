@@ -75,7 +75,8 @@ export function lineErrorsOf(error: ApiError, items: AdminCreateOrder["items"]):
 /** Dòng đang gõ dở thì bỏ qua, để vẫn tính thử được tiền của các dòng còn lại. */
 export const itemsOf = (lines: OrderLine[]) => lines.flatMap(({ item, quantity }) => (parseCount(quantity) ? [{ variantId: item.variantId, quantity: parseCount(quantity) ?? 0 }] : []));
 
-export function toCreateRequest(order: NewOrder, lines: OrderLine[], paymentMethod: PaymentOption["method"]): AdminCreateOrder {
+/** @param customerId khách có tài khoản: đơn vào lịch sử của họ và tính theo giá nhóm */
+export function toCreateRequest(order: NewOrder, lines: OrderLine[], paymentMethod: PaymentOption["method"], customerId?: number): AdminCreateOrder {
   const { customerName, customerPhone, customerEmail, warehouseId, couponCode, channelNote, internalNote } = order;
   return {
     items: itemsOf(lines),
@@ -85,6 +86,7 @@ export function toCreateRequest(order: NewOrder, lines: OrderLine[], paymentMeth
     paymentMethod,
     fulfillmentType: order.fulfillmentType,
     ...(order.fulfillmentType === "DELIVERY" && { shippingAddress: { recipientName: customerName, phone: customerPhone, ...order.shippingAddress } }),
+    ...(customerId && { customerId }),
     ...(customerEmail && { customerEmail }),
     ...(couponCode && { couponCode }),
     ...(channelNote && { channelNote }),
