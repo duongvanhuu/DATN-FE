@@ -115,7 +115,7 @@ async function ProductContent({ params, searchParams }: Props) {
           {group && <SimilarProducts category={group.slug} name={group.name} exclude={product.id} />}
         </div>
       </div>
-      {root && <BestInGroup category={root.slug} name={root.name} exclude={product.id} />}
+      {root && <BestInGroup category={root.slug} name={root.name} exclude={product.id} above={group?.slug} />}
       <JsonLd data={productJsonLd(product, offers)} />
     </>
   );
