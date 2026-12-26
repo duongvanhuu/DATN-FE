@@ -4,6 +4,7 @@ import { type FormEvent, type ReactNode, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { TextAreaField } from "@/components/ui/text-field";
+import { focusOnMount } from "@/lib/focus-on-mount";
 
 type Props = {
   title: string;
@@ -28,7 +29,7 @@ export function ReasonForm({ title, description, suggestions, confirmLabel, isBu
     onConfirm(reason.trim());
   };
   return (
-    <form onSubmit={onSubmit} noValidate aria-label={title} className="flex flex-col gap-3 rounded-lg border border-buy p-4">
+    <form ref={focusOnMount} tabIndex={-1} onSubmit={onSubmit} noValidate aria-label={title} className="flex flex-col gap-3 rounded-lg border border-buy p-4">
       <div>
         <h3 className="font-bold">{title}</h3>
         <p className="text-[13px] text-muted-foreground">{description}</p>

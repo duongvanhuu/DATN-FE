@@ -8,6 +8,7 @@ import { PhotoPicker } from "@/components/ui/photo-picker";
 import { QuantityField } from "@/components/ui/quantity-field";
 import { SelectField, TextAreaField } from "@/components/ui/text-field";
 import type { Order } from "@/lib/api-types";
+import { focusOnMount } from "@/lib/focus-on-mount";
 import { formatMoney, formatNumber } from "@/lib/format";
 
 import { type OrderKey, useCreateReturn } from "../hooks";
@@ -43,7 +44,7 @@ export function ReturnForm({ order, orderKey, onClose }: { order: Order; orderKe
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Trả hàng" className="flex flex-col gap-4 rounded-lg border border-primary p-4">
+    <form ref={focusOnMount} tabIndex={-1} onSubmit={onSubmit} noValidate aria-label="Trả hàng" className="flex flex-col gap-4 rounded-lg border border-primary p-4">
       <div>
         <h2 className="font-bold">Trả hàng</h2>
         <p className="text-[13px] text-muted-foreground">Cửa hàng xem yêu cầu rồi trả lời bạn. Được đồng ý thì mới gửi hàng về.</p>

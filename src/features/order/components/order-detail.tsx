@@ -106,12 +106,18 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
   const cancel = useCancelOrder(orderKey);
   const reorder = useReorder(orderKey);
   const [chosenForm, setOpenForm] = useState<"cancel" | "return" | null>(null);
+  // Form đóng lại thì nút đã mở nó nhận lại tiêu điểm, người dùng bàn phím không bị ném về đầu trang
+  const [closedForm, setClosedForm] = useState<"cancel" | "return" | null>(null);
   const { code, status, allowedActions } = order;
   const isRequest = allowedActions.includes("REQUEST_CANCEL");
   const canCancel = isRequest || allowedActions.includes("CANCEL");
   const canReturn = allowedActions.includes("RETURN");
   // Đơn vừa đổi nên việc đang mở không làm được nữa thì coi như đã đóng, để các nút khác hiện lại
   const openForm = (chosenForm === "return" && !canReturn) || (chosenForm === "cancel" && !canCancel) ? null : chosenForm;
+  const closeForm = () => {
+    setClosedForm(openForm);
+    setOpenForm(null);
+  };
 
   const pay = () => {
     // Trang kết quả đặt hàng lo việc trả tiền: hiện mã QR, mở cổng, đổi cách trả. Khách vãng lai cần mã xem đơn ở đó
@@ -142,12 +148,12 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
             </Button>
           )}
           {canCancel && (
-            <Button variant="plain" onClick={() => setOpenForm("cancel")}>
+            <Button variant="plain" autoFocus={closedForm === "cancel"} onClick={() => setOpenForm("cancel")}>
               {isRequest ? "Xin huỷ đơn" : "Huỷ đơn"}
             </Button>
           )}
           {canReturn && (
-            <Button variant="plain" onClick={() => setOpenForm("return")}>
+            <Button variant="plain" autoFocus={closedForm === "return"} onClick={() => setOpenForm("return")}>
               Trả hàng
             </Button>
           )}
@@ -161,14 +167,14 @@ function Progress({ order, orderKey }: { order: Order; orderKey: OrderKey }) {
             suggestions={["Đặt nhầm món hoặc số lượng", "Muốn đổi địa chỉ nhận", "Muốn đổi cách thanh toán", "Không cần nữa"]}
             confirmLabel={isRequest ? "Gửi yêu cầu huỷ" : "Huỷ đơn"}
             isBusy={cancel.isPending}
-            onConfirm={(reason) => cancel.mutate(reason, { onSettled: () => setOpenForm(null) })}
-            onClose={() => setOpenForm(null)}
+            onConfirm={(reason) => cancel.mutate(reason, { onSettled: closeForm })}
+            onClose={closeForm}
           />
         </div>
       )}
       {openForm === "return" && (
         <div className="mt-4">
-          <ReturnForm order={order} orderKey={orderKey} onClose={() => setOpenForm(null)} />
+          <ReturnForm order={order} orderKey={orderKey} onClose={closeForm} />
         </div>
       )}
     </section>

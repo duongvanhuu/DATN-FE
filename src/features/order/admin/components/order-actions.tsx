@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ConfirmButton } from "@/components/ui/confirm-button";
+import { ConfirmButton, ConfirmDialog } from "@/components/ui/confirm-button";
 import type { AdminOrder, TransitionRequest } from "@/lib/api-types";
 import { formatDateTime, formatMoney } from "@/lib/format";
 
@@ -20,8 +20,16 @@ export function OrderActions({ order }: { order: AdminOrder }) {
   const { code, version, allowedTransitions } = order;
   const action = useOrderAction();
   const [openForm, setOpenForm] = useState<OpenForm>(null);
+  // Form đóng lại thì nút đã mở nó nhận lại tiêu điểm, người dùng bàn phím không bị ném về đầu trang
+  const [closedForm, setClosedForm] = useState<OpenForm>(null);
+  // Bước "đã giao" là xác nhận đã cầm tiền, nên hỏi lại trước khi ghi
+  const [isAsking, setAsking] = useState(false);
+  const closeForm = () => {
+    setClosedForm(openForm);
+    setOpenForm(null);
+  };
   const move = (to: TransitionRequest["to"], reason?: string) =>
-    action.mutate({ run: () => moveOrder(code, { to, version, reason: reason || undefined }), done: `${code}: ${ORDER_STATUS[to].toLowerCase()}` }, { onSettled: () => setOpenForm(null) });
+    action.mutate({ run: () => moveOrder(code, { to, version, reason: reason || undefined }), done: `${code}: ${ORDER_STATUS[to].toLowerCase()}` }, { onSettled: closeForm });
 
   const step = mainStep(order);
   const isBusy = action.isPending;
@@ -59,29 +67,31 @@ export function OrderActions({ order }: { order: AdminOrder }) {
       )}
       {openForm === null && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 empty:hidden">
-          {step?.to === "DELIVERED" ? (
-            <ConfirmButton size="lg" disabled={isBusy} {...handOverQuestion(order)} onConfirm={() => move("DELIVERED")}>
+          {step && (
+            // Mọi bước dùng chung một nút, chỉ đổi chữ: khoá mà vẫn giữ tiêu điểm thì bấm Enter liên tiếp qua các bước được
+            <Button
+              size="lg"
+              disabled={isBusy}
+              focusableWhenDisabled
+              autoFocus={closedForm === "shipment"}
+              onClick={() => (step.to === "SHIPMENT" ? setOpenForm("shipment") : step.to === "DELIVERED" ? setAsking(true) : move(step.to))}
+            >
               {step.label}
-            </ConfirmButton>
-          ) : (
-            step && (
-              <Button size="lg" disabled={isBusy} onClick={() => (step.to === "SHIPMENT" ? setOpenForm("shipment") : move(step.to))}>
-                {step.label}
-              </Button>
-            )
+            </Button>
           )}
+          <ConfirmDialog open={isAsking} onClose={() => setAsking(false)} {...handOverQuestion(order)} onConfirm={() => move("DELIVERED")} />
           {canComplete && (
             <Button variant="outline" disabled={isBusy} onClick={() => move("COMPLETED")}>
               Hoàn thành
             </Button>
           )}
           {canFail && (
-            <Button variant="plain" disabled={isBusy} onClick={() => setOpenForm("failed")}>
+            <Button variant="plain" disabled={isBusy} autoFocus={closedForm === "failed"} onClick={() => setOpenForm("failed")}>
               Giao không được
             </Button>
           )}
           {canCancel && !order.cancelRequestedAt && (
-            <Button variant="plain" disabled={isBusy} onClick={() => setOpenForm("cancel")}>
+            <Button variant="plain" disabled={isBusy} autoFocus={closedForm === "cancel"} onClick={() => setOpenForm("cancel")}>
               Huỷ đơn
             </Button>
           )}
@@ -89,7 +99,7 @@ export function OrderActions({ order }: { order: AdminOrder }) {
           {canComplete && <p className="basis-full text-[13px] text-muted-foreground">Sau 7 ngày thì đơn tự chuyển sang hoàn thành.</p>}
         </div>
       )}
-      {openForm === "shipment" && <ShipmentForm order={order} onClose={() => setOpenForm(null)} />}
+      {openForm === "shipment" && <ShipmentForm order={order} onClose={closeForm} />}
       {openForm === "cancel" && (
         <ReasonForm
           title={`Huỷ đơn ${code}?`}
@@ -103,7 +113,7 @@ export function OrderActions({ order }: { order: AdminOrder }) {
           confirmLabel="Huỷ đơn"
           isBusy={isBusy}
           onConfirm={(reason) => move("CANCELLED", reason)}
-          onClose={() => setOpenForm(null)}
+          onClose={closeForm}
         />
       )}
       {openForm === "failed" && (
@@ -115,7 +125,7 @@ export function OrderActions({ order }: { order: AdminOrder }) {
           isBusy={isBusy}
           required={false}
           onConfirm={(reason) => move("RETURNED", reason)}
-          onClose={() => setOpenForm(null)}
+          onClose={closeForm}
         />
       )}
     </section>

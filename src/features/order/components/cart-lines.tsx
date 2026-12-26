@@ -139,7 +139,11 @@ function RemoveButton({ line, className }: { line: CartLine; className?: string 
     <button
       type="button"
       aria-label={`Xoá ${name} khỏi giỏ`}
-      onClick={() => {
+      data-remove-line
+      onClick={(event) => {
+        // Dòng này sắp biến mất: đưa tiêu điểm sang nút xoá của dòng kế, không thì người dùng bàn phím bị ném về đầu trang
+        const row = event.currentTarget.closest("li");
+        (row?.nextElementSibling ?? row?.previousElementSibling)?.querySelector<HTMLElement>("[data-remove-line]")?.focus();
         remove.mutate(variantId);
         toast(`Đã xoá ${name}`, {
           // Hết hàng thì backend không cho thêm lại
