@@ -11,7 +11,8 @@ import { WishlistText } from "@/features/catalog/components/wishlist-button";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { productJsonLd } from "@/features/catalog/product-json-ld";
 import { getOffers, getProduct } from "@/features/catalog/server";
-import { getStore } from "@/features/content/server";
+import { ProductQuestions } from "@/features/content/components/product-questions";
+import { getQuestions, getStore } from "@/features/content/server";
 import type { ProductDetail } from "@/lib/api-types";
 import { formatCompact, formatMoney, formatNumber, formatRating } from "@/lib/format";
 
@@ -62,7 +63,7 @@ export default function ProductPage({ params }: Props) {
 async function ProductContent({ params }: Pick<Props, "params">) {
   const { slug } = await params;
   const product = (await getProduct(slug)) ?? notFound();
-  const [offers, store] = await Promise.all([getOffers(product.variants.map((v) => v.id)), getStore()]);
+  const [offers, store, questions] = await Promise.all([getOffers(product.variants.map((v) => v.id)), getStore(), getQuestions(slug)]);
   const group = product.breadcrumbs.at(-1);
   const root = product.breadcrumbs[0];
   // Hết sạch mọi loại thì hàng thay thế là thứ khách cần nhất, đưa lên ngay dưới khối mua
@@ -100,6 +101,7 @@ async function ProductContent({ params }: Pick<Props, "params">) {
               <div className="rich-text" dangerouslySetInnerHTML={{ __html: product.descriptionHtml }} />
             </section>
           )}
+          <ProductQuestions slug={slug} initial={questions} canAsk={product.status === "ACTIVE"} />
         </div>
       </div>
       {root && <BestInGroup category={root.slug} name={root.name} exclude={product.id} />}
