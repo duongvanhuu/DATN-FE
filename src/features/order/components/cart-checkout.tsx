@@ -200,7 +200,7 @@ function CheckoutForm({ cart, me, addresses, company, store, isLeaving, onPlaced
             <FormError>{formError ?? quoteQuery.error?.message}</FormError>
             {blocked && <p className="text-[13px] text-buy">{blocked}</p>}
             {submitButton("w-full max-lg:hidden")}
-            <p className="text-center text-[13px] text-muted-foreground max-lg:hidden">Không cần tài khoản. Chưa trừ tiền ở bước này.</p>
+            <p className="text-center text-[13px] text-muted-foreground max-lg:hidden">{me ? "Chưa trừ tiền ở bước này." : "Không cần tài khoản. Chưa trừ tiền ở bước này."}</p>
           </section>
         </aside>
       </div>

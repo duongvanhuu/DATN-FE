@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 
+import { AlreadySignedIn } from "@/features/account/components/already-signed-in";
 import { LoginForm } from "@/features/account/components/login-form";
 import { loginReason } from "@/features/account/login-reason";
 import { SocialButtons } from "@/features/account/components/social-buttons";
@@ -13,18 +15,20 @@ export const metadata: Metadata = { title: "Đăng nhập" };
 export default function LoginPage({ searchParams }: PageProps<"/dang-nhap">) {
   return (
     <AuthPage title="Đăng nhập" searchParams={searchParams}>
-      {({ returnTo, error }) => (
-        <div className="flex flex-col gap-5">
-          <Reason returnTo={returnTo} />
-          <LoginForm returnTo={returnTo} oauthError={error} />
-          <SocialButtons returnTo={returnTo} />
-          <p className="text-center">
-            Chưa có tài khoản?{" "}
-            <Link href={withReturnTo("/dang-ky", returnTo)} className="font-medium text-link hover:underline">
-              Đăng ký
-            </Link>
-          </p>
-        </div>
+      {async ({ returnTo, error }) => (
+        <AlreadySignedIn signedIn={(await cookies()).has("access_token")} returnTo={returnTo}>
+          <div className="flex flex-col gap-5">
+            <Reason returnTo={returnTo} />
+            <LoginForm returnTo={returnTo} oauthError={error} />
+            <SocialButtons returnTo={returnTo} />
+            <p className="text-center">
+              Chưa có tài khoản?{" "}
+              <Link href={withReturnTo("/dang-ky", returnTo)} className="font-medium text-link hover:underline">
+                Đăng ký
+              </Link>
+            </p>
+          </div>
+        </AlreadySignedIn>
       )}
     </AuthPage>
   );

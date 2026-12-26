@@ -8,7 +8,7 @@ type Props = {
   title: string;
   intro?: ReactNode;
   searchParams: SearchParams;
-  children: (params: { returnTo: string; error?: string }) => ReactNode;
+  children: (params: { returnTo: string; error?: string }) => ReactNode | Promise<ReactNode>;
 };
 
 /** Khung chung của các trang đăng nhập: tiêu đề hiện ngay, form chờ đọc xong địa chỉ. */
