@@ -39,9 +39,10 @@ export async function ProductListing({ path, scope, filter, top, group }: Props)
   const found = facets.find(({ code }) => code === "category")?.options[0];
   return (
     <>
-      <div className="group/listing wrap pt-3">
+      {/* Điện thoại: mặt trắng tràn sát hai mép như mọi dãy hàng khác, không thì dãy bán chạy bên dưới rộng hơn mặt này */}
+      <div className="group/listing wrap pt-3 max-sm:px-0">
         {/* overflow-clip chứ không phải hidden: hidden tạo khung cuộn, làm chỉ báo "Đang lọc" hết dính */}
-        <div className="overflow-clip rounded-lg bg-card">
+        <div className="overflow-clip bg-card sm:rounded-lg">
           {top && <div className="border-b px-4 py-3">{top}</div>}
           <div className="flex">
             <aside aria-label="Bộ lọc" className="hidden w-[222px] shrink-0 border-r lg:block">
@@ -112,8 +113,8 @@ function EmptyListing({ filter, scope: { q, tag }, firstPage }: { filter: Filter
 /** Giữ chỗ trong lúc tải để trang không nhảy. */
 export function ListingSkeleton({ top }: { top?: ReactNode }) {
   return (
-    <div className="wrap pt-3">
-      <div className="overflow-clip rounded-lg bg-card">
+    <div className="wrap pt-3 max-sm:px-0">
+      <div className="overflow-clip bg-card sm:rounded-lg">
         {top && <div className="border-b px-4 py-3">{top}</div>}
         <div className="flex" aria-hidden="true">
           <div className="hidden h-[600px] w-[222px] shrink-0 border-r lg:block" />
