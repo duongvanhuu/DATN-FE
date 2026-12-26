@@ -2,7 +2,7 @@
 
 import { Dialog } from "@base-ui/react/dialog";
 import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import type { CategoryNode } from "@/lib/api-types";
@@ -14,17 +14,25 @@ import { CategoryPanel } from "./category-panel";
 export function CategoryMenu({ categories }: { categories: CategoryNode[] }) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(categories[0]);
+  const [top, setTop] = useState(0);
+  const trigger = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(false);
 
+  /** Đầu trang cao thấp khác nhau tuỳ đã cuộn hay chưa, nên đo lúc mở để bảng nằm sát dưới nó. */
+  function change(isOpen: boolean) {
+    setTop((trigger.current?.closest("header")?.getBoundingClientRect().bottom ?? 0) + 4);
+    setOpen(isOpen);
+  }
+
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger className={buttonVariants({ className: "hidden h-11 bg-primary-dark px-3 hover:bg-[#043a2a] lg:inline-flex" })}>
+    <Dialog.Root open={open} onOpenChange={change}>
+      <Dialog.Trigger ref={trigger} className={buttonVariants({ className: "hidden h-11 bg-primary-dark px-3 hover:bg-[#043a2a] lg:inline-flex" })}>
         <Menu size={20} strokeWidth={2.2} />
         Danh mục
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-[#14201b]/45 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup className="fixed inset-x-0 top-[117px] z-40 mx-auto flex w-[min(1180px,100%-20px)] items-stretch overflow-hidden rounded-lg shadow-pop outline-none">
+        <Dialog.Popup style={{ top }} className="fixed inset-x-0 z-40 mx-auto flex w-[min(1180px,100%-20px)] items-stretch overflow-hidden rounded-lg shadow-pop outline-none">
           <Dialog.Title className="sr-only">Danh mục sản phẩm</Dialog.Title>
           <CategoryList categories={categories} activeId={active?.id} onHover={setActive} onNavigate={close} className="w-[232px] shrink-0 border-r" />
           <div className="min-w-0 flex-1">{active && <CategoryPanel key={active.id} category={active} onNavigate={close} />}</div>

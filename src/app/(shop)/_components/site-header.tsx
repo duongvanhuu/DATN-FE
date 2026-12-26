@@ -36,26 +36,13 @@ export async function SiteHeader() {
           </span>
         </div>
       </div>
-      <header className="bg-primary text-white">
-        <div className="wrap flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2.5 pb-2 lg:flex-nowrap lg:items-start lg:gap-x-[22px] lg:pt-3">
-          <Link href="/" aria-label="Bốn Vạch, về trang chủ" className="order-3 lg:order-none lg:pt-0.5">
-            <Logo />
-          </Link>
-          <p className="order-4 ml-auto text-right text-xs leading-tight text-[#d6ebe1] md:hidden">
-            Bán lẻ từ một con
-            <br />
-            Giá đã gồm VAT
-          </p>
+      {/* Chỉ hàng có ô tìm và giỏ hàng dính lại khi cuộn. Dải bên dưới trôi đi, trả chỗ cho hàng. */}
+      <header className="sticky top-0 z-30 bg-primary text-white">
+        <div className="wrap flex h-14 items-center gap-3 md:h-[60px] lg:gap-[22px]">
+          <HomeLink className="max-md:hidden" />
           <CategoryMenu categories={categories} />
-          <div className="order-1 min-w-0 flex-[1_1_calc(100%-60px)] md:basis-[calc(100%-120px)] lg:order-none lg:flex-1">
+          <div className="min-w-0 flex-1">
             <SearchBox />
-            <p className="mt-[7px] hidden h-[18px] flex-wrap gap-x-3.5 overflow-hidden text-xs leading-[18px] text-[#d6ebe1] lg:flex">
-              {QUICK_KEYWORDS.map((keyword) => (
-                <Link key={keyword} href={`/tim-kiem?q=${encodeURIComponent(keyword)}`} className="hover:text-[#ffe08a]">
-                  {keyword}
-                </Link>
-              ))}
-            </p>
           </div>
           <a href={`tel:${store.hotline}`} className="hidden h-11 items-center gap-2 text-xs leading-tight whitespace-nowrap hover:text-[#ffe08a] lg:inline-flex">
             <Phone size={23} strokeWidth={1.7} aria-hidden="true" />
@@ -65,16 +52,40 @@ export async function SiteHeader() {
               <b className="text-[13px]">{store.hotline}</b>
             </span>
           </a>
-          <span className="order-2 flex items-center gap-3 lg:order-none lg:gap-4">
+          <span className="flex items-center gap-3 lg:gap-4">
             <Suspense fallback={<CartLink />}>
               <VisitorLinks />
             </Suspense>
           </span>
         </div>
       </header>
+      <div className="bg-primary text-[#d6ebe1]">
+        <div className="wrap flex items-center justify-between pb-2 md:hidden">
+          <HomeLink className="text-white" />
+          <p className="text-right text-xs leading-tight">
+            Bán lẻ từ một con
+            <br />
+            Giá đã gồm VAT
+          </p>
+        </div>
+        {/* Lề trái bằng logo cộng nút Danh mục, để từ khoá thẳng hàng với ô tìm */}
+        <p className="wrap hidden h-[27px] gap-x-3.5 pl-[340px] text-xs leading-[18px] whitespace-nowrap lg:flex">
+          {QUICK_KEYWORDS.slice(0, 10).map((keyword) => (
+            <Link key={keyword} href={`/tim-kiem?q=${encodeURIComponent(keyword)}`} className="hover:text-[#ffe08a]">
+              {keyword}
+            </Link>
+          ))}
+        </p>
+      </div>
     </>
   );
 }
+
+const HomeLink = ({ className }: { className: string }) => (
+  <Link href="/" aria-label="Bốn Vạch, về trang chủ" className={className}>
+    <Logo />
+  </Link>
+);
 
 // Cookie đăng nhập là HttpOnly nên trình duyệt không đọc được, chỉ server của Next.js thấy.
 async function SignedInLinks() {

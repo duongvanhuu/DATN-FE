@@ -75,6 +75,8 @@
   }
   html {
     scroll-behavior: smooth;
+    /* Đầu trang dính cao 60px, chừa chỗ để mục vừa nhảy tới không nằm khuất bên dưới */
+    scroll-padding-top: 72px;
   }
   body {
     @apply bg-background font-sans text-sm text-foreground antialiased;
