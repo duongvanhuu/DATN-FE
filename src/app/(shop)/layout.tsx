@@ -13,7 +13,10 @@ export default async function ShopLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <SiteHeader />
-      <main id="noi-dung" className="brand-headings">{children}</main>
+      {/* Cao ít nhất một màn hình: chân trang luôn bắt đầu dưới mép màn, nội dung tải xong không đẩy nó nhảy trước mắt khách */}
+      <main id="noi-dung" className="brand-headings min-h-dvh">
+        {children}
+      </main>
       <SiteFooter />
       <Suspense>
         <BottomNav
