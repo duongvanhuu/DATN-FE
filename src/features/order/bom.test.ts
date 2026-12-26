@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { BomLine, CartLine } from "@/lib/api-types";
 
-import { checkBomFile, reviewOrder, statusOf } from "./bom";
+import { checkBomFile, countItems, reviewOrder, statusOf } from "./bom";
 
 const item: CartLine = {
   variantId: 1,
@@ -43,6 +43,10 @@ describe("reviewOrder", () => {
 
 it("treats a line as empty when its product is no longer on the site", () => {
   expect(statusOf(line(1, "EXACT", null))).toBe("NONE");
+});
+
+it("counts a product asked for on two lines once, and skips lines with nothing to buy", () => {
+  expect(countItems([line(1, "EXACT"), line(2, "MANUAL"), line(3, "EXACT", { ...item, variantId: 2 }), line(4, "NONE")])).toBe(2);
 });
 
 describe("checkBomFile", () => {

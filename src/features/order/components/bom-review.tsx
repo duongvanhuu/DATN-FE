@@ -14,7 +14,7 @@ import { QuantityField } from "@/components/ui/quantity-field";
 import type { Bom, BomLine, CartLine, ProductCard } from "@/lib/api-types";
 import { formatMoney, formatNumber } from "@/lib/format";
 
-import { reviewOrder, statusOf } from "../bom";
+import { countItems, MAX_CART_ITEMS, reviewOrder, statusOf } from "../bom";
 import { bomKey, useBom, useUpdateBomLine } from "../boms";
 import { useAddBomToCart } from "../hooks";
 
@@ -139,7 +139,7 @@ function Line({ bomId, line, Chooser }: { bomId: number; line: BomLine; Chooser:
               Giữ món đang chọn
             </Button>
           )}
-          {match && status !== "EXACT" && (
+          {match && (
             <Button variant="link" size="inline" className="px-1 text-[13px] max-md:min-h-10" disabled={update.isPending} onClick={() => update.mutate({ lineNo, variantId: 0 })}>
               Không mua dòng này
             </Button>
@@ -198,10 +198,17 @@ function Total({ bom, unsure }: { bom: Bom; unsure: number }) {
   const router = useRouter();
   const add = useAddBomToCart(bom.id);
   const isChanging = useIsMutating({ mutationKey: bomKey(bom.id) }) > 0;
-  const button = { variant: "buy", size: "lg", className: "max-md:h-11 max-md:px-4 max-md:text-sm", disabled: bom.matchedCount === 0 || isChanging || add.isPending } as const;
+  const items = countItems(bom.lines);
+  const isTooMany = items > MAX_CART_ITEMS;
+  const button = { variant: "buy", size: "lg", className: "max-md:h-11 max-md:px-4 max-md:text-sm", disabled: items === 0 || isTooMany || isChanging || add.isPending } as const;
   const addAll = () => add.mutate(undefined, { onSuccess: () => router.push("/gio-hang") });
   return (
-    <div className="sticky bottom-0 z-20 mt-3 flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2.5 shadow-pop md:px-4 md:py-3 max-md:bottom-[calc(56px+env(safe-area-inset-bottom))]">
+    <div className="sticky bottom-0 z-20 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-lg border bg-card px-3 py-2.5 shadow-pop md:px-4 md:py-3 max-md:bottom-[calc(56px+env(safe-area-inset-bottom))]">
+      {isTooMany && (
+        <p role="status" className="basis-full text-[13px] text-buy">
+          Danh sách có {formatNumber(items)} món khác nhau, giỏ hàng chỉ chứa được {MAX_CART_ITEMS}. Bấm “Không mua dòng này” để bỏ bớt {formatNumber(items - MAX_CART_ITEMS)} món.
+        </p>
+      )}
       <p className={cn("tabular-nums", isChanging && "opacity-50")}>
         Tạm tính {formatNumber(bom.matchedCount)} dòng: <b className="text-lg text-buy max-md:block">{formatMoney(bom.estimatedTotal)}</b>
         <span className="block text-[13px] text-muted-foreground max-md:hidden">Chưa gồm phí giao hàng</span>

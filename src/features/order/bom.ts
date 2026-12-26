@@ -4,6 +4,8 @@ import { formatFileSize } from "@/lib/files";
 import { needsFixing } from "./cart";
 
 const MAX_BYTES = 4 * 1024 * 1024;
+/** Nhiều món hơn thì backend từ chối cả danh sách, không cho vào giỏ được món nào. */
+export const MAX_CART_ITEMS = 100;
 
 /** Trả lời báo nếu file chắc chắn bị backend từ chối, `null` là gửi được. */
 export function checkBomFile(files: File[]): string | null {
@@ -31,3 +33,6 @@ function urgency(line: BomLine) {
 
 /** Thứ tự hiện các dòng: cần xem lại đứng trước, còn lại theo thứ tự trong file. */
 export const reviewOrder = (lines: BomLine[]): number[] => [...lines].sort((a, b) => urgency(a) - urgency(b) || a.lineNo - b.lineNo).map((line) => line.lineNo);
+
+/** Số món khác nhau sẽ vào giỏ. Hai dòng cùng một món chỉ tính một. */
+export const countItems = (lines: BomLine[]) => new Set(lines.flatMap(({ match }) => (match ? [match.variantId] : []))).size;
