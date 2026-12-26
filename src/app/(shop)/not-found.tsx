@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Notice } from "@/components/notice";
 import { buttonVariants } from "@/components/ui/button";
+
+export const metadata: Metadata = { title: "Không tìm thấy trang" };
 
 export default function ShopNotFound() {
   return (

@@ -1,36 +1,38 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { POLICIES } from "@/features/content/policies";
-import { getPolicy } from "@/features/content/server";
+import { getPolicy, movedOrNotFound } from "@/features/content/server";
 import { formatDate } from "@/lib/format";
 
 type Props = PageProps<"/chinh-sach/[slug]">;
 
-const typeOf = (slug: string) => POLICIES.find((p) => p.slug === slug)?.type;
-
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const type = typeOf(slug);
-  const policy = type && (await getPolicy(type));
-  return policy ? { title: policy.title, alternates: { canonical: `/chinh-sach/${slug}` } } : { title: "Không tìm thấy trang", robots: { index: false } };
+/** null khi địa chỉ sai, hoặc cửa hàng chưa đăng chính sách này. */
+async function findPolicy(slug: string) {
+  const type = POLICIES.find((p) => p.slug === slug)?.type;
+  return type ? getPolicy(type) : null;
 }
 
-export default function PolicyPage({ params }: Props) {
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const path = `/chinh-sach/${slug}`;
+  const policy = (await findPolicy(slug)) ?? (await movedOrNotFound(path, searchParams));
+  return { title: policy.title, alternates: { canonical: path } };
+}
+
+export default function PolicyPage({ params, searchParams }: Props) {
   return (
     <Suspense>
-      <PolicyContent params={params} />
+      <PolicyContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function PolicyContent({ params }: Pick<Props, "params">) {
+async function PolicyContent({ params, searchParams }: Props) {
   const { slug } = await params;
-  const type = typeOf(slug) ?? notFound();
-  const policy = (await getPolicy(type)) ?? notFound();
+  const policy = (await findPolicy(slug)) ?? (await movedOrNotFound(`/chinh-sach/${slug}`, searchParams));
   return (
     <>
       <Breadcrumbs steps={[{ name: policy.title }]} />

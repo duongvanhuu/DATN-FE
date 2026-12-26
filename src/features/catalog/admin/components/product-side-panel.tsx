@@ -100,7 +100,7 @@ export function ProductSidePanel({ onCategoryChange }: { onCategoryChange: (cate
       <Section title="Tìm kiếm">
         <div className="flex flex-col gap-4">
           <TextAreaField label="Từ khoá phụ" hint="Tên gọi khác khách hay gõ, cách nhau bằng dấu phẩy" rows={2} error={errors.searchKeywords?.message} {...register("searchKeywords")} />
-          <TextField label="Đường dẫn" hint="Để trống thì tự lấy từ tên. Đang bán mà đổi thì link cũ hỏng." error={errors.slug?.message} {...register("slug", orNull)} />
+          <TextField label="Đường dẫn" hint="Để trống thì tự lấy từ tên. Đổi thì link cũ tự chuyển sang link mới." error={errors.slug?.message} {...register("slug", orNull)} />
           <TextField label="Tiêu đề trên Google" error={errors.metaTitle?.message} {...register("metaTitle")} />
           <TextAreaField label="Mô tả trên Google" error={errors.metaDescription?.message} {...register("metaDescription")} />
         </div>

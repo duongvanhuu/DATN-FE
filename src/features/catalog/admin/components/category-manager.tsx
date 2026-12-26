@@ -123,7 +123,7 @@ function CategoryForm({ category, tree, canWrite, onDeleted }: { category?: Admi
               </option>
             ))}
           </SelectField>
-          <TextField label="Đường dẫn" hint="Để trống thì tự lấy từ tên" error={errors.slug?.message} {...register("slug")} />
+          <TextField label="Đường dẫn" hint="Để trống thì tự lấy từ tên. Đổi thì link cũ tự chuyển sang link mới." error={errors.slug?.message} {...register("slug")} />
           <TextField label="Thứ tự" type="number" min={0} required hint="Số nhỏ đứng trước" error={errors.sortOrder?.message} {...register("sortOrder", { setValueAs: (v) => Number(v) || 0 })} />
           <TextAreaField label="Giới thiệu" className="sm:col-span-2" hint="Hiện ở đầu trang danh mục và trên Google" error={errors.description?.message} {...register("description")} />
           <label className="flex items-center gap-2 sm:col-span-2">

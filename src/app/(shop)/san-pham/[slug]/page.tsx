@@ -1,7 +1,6 @@
 import { Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -12,7 +11,7 @@ import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { productJsonLd } from "@/features/catalog/product-json-ld";
 import { getOffers, getProduct } from "@/features/catalog/server";
 import { ProductQuestions } from "@/features/content/components/product-questions";
-import { getQuestions, getStore } from "@/features/content/server";
+import { getQuestions, getStore, movedOrNotFound } from "@/features/content/server";
 import type { ProductDetail } from "@/lib/api-types";
 import { formatCompact, formatMoney, formatNumber, formatRating } from "@/lib/format";
 
@@ -23,9 +22,9 @@ import { BestInGroup, SimilarProducts } from "./_components/similar-products";
 
 type Props = PageProps<"/san-pham/[slug]">;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProduct((await params).slug);
-  if (!product) return { title: "Không tìm thấy trang", robots: { index: false } };
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const product = (await getProduct(slug)) ?? (await movedOrNotFound(`/san-pham/${slug}`, searchParams));
   const image = product.images[0]?.url;
   return {
     title: product.metaTitle ?? defaultTitle(product),
@@ -52,17 +51,17 @@ function defaultDescription({ name, specs, unit, variants }: ProductDetail) {
     .join(" ");
 }
 
-export default function ProductPage({ params }: Props) {
+export default function ProductPage({ params, searchParams }: Props) {
   return (
     <Suspense fallback={<ProductSkeleton />}>
-      <ProductContent params={params} />
+      <ProductContent params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function ProductContent({ params }: Pick<Props, "params">) {
+async function ProductContent({ params, searchParams }: Props) {
   const { slug } = await params;
-  const product = (await getProduct(slug)) ?? notFound();
+  const product = (await getProduct(slug)) ?? (await movedOrNotFound(`/san-pham/${slug}`, searchParams));
   const [offers, store, questions] = await Promise.all([getOffers(product.variants.map((v) => v.id)), getStore(), getQuestions(slug)]);
   const group = product.breadcrumbs.at(-1);
   const root = product.breadcrumbs[0];

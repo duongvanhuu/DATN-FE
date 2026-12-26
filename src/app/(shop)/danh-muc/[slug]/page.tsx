@@ -1,21 +1,20 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { ListingSkeleton, ProductListing } from "@/features/catalog/components/product-listing";
 import { isRefined, linkTo, loadFilter } from "@/features/catalog/filter-params";
 import { getCategories, getCategory } from "@/features/catalog/server";
+import { movedOrNotFound } from "@/features/content/server";
 
 type Props = PageProps<"/danh-muc/[slug]">;
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const [{ slug }, filter] = await Promise.all([params, loadFilter(searchParams)]);
-  const category = await getCategory(slug);
-  if (!category) return { title: "Không tìm thấy trang", robots: { index: false } };
   const path = `/danh-muc/${slug}`;
+  const category = (await getCategory(slug)) ?? (await movedOrNotFound(path, searchParams));
   return {
     title: filter.page > 1 ? `${category.name} - Trang ${filter.page}` : `${category.name}: giá lẻ và giá sỉ`,
     description: category.description ?? `Mua ${category.name} tại Bốn Vạch: có thông số, tồn kho và giá theo số lượng.`,
@@ -34,7 +33,7 @@ export default function CategoryPage({ params, searchParams }: Props) {
 
 async function CategoryContent({ params, searchParams }: Props) {
   const [{ slug }, filter] = await Promise.all([params, loadFilter(searchParams)]);
-  const category = (await getCategory(slug)) ?? notFound();
+  const category = (await getCategory(slug)) ?? (await movedOrNotFound(`/danh-muc/${slug}`, searchParams));
   const parents = category.breadcrumbs.filter((crumb) => crumb.slug !== slug);
   return (
     <>
