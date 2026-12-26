@@ -1,24 +1,28 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { cn } from "cn";
+import { ChevronDown } from "lucide-react";
+import { type ReactNode, useState } from "react";
 
 import type { Facet } from "@/lib/api-types";
 import { formatNumber } from "@/lib/format";
 
-import { NO_FILTER } from "../filter-params";
+import { NO_FILTER, PRICE_RANGES } from "../filter-params";
 import { toggle, useFilter } from "../use-filter";
-import { RangeFilter } from "./range-filter";
+import { PriceFilter, RangeFilter } from "./range-filter";
 
-const PRICES: { label: string; min: number | null; max: number | null }[] = [
-  { label: "Dưới 20.000đ", min: null, max: 20_000 },
-  { label: "20.000 - 80.000đ", min: 20_000, max: 80_000 },
-  { label: "80.000 - 200.000đ", min: 80_000, max: 200_000 },
-  { label: "Trên 200.000đ", min: 200_000, max: null },
-];
+/** Hàng nhiều loại thì có tới 16 nhóm thông số. Mở sẵn hai nhóm đầu, cùng với Giá là đủ một màn hình. */
+const OPEN_FACETS = 2;
 
-/** Dùng chung cho cột trái ở máy tính và bảng trượt ở điện thoại. */
-export function FilterPanel({ facets }: { facets: Facet[] }) {
+/**
+ * Dùng chung cho cột trái ở máy tính và bảng trượt ở điện thoại.
+ *
+ * @param priceCounts số món ở từng mức giá, cùng thứ tự với PRICE_RANGES
+ */
+export function FilterPanel({ facets, priceCounts }: { facets: Facet[]; priceCounts: number[] }) {
   const { filter, update, isPending } = useFilter();
+  const { minPrice, maxPrice } = filter;
+  const isUsed = ({ code }: Facet) => (code === "brand" ? filter.brand.length > 0 : filter.spec.some((s) => s.startsWith(`${code}:`)));
   return (
     <div data-pending={isPending} className="text-[13px]">
       <div className="flex items-center justify-between px-3 py-2.5 max-lg:hidden">
@@ -32,9 +36,22 @@ export function FilterPanel({ facets }: { facets: Facet[] }) {
           Chỉ hiện hàng còn trong kho
         </Option>
       </div>
-      {facets.map((facet) =>
+      <Section title="Giá" isOpen>
+        {PRICE_RANGES.map(({ label, ...range }, i) => {
+          const checked = minPrice === range.minPrice && maxPrice === range.maxPrice;
+          return (
+            <Option key={label} checked={checked} count={priceCounts[i]} onChange={() => update(checked ? { minPrice: null, maxPrice: null } : range)}>
+              {label}
+            </Option>
+          );
+        })}
+        <div className="pt-1.5">
+          <PriceFilter key={`${minPrice}-${maxPrice}`} minPrice={minPrice} maxPrice={maxPrice} onChange={update} />
+        </div>
+      </Section>
+      {facets.map((facet, i) =>
         facet.type === "RANGE" ? (
-          <Section key={facet.code} title={facet.name}>
+          <Section key={facet.code} title={facet.name} isOpen={i < OPEN_FACETS || isUsed(facet)}>
             <RangeFilter
               // Đổi khoá để ô nhập lấy lại giá trị trên URL khi khách bấm "Bỏ hết" hoặc quay lại
               key={filter.spec.find((s) => s.startsWith(`${facet.code}:`)) ?? ""}
@@ -44,7 +61,7 @@ export function FilterPanel({ facets }: { facets: Facet[] }) {
             />
           </Section>
         ) : (
-          <Section key={facet.code} title={facet.name}>
+          <Section key={facet.code} title={facet.name} isOpen={i < OPEN_FACETS || isUsed(facet)}>
             {facet.options.map((option) => {
               const isBrand = facet.code === "brand";
               const value = isBrand ? option.value : `${facet.code}:${option.value}`;
@@ -62,33 +79,31 @@ export function FilterPanel({ facets }: { facets: Facet[] }) {
           </Section>
         ),
       )}
-      <Section title="Giá">
-        {PRICES.map(({ label, min, max }) => {
-          const checked = filter.minPrice === min && filter.maxPrice === max;
-          return (
-            <Option key={label} checked={checked} onChange={() => update(checked ? { minPrice: null, maxPrice: null } : { minPrice: min, maxPrice: max })}>
-              {label}
-            </Option>
-          );
-        })}
-      </Section>
     </div>
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+/** Chỉ xét `isOpen` lúc đầu, sau đó khách tự mở, tự gập. Bỏ tích mục cuối cùng mà nhóm gập lại ngay thì khó chịu. */
+function Section({ title, isOpen, children }: { title: string; isOpen: boolean; children: ReactNode }) {
+  const [initial] = useState(isOpen);
   return (
-    <fieldset className="border-t px-3 py-2.5">
-      <legend className="float-left mb-1 w-full font-bold">{title}</legend>
-      <div className="clear-both">{children}</div>
-    </fieldset>
+    <details open={initial} className="group/section border-t">
+      <summary className="flex min-h-9 list-none items-center justify-between px-3 font-bold hover:text-primary max-lg:min-h-11 [&::-webkit-details-marker]:hidden">
+        {title}
+        <ChevronDown size={16} className="text-muted-foreground transition-transform group-open/section:rotate-180" aria-hidden="true" />
+      </summary>
+      <div role="group" aria-label={title} className="px-3 pb-2.5">
+        {children}
+      </div>
+    </details>
   );
 }
 
 function Option({ checked, onChange, count, children }: { checked: boolean; onChange: () => void; count?: number; children: ReactNode }) {
+  const isEmpty = count === 0 && !checked;
   return (
-    <label className="flex min-h-7 cursor-pointer items-center gap-2 max-lg:min-h-10 has-checked:font-medium has-checked:text-primary-dark">
-      <input type="checkbox" checked={checked} onChange={onChange} className="size-4 shrink-0 accent-primary" />
+    <label className={cn("flex min-h-7 items-center gap-2 max-lg:min-h-10 has-checked:font-medium has-checked:text-primary-dark", isEmpty ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer")}>
+      <input type="checkbox" checked={checked} disabled={isEmpty} onChange={onChange} className="size-4 shrink-0 accent-primary" />
       <span className="flex-1">{children}</span>
       {count !== undefined && <span className="text-xs text-muted-foreground tabular-nums">{formatNumber(count)}</span>}
     </label>

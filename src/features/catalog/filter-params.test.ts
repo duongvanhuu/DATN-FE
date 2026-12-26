@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { isRefined, linkTo, loadFilter, toProductQuery } from "./filter-params";
+import { isRefined, linkTo, loadFilter, toPriceRange, toProductQuery } from "./filter-params";
 
 const read = (query: string) => loadFilter(new URLSearchParams(query));
 
@@ -38,4 +38,18 @@ it("chuyển trang không phải là lọc", () => {
 it("link chuyển trang giữ nguyên bộ lọc", () => {
   const filter = read("spec=dong_chip:AVR");
   expect(linkTo("/danh-muc/board-mach", { ...filter, page: 2 })).toBe("/danh-muc/board-mach?spec=dong_chip:AVR&page=2");
+});
+
+it("khoảng giá nhận cách viết quen tay của khách", () => {
+  expect(toPriceRange("50.000đ", "120000")).toEqual({ minPrice: 50_000, maxPrice: 120_000 });
+  expect(toPriceRange("50k", "120 K")).toEqual({ minPrice: 50_000, maxPrice: 120_000 });
+});
+
+it("khoảng giá bỏ trống một đầu thì không chặn đầu đó", () => {
+  expect(toPriceRange("", "50000")).toEqual({ minPrice: null, maxPrice: 50_000 });
+  expect(toPriceRange(" ", "")).toEqual({ minPrice: null, maxPrice: null });
+});
+
+it("khoảng giá gõ ngược thì đổi lại hai đầu", () => {
+  expect(toPriceRange("200000", "80000")).toEqual({ minPrice: 80_000, maxPrice: 200_000 });
 });

@@ -5,7 +5,7 @@ import { Notice } from "@/components/notice";
 import { formatNumber } from "@/lib/format";
 
 import { type Filter, isRefined, type Scope, toProductQuery } from "../filter-params";
-import { getFacets, listProducts } from "../server";
+import { getFacets, getPriceCounts, listProducts } from "../server";
 import { FilterBar } from "./filter-bar";
 import { FilterPanel } from "./filter-panel";
 import { Pagination } from "./pagination";
@@ -14,17 +14,17 @@ import { ProductGrid } from "./product-card";
 /** Cột lọc, thanh sắp xếp, lưới hàng, số trang. Dùng chung cho trang danh mục và trang tìm kiếm. */
 export async function ProductListing({ path, scope, filter }: { path: string; scope: Scope; filter: Filter }) {
   const query = toProductQuery(filter, scope);
-  const [{ data: products, meta }, facets] = await Promise.all([listProducts(query), getFacets(query)]);
+  const [{ data: products, meta }, facets, priceCounts] = await Promise.all([listProducts(query), getFacets(query), getPriceCounts(query)]);
   const { category, ...params } = scope; // danh mục đã nằm trong `path`
   const firstPage = Object.keys(params).length > 0 ? `${path}?${new URLSearchParams(params)}` : path;
   return (
     <div className="group/listing wrap flex items-start gap-2.5 pt-2.5">
       <aside aria-label="Bộ lọc" className="hidden w-[222px] shrink-0 rounded-lg bg-card lg:block">
-        <FilterPanel facets={facets} />
+        <FilterPanel facets={facets} priceCounts={priceCounts} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <FilterBar facets={facets} total={meta.totalItems} searching={scope.q !== undefined} />
-        <p className="sr-only" aria-live="polite">
+        <FilterBar facets={facets} priceCounts={priceCounts} total={meta.totalItems} searching={scope.q !== undefined} />
+        <p className="text-[13px] text-muted-foreground max-lg:px-1 lg:sr-only" aria-live="polite">
           {formatNumber(meta.totalItems)} sản phẩm
         </p>
         <div className="flex flex-col gap-2 transition-opacity group-has-data-[pending=true]/listing:opacity-50">

@@ -6,6 +6,8 @@ import { api, unwrap } from "@/lib/api-client";
 import type { CategoryDetail, CategoryNode, Facet, operations, PageMeta, ProductCard, ProductDetail, SitemapEntry, VariantOffer } from "@/lib/api-types";
 import { nullIfNotFound } from "@/lib/not-found";
 
+import { PRICE_RANGES } from "./filter-params";
+
 export type ProductQuery = NonNullable<operations["listProducts"]["parameters"]["query"]>;
 
 export async function getCategories(): Promise<CategoryNode[]> {
@@ -35,6 +37,16 @@ export async function getFacets(query: ProductQuery): Promise<Facet[]> {
   cacheLife("minutes");
   cacheTag("products");
   return (await unwrap(api.GET("/products/facets", { params: { query } }))).data;
+}
+
+/** Số món ở từng mức giá, theo các mục khác đang lọc, để khách không bấm vào mức không có hàng. */
+export function getPriceCounts({ minPrice, maxPrice, page, size, sort, ...others }: ProductQuery): Promise<number[]> {
+  return Promise.all(
+    PRICE_RANGES.map(async (range) => {
+      const query = { ...others, ...(range.minPrice !== null && { minPrice: range.minPrice }), ...(range.maxPrice !== null && { maxPrice: range.maxPrice }) };
+      return (await listProducts({ ...query, size: 1 })).meta.totalItems;
+    }),
+  );
 }
 
 export async function getProduct(slug: string): Promise<ProductDetail | null> {

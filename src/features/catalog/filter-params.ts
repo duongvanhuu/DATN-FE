@@ -56,6 +56,26 @@ export function toProductQuery(filter: Filter, scope: Scope): ProductQuery {
   };
 }
 
+export type PriceRange = { minPrice: number | null; maxPrice: number | null };
+
+/** Bốn mức giá để bấm nhanh. Khách cần khoảng khác thì tự nhập. */
+export const PRICE_RANGES: (PriceRange & { label: string })[] = [
+  { label: "Dưới 20.000đ", minPrice: null, maxPrice: 20_000 },
+  { label: "20.000 - 80.000đ", minPrice: 20_000, maxPrice: 80_000 },
+  { label: "80.000 - 200.000đ", minPrice: 80_000, maxPrice: 200_000 },
+  { label: "Trên 200.000đ", minPrice: 200_000, maxPrice: null },
+];
+
+/** Chữ khách gõ ở hai ô "Từ", "Đến" thành khoảng giá. Nhận cả "50.000đ" và "50k", gõ ngược hai đầu thì đổi lại. */
+export function toPriceRange(from: string, to: string): PriceRange {
+  const amount = (text: string) => {
+    const digits = text.replace(/\D/g, "");
+    return digits === "" ? null : Number(digits) * (/k\s*$/i.test(text) ? 1000 : 1);
+  };
+  const [min, max] = [amount(from), amount(to)];
+  return min !== null && max !== null && min > max ? { minPrice: max, maxPrice: min } : { minPrice: min, maxPrice: max };
+}
+
 /** Trang đã lọc hoặc đổi cách sắp xếp thì Google không cần lập chỉ mục. */
 export const isRefined = (filter: Filter) =>
   filter.sort !== null || filter.inStock || filter.brand.length > 0 || filter.spec.length > 0 || filter.minPrice !== null || filter.maxPrice !== null;

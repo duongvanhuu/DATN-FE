@@ -20,7 +20,7 @@ const SORT_LABELS = [
 ] as const;
 
 /** Thanh sắp xếp, nút mở bộ lọc ở điện thoại, và các mục đang lọc. */
-export function FilterBar({ facets, total, searching = false }: { facets: Facet[]; total: number; searching?: boolean }) {
+export function FilterBar({ facets, priceCounts, total, searching = false }: { facets: Facet[]; priceCounts: number[]; total: number; searching?: boolean }) {
   const { filter, update, isPending } = useFilter();
   const chips = activeChips(filter, facets);
   const sort = filter.sort ?? (searching ? "relevance" : "bestselling");
@@ -45,7 +45,7 @@ export function FilterBar({ facets, total, searching = false }: { facets: Facet[
               </>
             }
           >
-            <FilterPanel facets={facets} />
+            <FilterPanel facets={facets} priceCounts={priceCounts} />
           </DrawerContent>
         </Drawer>
         <span className="mr-1 shrink-0 text-muted-foreground max-lg:hidden">Sắp xếp</span>
@@ -63,6 +63,10 @@ export function FilterBar({ facets, total, searching = false }: { facets: Facet[
             {label}
           </button>
         ))}
+        {/* Trình đọc màn hình nghe ở dòng số món trong ProductListing, chỗ đó báo lại mỗi khi đổi bộ lọc */}
+        <span aria-hidden="true" className="ml-auto shrink-0 pl-3 text-muted-foreground tabular-nums max-lg:hidden">
+          {formatNumber(total)} sản phẩm
+        </span>
       </div>
       {chips.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
