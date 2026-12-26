@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormProvider, useForm, useFormContext, useWatch } from "react-hook-form";
 
 import { Notice } from "@/components/notice";
@@ -19,6 +19,7 @@ import { useApiSubmit } from "@/lib/use-api-submit";
 
 import { linesToOrder, needsFixing, toItems } from "../cart";
 import { type Checkout, checkoutSchema, type CheckoutValues, createOrderKeys, isNetworkError, paymentOptions, type PaymentMethod, sendOrder, toOrderRequest, toQuoteRequest, withFormFields } from "../checkout";
+import { clearDraft, loadDraft, saveDraft } from "../checkout-draft";
 import { cartQuery, placeOrder, useCart, useIsCartChanging, useQuote } from "../hooks";
 import { savePlacedOrder, toPlacedOrder } from "../placed-order";
 import { CartLines } from "./cart-lines";
@@ -86,7 +87,8 @@ type CheckoutFormProps = { cart: Cart; me: Me | undefined; addresses: Address[];
 function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const form = useForm<CheckoutValues, unknown, Checkout>({ resolver: zodResolver(checkoutSchema), defaultValues: initialValues(me, addresses, company) });
+  const owner = me ? String(me.id) : "khach";
+  const form = useForm<CheckoutValues, unknown, Checkout>({ resolver: zodResolver(checkoutSchema), defaultValues: { ...initialValues(me, addresses, company), ...loadDraft(owner) } });
   const { handleSubmit, setError, setValue, control, formState } = form;
   const { isSubmitting } = formState;
   const { formError, submit } = useApiSubmit(setError);
@@ -97,6 +99,9 @@ function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps
 
   const [fulfillmentType, shippingAddress, warehouseId] = useWatch({ control, name: ["fulfillmentType", "shippingAddress", "warehouseId"] });
   const isPickup = fulfillmentType === "PICKUP";
+
+  useEffect(() => form.subscribe({ formState: { values: true }, callback: ({ values }) => saveDraft(owner, values) }), [form, owner]);
+
   const lines = linesToOrder(cart.items);
   const items = toItems(lines);
   const quoteRequest = toQuoteRequest(items, { fulfillmentType, shippingAddress, warehouseId }, { couponCode, pointsToUse });
@@ -123,6 +128,7 @@ function CheckoutForm({ cart, me, addresses, company, store }: CheckoutFormProps
         throw withFormFields(error);
       });
       orderKeys.reset();
+      clearDraft();
       savePlacedOrder(toPlacedOrder(order));
       router.push(`/thanh-toan/ket-qua?don=${encodeURIComponent(order.code)}`);
       void queryClient.invalidateQueries({ queryKey: cartQuery.queryKey });
