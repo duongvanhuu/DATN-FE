@@ -2,7 +2,7 @@
 
 Giao diện web bán linh kiện điện tử Bốn Vạch (đồ án tốt nghiệp): Next.js 16, TypeScript, Tailwind. Backend và **toàn bộ tài liệu** ở repo `datn-backend`, đặt cạnh thư mục này.
 
-**Trạng thái (26/12/2026):** xong cửa hàng, tài khoản, trang quản trị tổng quan, báo cáo doanh thu, sản phẩm, thông số, nhập và xuất Excel, kho, phí giao hàng, nhóm khách, thuế, nhân viên, cấu hình, chính sách, nhật ký. Giỏ hàng, đặt hàng, đơn hàng, vận đơn, thanh toán, trả hàng, hoàn tiền, mã giảm giá, thông báo, hỗ trợ khách, quản lý khách hàng cũng đã xong ở cả trang của khách lẫn trang quản trị; riêng VNPAY và MoMo chưa thử với cổng thật. Bài viết, banner, đánh giá, flash sale **không làm**. Chi tiết ở `datn-backend/docs/24-ke-hoach-7.md`.
+**Trạng thái (26/12/2026):** xong cửa hàng, tài khoản, trang quản trị tổng quan, báo cáo doanh thu, sản phẩm, thông số, nhập và xuất Excel, kho, phí giao hàng, nhóm khách, thuế, nhân viên, cấu hình, chính sách, nhật ký. Giỏ hàng, đặt hàng, đơn hàng, vận đơn, thanh toán, trả hàng, hoàn tiền, mã giảm giá, thông báo, hỗ trợ khách, quản lý khách hàng cũng đã xong ở cả trang của khách lẫn trang quản trị; riêng VNPAY và MoMo chưa thử với cổng thật. Phần mở rộng (giai đoạn 5) cũng xong: mua theo danh sách linh kiện, bộ kit, tích điểm, hoá đơn công ty, hàng thay thế, yêu thích, báo khi có hàng, hỏi đáp, chuyển hướng link cũ. Bài viết, banner, đánh giá, flash sale **không làm**. Chi tiết ở `datn-backend/docs/24-ke-hoach-7.md` và `29-ke-hoach-12.md`.
 
 ## Chạy
 
@@ -32,7 +32,7 @@ src/
 └── lib/          gọi API, kiểu dữ liệu, định dạng tiền và ngày
 ```
 
-Trong mỗi khối: `server.ts` đọc dữ liệu ở server, `hooks.ts` đọc và ghi ở trình duyệt, `schemas.ts` là luật kiểm tra form, `components/` là giao diện, `admin/` là phần quản trị. Lý do chọn thư viện và quy tắc viết code ở `datn-backend/docs/21-trien-khai-frontend.md`; giải thích từng luồng ở `datn-backend/docs/luong`, các file 09, 10, 12, 13, 14, 19 và 22 tới 27.
+Trong mỗi khối: `server.ts` đọc dữ liệu ở server, `hooks.ts` đọc và ghi ở trình duyệt, `schemas.ts` là luật kiểm tra form, `components/` là giao diện, `admin/` là phần quản trị. Lý do chọn thư viện và quy tắc viết code ở `datn-backend/docs/21-trien-khai-frontend.md`; giải thích từng luồng ở `datn-backend/docs/luong`, các file 09, 10, 12, 13, 14, 19 và 22 tới 36.
 
 ## Gọi API
 
