@@ -100,9 +100,9 @@ function ReportTable({ report, groupBy }: { report: Report; groupBy: GroupBy }) 
     <Table>
       <thead>
         <tr className="bg-card">
-          <th className={FIRST}>{GROUPS[groupBy]}</th>
+          <th scope="col" className={FIRST}>{GROUPS[groupBy]}</th>
           {columns.map(({ key, label }) => (
-            <th key={key} className="text-right">
+            <th scope="col" key={key} className="text-right">
               {label}
             </th>
           ))}

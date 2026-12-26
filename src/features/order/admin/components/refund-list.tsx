@@ -62,13 +62,13 @@ function RefundTable({ rows }: { rows: Refund[] }) {
     <Table>
       <thead>
         <tr>
-          <th>Đơn hàng</th>
-          <th className="text-right!">Số tiền</th>
-          <th>Cách hoàn</th>
-          <th>Tình trạng</th>
-          <th>Lý do</th>
-          <th>Mã giao dịch</th>
-          <th>
+          <th scope="col">Đơn hàng</th>
+          <th scope="col" className="text-right!">Số tiền</th>
+          <th scope="col">Cách hoàn</th>
+          <th scope="col">Tình trạng</th>
+          <th scope="col">Lý do</th>
+          <th scope="col">Mã giao dịch</th>
+          <th scope="col">
             <span className="sr-only">Việc cần làm</span>
           </th>
         </tr>

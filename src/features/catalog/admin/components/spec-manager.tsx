@@ -30,12 +30,12 @@ export function SpecManager() {
       <Table>
         <thead>
           <tr>
-            <th>Tên</th>
-            <th>Mã</th>
-            <th>Kiểu</th>
-            <th>Đơn vị</th>
-            <th>Bộ lọc</th>
-            {canWrite && <th />}
+            <th scope="col">Tên</th>
+            <th scope="col">Mã</th>
+            <th scope="col">Kiểu</th>
+            <th scope="col">Đơn vị</th>
+            <th scope="col">Bộ lọc</th>
+            {canWrite && <th scope="col" />}
           </tr>
         </thead>
         <tbody>

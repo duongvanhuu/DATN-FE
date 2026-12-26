@@ -29,11 +29,11 @@ export function BrandManager() {
       <Table>
         <thead>
           <tr>
-            <th>Tên</th>
-            <th>Đường dẫn</th>
-            <th className="text-right!">Sản phẩm</th>
-            <th>Cửa hàng</th>
-            {canWrite && <th />}
+            <th scope="col">Tên</th>
+            <th scope="col">Đường dẫn</th>
+            <th scope="col" className="text-right!">Sản phẩm</th>
+            <th scope="col">Cửa hàng</th>
+            {canWrite && <th scope="col" />}
           </tr>
         </thead>
         <tbody>

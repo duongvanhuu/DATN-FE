@@ -32,15 +32,15 @@ export function LineTable({ type, lines, errors, onChange, onRemove, onDone }: P
       <table className="w-full border-collapse text-left max-md:block">
         <thead className="text-[13px] text-muted-foreground max-md:hidden">
           <tr className="[&>th]:px-3 [&>th]:py-2.5 [&>th]:font-medium [&>th]:whitespace-nowrap">
-            <th>Hàng</th>
-            {isStocktake && <th>Kệ</th>}
-            {!isPurchase && !isStocktake && <th className="text-right">Bán được</th>}
-            <th className="text-right">{isStocktake ? "Đếm được" : "Số lượng"}</th>
-            {isPurchase && <th className="text-right">Giá nhập</th>}
-            {isPurchase && <th className="text-right">Thành tiền</th>}
-            {isStocktake && <th className="text-right">Hệ thống</th>}
-            {isStocktake && <th className="text-right">Lệch</th>}
-            <th className="w-10" />
+            <th scope="col">Hàng</th>
+            {isStocktake && <th scope="col">Kệ</th>}
+            {!isPurchase && !isStocktake && <th scope="col" className="text-right">Bán được</th>}
+            <th scope="col" className="text-right">{isStocktake ? "Đếm được" : "Số lượng"}</th>
+            {isPurchase && <th scope="col" className="text-right">Giá nhập</th>}
+            {isPurchase && <th scope="col" className="text-right">Thành tiền</th>}
+            {isStocktake && <th scope="col" className="text-right">Hệ thống</th>}
+            {isStocktake && <th scope="col" className="text-right">Lệch</th>}
+            <th scope="col" className="w-10" />
           </tr>
         </thead>
         <tbody className="max-md:block">

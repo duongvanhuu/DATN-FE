@@ -33,12 +33,12 @@ export function SupplierManager() {
         <Table>
           <thead>
             <tr>
-              <th>Mã</th>
-              <th>Tên</th>
-              <th>Liên hệ</th>
-              <th>Mã số thuế</th>
-              <th>Trạng thái</th>
-              {canWrite && <th />}
+              <th scope="col">Mã</th>
+              <th scope="col">Tên</th>
+              <th scope="col">Liên hệ</th>
+              <th scope="col">Mã số thuế</th>
+              <th scope="col">Trạng thái</th>
+              {canWrite && <th scope="col" />}
             </tr>
           </thead>
           <tbody>

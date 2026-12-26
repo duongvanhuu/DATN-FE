@@ -117,16 +117,16 @@ export function InventoryList() {
           <Table>
             <thead>
               <tr>
-                {canPick && <th className="w-8" />}
-                <th className="sticky left-0 bg-card">Hàng</th>
-                <th>Kho</th>
-                <th className="text-right!">Tồn</th>
-                <th className="text-right!">Đang giữ</th>
-                <th className="text-right!">Bán được</th>
-                <th className="text-right!">Đang về</th>
-                <th className="text-right!">Báo khi còn</th>
-                <th>Kệ</th>
-                {showCost && <th className="text-right!">Giá vốn</th>}
+                {canPick && <th scope="col" className="w-8" />}
+                <th scope="col" className="sticky left-0 bg-card">Hàng</th>
+                <th scope="col">Kho</th>
+                <th scope="col" className="text-right!">Tồn</th>
+                <th scope="col" className="text-right!">Đang giữ</th>
+                <th scope="col" className="text-right!">Bán được</th>
+                <th scope="col" className="text-right!">Đang về</th>
+                <th scope="col" className="text-right!">Báo khi còn</th>
+                <th scope="col">Kệ</th>
+                {showCost && <th scope="col" className="text-right!">Giá vốn</th>}
               </tr>
             </thead>
             <tbody>

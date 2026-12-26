@@ -105,16 +105,16 @@ export function ProductList() {
             <thead>
               <tr>
                 {canWrite && (
-                  <th className="w-8">
+                  <th scope="col" className="w-8">
                     <input type="checkbox" aria-label="Chọn cả trang" checked={isAllSelected} onChange={() => setSelected(isAllSelected ? [] : rows.map((row) => row.id))} className="size-4 accent-primary" />
                   </th>
                 )}
-                <th colSpan={2}>Sản phẩm</th>
-                <th>Danh mục</th>
-                <th className="text-right!">Giá</th>
-                <th className="text-right!">Bán được</th>
-                <th>Trạng thái</th>
-                <th>Sửa lần cuối</th>
+                <th scope="col" colSpan={2}>Sản phẩm</th>
+                <th scope="col">Danh mục</th>
+                <th scope="col" className="text-right!">Giá</th>
+                <th scope="col" className="text-right!">Bán được</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Sửa lần cuối</th>
               </tr>
             </thead>
             <tbody>

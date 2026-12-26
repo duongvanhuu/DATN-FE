@@ -49,11 +49,11 @@ function ShipmentTable({ rows }: { rows: Shipment[] }) {
     <Table>
       <thead>
         <tr>
-          <th>Mã vận đơn</th>
-          <th>Đơn hàng</th>
-          <th>Tình trạng</th>
-          <th className="text-right!">Thu hộ</th>
-          <th>Dặn người giao</th>
+          <th scope="col">Mã vận đơn</th>
+          <th scope="col">Đơn hàng</th>
+          <th scope="col">Tình trạng</th>
+          <th scope="col" className="text-right!">Thu hộ</th>
+          <th scope="col">Dặn người giao</th>
         </tr>
       </thead>
       <tbody>

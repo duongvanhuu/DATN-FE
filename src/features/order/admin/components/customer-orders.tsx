@@ -30,11 +30,11 @@ function Orders({ customerId }: { customerId: number }) {
       <Table>
         <thead>
           <tr>
-            <th>Đơn hàng</th>
-            <th>Trạng thái</th>
-            <th className="text-right!">Số món</th>
-            <th className="text-right!">Tổng tiền</th>
-            <th>Thanh toán</th>
+            <th scope="col">Đơn hàng</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col" className="text-right!">Số món</th>
+            <th scope="col" className="text-right!">Tổng tiền</th>
+            <th scope="col">Thanh toán</th>
           </tr>
         </thead>
         <tbody>

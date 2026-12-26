@@ -73,13 +73,13 @@ const ReturnTable = ({ rows }: { rows: Return[] }) => (
   <Table>
     <thead>
       <tr>
-        <th>Mã yêu cầu</th>
-        <th>Đơn hàng</th>
-        <th>Khách</th>
-        <th>Hàng xin trả</th>
-        <th>Lý do</th>
-        <th>Trạng thái</th>
-        <th className="text-right!">Phải hoàn</th>
+        <th scope="col">Mã yêu cầu</th>
+        <th scope="col">Đơn hàng</th>
+        <th scope="col">Khách</th>
+        <th scope="col">Hàng xin trả</th>
+        <th scope="col">Lý do</th>
+        <th scope="col">Trạng thái</th>
+        <th scope="col" className="text-right!">Phải hoàn</th>
       </tr>
     </thead>
     <tbody>

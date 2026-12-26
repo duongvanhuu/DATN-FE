@@ -48,12 +48,12 @@ const TicketTable = ({ rows }: { rows: AdminTicketRow[] }) => (
   <Table>
     <thead>
       <tr>
-        <th>Yêu cầu</th>
-        <th>Khách</th>
-        <th>Loại</th>
-        <th>Người phụ trách</th>
-        <th>Trạng thái</th>
-        <th>Cập nhật</th>
+        <th scope="col">Yêu cầu</th>
+        <th scope="col">Khách</th>
+        <th scope="col">Loại</th>
+        <th scope="col">Người phụ trách</th>
+        <th scope="col">Trạng thái</th>
+        <th scope="col">Cập nhật</th>
       </tr>
     </thead>
     <tbody>

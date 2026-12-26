@@ -61,12 +61,12 @@ export function CouponManager() {
           <Table>
             <thead>
               <tr>
-                <th>Mã</th>
-                <th>Mức giảm</th>
-                <th className="text-right!">Đã dùng</th>
-                <th>Thời gian</th>
-                <th>Trạng thái</th>
-                <th />
+                <th scope="col">Mã</th>
+                <th scope="col">Mức giảm</th>
+                <th scope="col" className="text-right!">Đã dùng</th>
+                <th scope="col">Thời gian</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" />
               </tr>
             </thead>
             <tbody>

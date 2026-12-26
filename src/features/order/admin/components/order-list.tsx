@@ -194,16 +194,16 @@ function OrderTable({ rows, selected, onSelect }: { rows: AdminOrderRow[]; selec
     <Table>
       <thead>
         <tr>
-          <th className="w-8">
+          <th scope="col" className="w-8">
             <input type="checkbox" aria-label="Chọn mọi đơn trên trang này" checked={isAll} onChange={() => onSelect(isAll ? [] : rows.map((row) => row.code))} className="size-4 accent-primary" />
           </th>
-          <th>Mã đơn</th>
-          <th>Khách</th>
-          <th>Trạng thái</th>
-          <th className="text-right!">Số món</th>
-          <th className="text-right!">Tổng tiền</th>
-          <th>Thanh toán</th>
-          {showWarehouse && <th>Kho</th>}
+          <th scope="col">Mã đơn</th>
+          <th scope="col">Khách</th>
+          <th scope="col">Trạng thái</th>
+          <th scope="col" className="text-right!">Số món</th>
+          <th scope="col" className="text-right!">Tổng tiền</th>
+          <th scope="col">Thanh toán</th>
+          {showWarehouse && <th scope="col">Kho</th>}
         </tr>
       </thead>
       <tbody>

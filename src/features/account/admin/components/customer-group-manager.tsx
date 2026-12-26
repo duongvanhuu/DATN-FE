@@ -30,11 +30,11 @@ export function CustomerGroupManager() {
         <Table>
           <thead>
             <tr>
-              <th>Tên nhóm</th>
-              <th>Mã</th>
-              <th className="text-right!">Số khách</th>
-              <th>Trạng thái</th>
-              {canWrite && <th />}
+              <th scope="col">Tên nhóm</th>
+              <th scope="col">Mã</th>
+              <th scope="col" className="text-right!">Số khách</th>
+              <th scope="col">Trạng thái</th>
+              {canWrite && <th scope="col" />}
             </tr>
           </thead>
           <tbody>

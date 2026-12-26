@@ -65,13 +65,13 @@ function PaymentTable({ rows }: { rows: AdminPayment[] }) {
     <Table>
       <thead>
         <tr>
-          <th>Đơn hàng</th>
-          <th>Cách trả</th>
-          <th className="text-right!">Số tiền</th>
-          <th>Tình trạng</th>
-          <th>Mã gửi đi</th>
-          <th>Mã giao dịch</th>
-          <th>
+          <th scope="col">Đơn hàng</th>
+          <th scope="col">Cách trả</th>
+          <th scope="col" className="text-right!">Số tiền</th>
+          <th scope="col">Tình trạng</th>
+          <th scope="col">Mã gửi đi</th>
+          <th scope="col">Mã giao dịch</th>
+          <th scope="col">
             <span className="sr-only">Việc cần làm</span>
           </th>
         </tr>

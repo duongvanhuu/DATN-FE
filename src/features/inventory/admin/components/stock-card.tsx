@@ -92,14 +92,14 @@ function Movements({ variantId, warehouseId }: { variantId: number; warehouseId:
       <Table>
         <thead>
           <tr>
-            <th>Lúc</th>
-            <th>Việc</th>
-            <th>Chứng từ</th>
-            <th>Kho</th>
-            <th className="text-right!">Thay đổi</th>
-            <th className="text-right!">Kho đó còn</th>
-            <th>Người làm</th>
-            <th>Ghi chú</th>
+            <th scope="col">Lúc</th>
+            <th scope="col">Việc</th>
+            <th scope="col">Chứng từ</th>
+            <th scope="col">Kho</th>
+            <th scope="col" className="text-right!">Thay đổi</th>
+            <th scope="col" className="text-right!">Kho đó còn</th>
+            <th scope="col">Người làm</th>
+            <th scope="col">Ghi chú</th>
           </tr>
         </thead>
         <tbody>

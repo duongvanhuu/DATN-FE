@@ -76,12 +76,12 @@ const CustomerTable = ({ rows }: { rows: CustomerRow[] }) => (
   <Table>
     <thead>
       <tr>
-        <th>Khách</th>
-        <th>Liên hệ</th>
-        <th>Nhóm</th>
-        <th className="text-right!">Số đơn</th>
-        <th className="text-right!">Đã mua</th>
-        <th>Đơn gần nhất</th>
+        <th scope="col">Khách</th>
+        <th scope="col">Liên hệ</th>
+        <th scope="col">Nhóm</th>
+        <th scope="col" className="text-right!">Số đơn</th>
+        <th scope="col" className="text-right!">Đã mua</th>
+        <th scope="col">Đơn gần nhất</th>
       </tr>
     </thead>
     <tbody>

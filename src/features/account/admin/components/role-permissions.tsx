@@ -43,9 +43,9 @@ function PermissionTable({ saved, permissions }: { saved: Role[]; permissions: P
       <Table>
         <thead>
           <tr>
-            <th>Quyền</th>
+            <th scope="col">Quyền</th>
             {roles.map((role) => (
-              <th key={role.id} className="text-center!">
+              <th scope="col" key={role.id} className="text-center!">
                 {role.name}
               </th>
             ))}
@@ -55,7 +55,7 @@ function PermissionTable({ saved, permissions }: { saved: Role[]; permissions: P
           {groupPermissions(permissions).map((group) => (
             <Fragment key={group.label}>
               <tr>
-                <th colSpan={roles.length + 1} className="border-t bg-muted text-foreground!">
+                <th scope="colgroup" colSpan={roles.length + 1} className="border-t bg-muted text-foreground!">
                   {group.label}
                 </th>
               </tr>

@@ -91,9 +91,9 @@ function DayTable({ points }: { points: RevenuePoint[] }) {
       <Table className="[&_td]:py-1.5">
         <thead className="sticky top-0 bg-card">
           <tr>
-            <th>Ngày</th>
-            <th className="text-right">Kỳ này</th>
-            <th className="text-right">Cùng ngày kỳ trước</th>
+            <th scope="col">Ngày</th>
+            <th scope="col" className="text-right">Kỳ này</th>
+            <th scope="col" className="text-right">Cùng ngày kỳ trước</th>
           </tr>
         </thead>
         <tbody className="tabular-nums">

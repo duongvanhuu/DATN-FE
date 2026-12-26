@@ -61,10 +61,10 @@ export function AuditLogList() {
         <Table>
           <thead>
             <tr>
-              <th>Lúc</th>
-              <th>Người làm</th>
-              <th>Việc</th>
-              <th>Thay đổi</th>
+              <th scope="col">Lúc</th>
+              <th scope="col">Người làm</th>
+              <th scope="col">Việc</th>
+              <th scope="col">Thay đổi</th>
             </tr>
           </thead>
           <tbody>

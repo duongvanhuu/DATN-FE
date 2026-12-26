@@ -38,10 +38,10 @@ export function RedirectManager() {
             <Table>
               <thead>
                 <tr>
-                  <th>Link cũ</th>
-                  <th>Chuyển sang</th>
-                  <th>Từ ngày</th>
-                  <th />
+                  <th scope="col">Link cũ</th>
+                  <th scope="col">Chuyển sang</th>
+                  <th scope="col">Từ ngày</th>
+                  <th scope="col" />
                 </tr>
               </thead>
               <tbody>

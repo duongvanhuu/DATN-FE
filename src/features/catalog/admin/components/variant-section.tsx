@@ -75,16 +75,16 @@ export function VariantSection({ product }: { product?: AdminProduct }) {
         <table className="w-full min-w-[690px] text-left [&_td]:px-1 [&_td]:py-1 [&_td:first-child]:pl-4 [&_td:last-child]:pr-4 [&_th]:px-1 [&_th]:py-1.5 [&_th]:text-[13px] [&_th]:font-medium [&_th]:whitespace-nowrap [&_th]:text-muted-foreground [&_th:first-child]:pl-4 md:[&_td:first-child]:pl-5 md:[&_th:first-child]:pl-5">
           <thead>
             <tr>
-              {options.length > 0 && <th>Loại</th>}
-              <th>SKU</th>
-              <th className="w-24">Giá bán</th>
-              <th className="w-24">Giá gạch</th>
-              <th className="w-16">Mua từ</th>
-              <th className="w-16">Bội số</th>
-              <th className="w-16">Nặng, g</th>
-              <th className="w-14 text-right">Tồn</th>
-              <th className="w-10 text-center">Bán</th>
-              <th />
+              {options.length > 0 && <th scope="col">Loại</th>}
+              <th scope="col">SKU</th>
+              <th scope="col" className="w-24">Giá bán</th>
+              <th scope="col" className="w-24">Giá gạch</th>
+              <th scope="col" className="w-16">Mua từ</th>
+              <th scope="col" className="w-16">Bội số</th>
+              <th scope="col" className="w-16">Nặng, g</th>
+              <th scope="col" className="w-14 text-right">Tồn</th>
+              <th scope="col" className="w-10 text-center">Bán</th>
+              <th scope="col" />
             </tr>
           </thead>
           <tbody>

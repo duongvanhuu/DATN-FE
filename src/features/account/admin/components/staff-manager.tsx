@@ -30,11 +30,11 @@ export function StaffManager() {
       <Table>
         <thead>
           <tr>
-            <th>Nhân viên</th>
-            <th>Vai trò</th>
-            <th>Xác thực 2 bước</th>
-            <th>Đăng nhập gần nhất</th>
-            <th />
+            <th scope="col">Nhân viên</th>
+            <th scope="col">Vai trò</th>
+            <th scope="col">Xác thực 2 bước</th>
+            <th scope="col">Đăng nhập gần nhất</th>
+            <th scope="col" />
           </tr>
         </thead>
         <tbody>

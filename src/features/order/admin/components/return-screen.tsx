@@ -230,10 +230,10 @@ function Items({ request }: { request: Return }) {
       <Table>
         <thead>
           <tr>
-            <th>Hàng xin trả</th>
-            <th className="text-right!">Khách xin trả</th>
-            {isReceived && <th className="text-right!">Kho nhận</th>}
-            {isReceived && <th className="text-right!">Trong đó hỏng</th>}
+            <th scope="col">Hàng xin trả</th>
+            <th scope="col" className="text-right!">Khách xin trả</th>
+            {isReceived && <th scope="col" className="text-right!">Kho nhận</th>}
+            {isReceived && <th scope="col" className="text-right!">Trong đó hỏng</th>}
           </tr>
         </thead>
         <tbody>

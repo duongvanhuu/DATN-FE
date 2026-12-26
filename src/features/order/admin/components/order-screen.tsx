@@ -152,10 +152,10 @@ function Items({ order }: { order: AdminOrder }) {
       <Table>
         <thead>
           <tr>
-            <th>Hàng</th>
-            <th className="text-right!">Số lượng</th>
-            <th className="text-right!">Đơn giá</th>
-            <th className="text-right!">Thành tiền</th>
+            <th scope="col">Hàng</th>
+            <th scope="col" className="text-right!">Số lượng</th>
+            <th scope="col" className="text-right!">Đơn giá</th>
+            <th scope="col" className="text-right!">Thành tiền</th>
           </tr>
         </thead>
         <tbody>

@@ -158,10 +158,10 @@ export function BulkImages() {
           <Table>
             <thead>
               <tr>
-                <th className="w-16" />
-                <th>Tên file</th>
-                <th>Gắn vào</th>
-                <th>Tình trạng</th>
+                <th scope="col" className="w-16" />
+                <th scope="col">Tên file</th>
+                <th scope="col">Gắn vào</th>
+                <th scope="col">Tình trạng</th>
               </tr>
             </thead>
             <tbody>

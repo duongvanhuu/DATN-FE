@@ -67,11 +67,11 @@ function RateForm({ saved }: { saved: ShippingRate[] }) {
                 <thead className="text-[13px] text-muted-foreground">
                   <tr>
                     {COLUMNS.map(({ name, label }) => (
-                      <th key={name} className="pr-3 pb-1 align-bottom font-medium">
+                      <th scope="col" key={name} className="pr-3 pb-1 align-bottom font-medium">
                         {label}
                       </th>
                     ))}
-                    <th />
+                    <th scope="col" />
                   </tr>
                 </thead>
                 <tbody>

@@ -16,12 +16,12 @@ export function StockDocView({ doc }: { doc: StockDoc }) {
       <Table>
         <thead>
           <tr>
-            <th>Hàng</th>
-            <th className="text-right!">{isStocktake ? "Đếm được" : "Số lượng"}</th>
-            {isStocktake && <th className="text-right!">Hệ thống</th>}
-            {isStocktake && <th className="text-right!">Lệch</th>}
-            {isPriced && <th className="text-right!">Giá nhập</th>}
-            {isPriced && <th className="text-right!">Thành tiền</th>}
+            <th scope="col">Hàng</th>
+            <th scope="col" className="text-right!">{isStocktake ? "Đếm được" : "Số lượng"}</th>
+            {isStocktake && <th scope="col" className="text-right!">Hệ thống</th>}
+            {isStocktake && <th scope="col" className="text-right!">Lệch</th>}
+            {isPriced && <th scope="col" className="text-right!">Giá nhập</th>}
+            {isPriced && <th scope="col" className="text-right!">Thành tiền</th>}
           </tr>
         </thead>
         <tbody>

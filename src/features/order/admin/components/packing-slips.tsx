@@ -80,12 +80,12 @@ function Slip({ order }: { order: AdminOrder }) {
       <table className="mt-4 w-full border-collapse text-left [&_td]:border-t [&_td]:py-2 [&_td]:pr-3 [&_th]:pr-3 [&_th]:pb-1.5 [&_th]:text-[13px] [&_th]:font-medium [&_th]:text-muted-foreground">
         <thead>
           <tr>
-            <th className="w-7">
+            <th scope="col" className="w-7">
               <span className="sr-only">Đã lấy</span>
             </th>
-            <th>Hàng</th>
-            <th>Kệ</th>
-            <th className="pr-0! text-right">Số lượng</th>
+            <th scope="col">Hàng</th>
+            <th scope="col">Kệ</th>
+            <th scope="col" className="pr-0! text-right">Số lượng</th>
           </tr>
         </thead>
         <tbody>

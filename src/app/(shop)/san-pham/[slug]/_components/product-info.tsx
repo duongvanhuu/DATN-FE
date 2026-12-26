@@ -15,8 +15,8 @@ export function BundleContents({ product: { bundleItems, variants } }: { product
           <table className="w-full border-t">
             <thead className="sr-only">
               <tr>
-                <th>Món</th>
-                <th>Số lượng</th>
+                <th scope="col">Món</th>
+                <th scope="col">Số lượng</th>
               </tr>
             </thead>
             <tbody>

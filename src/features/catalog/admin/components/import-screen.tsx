@@ -224,11 +224,11 @@ function Rows({ importId, mode, status, title }: { importId: number; mode: Impor
       <Table>
         <thead>
           <tr>
-            <th className="text-right!">Dòng</th>
-            <th>Mã sản phẩm</th>
-            <th>SKU</th>
-            {!status && <th>Kết quả</th>}
-            <th>Cần sửa</th>
+            <th scope="col" className="text-right!">Dòng</th>
+            <th scope="col">Mã sản phẩm</th>
+            <th scope="col">SKU</th>
+            {!status && <th scope="col">Kết quả</th>}
+            <th scope="col">Cần sửa</th>
           </tr>
         </thead>
         <tbody>

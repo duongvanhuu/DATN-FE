@@ -28,11 +28,11 @@ export function WarehouseManager() {
       <Table>
         <thead>
           <tr>
-            <th>Mã</th>
-            <th>Tên kho</th>
-            <th>Dùng để</th>
-            <th>Trạng thái</th>
-            {canWrite && <th />}
+            <th scope="col">Mã</th>
+            <th scope="col">Tên kho</th>
+            <th scope="col">Dùng để</th>
+            <th scope="col">Trạng thái</th>
+            {canWrite && <th scope="col" />}
           </tr>
         </thead>
         <tbody>

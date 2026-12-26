@@ -27,13 +27,13 @@ export function ImportHistory() {
           <Table>
             <thead>
               <tr>
-                <th>File</th>
-                <th>Lúc</th>
-                <th>Người nhập</th>
-                <th>Trạng thái</th>
-                <th className="text-right!">Thêm mới</th>
-                <th className="text-right!">Cập nhật</th>
-                <th className="text-right!">Lỗi</th>
+                <th scope="col">File</th>
+                <th scope="col">Lúc</th>
+                <th scope="col">Người nhập</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col" className="text-right!">Thêm mới</th>
+                <th scope="col" className="text-right!">Cập nhật</th>
+                <th scope="col" className="text-right!">Lỗi</th>
               </tr>
             </thead>
             <tbody>

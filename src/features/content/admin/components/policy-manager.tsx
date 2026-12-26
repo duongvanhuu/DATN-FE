@@ -104,11 +104,11 @@ function PolicyEditor({ type, versions }: { type: Policy["type"]; versions: Retu
         <Table>
           <thead>
             <tr>
-              <th>Phiên bản</th>
-              <th>Tiêu đề</th>
-              <th>Áp dụng từ</th>
-              <th>Tình trạng</th>
-              <th />
+              <th scope="col">Phiên bản</th>
+              <th scope="col">Tiêu đề</th>
+              <th scope="col">Áp dụng từ</th>
+              <th scope="col">Tình trạng</th>
+              <th scope="col" />
             </tr>
           </thead>
           <tbody>

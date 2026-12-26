@@ -53,13 +53,13 @@ export function StockDocList() {
           <Table>
             <thead>
               <tr>
-                <th>Mã phiếu</th>
-                <th>Loại</th>
-                <th>Trạng thái</th>
-                <th>Kho</th>
-                <th>Nhà cung cấp</th>
-                <th className="text-right!">Tổng tiền</th>
-                <th>Lập lúc</th>
+                <th scope="col">Mã phiếu</th>
+                <th scope="col">Loại</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Kho</th>
+                <th scope="col">Nhà cung cấp</th>
+                <th scope="col" className="text-right!">Tổng tiền</th>
+                <th scope="col">Lập lúc</th>
               </tr>
             </thead>
             <tbody>
