@@ -3,7 +3,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
-import { api, type ApiError, unwrap } from "@/lib/api-client";
+import { api, ApiError, unwrap } from "@/lib/api-client";
 import type { AdminQuestion, PageMeta } from "@/lib/api-types";
 import { useAfterSave } from "@/lib/use-after-save";
 
@@ -28,7 +28,13 @@ export const useWaitingQuestions = (enabled = true) => useAdminQuestions({ unans
 export function useAnswerQuestion() {
   const refresh = useAfterSave(questionsKey);
   return async ({ id, productSlug }: AdminQuestion, content: string) => {
-    await writeQuestion(productSlug, { content, parentId: id });
+    try {
+      await writeQuestion(productSlug, { content, parentId: id });
+    } catch (error) {
+      // Backend không cho biết trước sản phẩm còn bán không, chỉ báo "Không tìm thấy" lúc gửi
+      if (error instanceof ApiError && error.code === "NOT_FOUND") throw new ApiError(error.status, error.code, "Sản phẩm này đã ngừng bán nên không trả lời được nữa");
+      throw error;
+    }
     await refresh();
   };
 }
