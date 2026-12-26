@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 
 import { api, ApiError, unwrap } from "@/lib/api-client";
-import type { Policy, StoreInfo } from "@/lib/api-types";
+import type { PickupLocation, Policy, StoreInfo } from "@/lib/api-types";
 import { nullIfNotFound } from "@/lib/not-found";
 
 import { type QuestionPage, QUESTIONS_PER_PAGE } from "./question-page";
@@ -16,6 +16,14 @@ export async function getStore(): Promise<StoreInfo> {
   cacheLife("hours");
   cacheTag("store");
   return (await unwrap(api.GET("/store"))).data;
+}
+
+/** Nơi khách tới lấy hàng. Cùng nguồn với bước chọn nơi nhận ở giỏ hàng, để trang sản phẩm và giỏ không nói hai địa chỉ khác nhau. */
+export async function getPickupLocations(): Promise<PickupLocation[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("store");
+  return (await unwrap(api.GET("/pickup-locations"))).data;
 }
 
 export async function getPolicy(type: Policy["type"]): Promise<Policy | null> {

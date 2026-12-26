@@ -12,7 +12,7 @@ import { ProductSkeleton } from "@/features/catalog/components/product-skeleton"
 import { productJsonLd } from "@/features/catalog/product-json-ld";
 import { getOffers, getProduct } from "@/features/catalog/server";
 import { ProductQuestions } from "@/features/content/components/product-questions";
-import { getQuestions, getStore, movedOrNotFound } from "@/features/content/server";
+import { getPickupLocations, getQuestions, getStore, movedOrNotFound } from "@/features/content/server";
 import type { ProductDetail } from "@/lib/api-types";
 import { formatCompact, formatMoney, formatNumber, formatRating } from "@/lib/format";
 
@@ -67,7 +67,7 @@ export default function ProductPage({ params, searchParams }: Props) {
 async function ProductContent({ params, searchParams }: Props) {
   const { slug } = await params;
   const product = (await getProduct(slug)) ?? (await movedOrNotFound(`/san-pham/${slug}`, searchParams));
-  const [offers, store, questions] = await Promise.all([getOffers(product.variants.map((v) => v.id)), getStore(), getQuestions(slug)]);
+  const [offers, store, questions, pickup] = await Promise.all([getOffers(product.variants.map((v) => v.id)), getStore(), getQuestions(slug), getPickupLocations()]);
   const group = product.breadcrumbs.at(-1);
   const root = product.breadcrumbs[0];
   // Hết sạch mọi loại thì hàng thay thế là thứ khách cần nhất, đưa lên ngay dưới khối mua
@@ -88,7 +88,7 @@ async function ProductContent({ params, searchParams }: Props) {
         <aside className="flex flex-col gap-3 max-md:order-3 md:row-span-2">
           <BuyBox product={product} initialOffers={offers} hotline={store.hotline} />
           {isSoldOut && alternatives}
-          <DeliveryInfo store={store} />
+          <DeliveryInfo store={store} pickup={pickup} />
           <RelatedProducts slug={slug} type="ACCESSORY" title="Phụ kiện đi kèm" />
           {!isSoldOut && alternatives}
           {group && <SimilarProducts category={group.slug} name={group.name} exclude={product.id} />}

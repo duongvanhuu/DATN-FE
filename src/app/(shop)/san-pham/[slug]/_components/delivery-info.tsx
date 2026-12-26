@@ -2,10 +2,10 @@ import { type LucideIcon, PackageOpen, Phone, RefreshCcw, ShieldCheck, Store, Tr
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import type { StoreInfo } from "@/lib/api-types";
+import type { PickupLocation, StoreInfo } from "@/lib/api-types";
 import { formatMoney } from "@/lib/format";
 
-export function DeliveryInfo({ store }: { store: StoreInfo }) {
+export function DeliveryInfo({ store, pickup }: { store: StoreInfo; pickup: PickupLocation[] }) {
   return (
     <section aria-label="Cách nhận hàng" className="bg-card px-4 py-1 text-[13px] md:rounded-lg">
       <ul className="divide-y">
@@ -15,9 +15,11 @@ export function DeliveryInfo({ store }: { store: StoreInfo }) {
             Xem phí ship
           </Link>
         </Line>
-        <Line icon={Store} title="Nhận tại cửa hàng">
-          {store.address}
-        </Line>
+        {pickup.length > 0 && (
+          <Line icon={Store} title="Nhận tại cửa hàng">
+            {pickup.length === 1 ? `${pickup[0].name}, ${pickup[0].address}` : `${pickup.map((place) => place.name).join(", ")}. Chọn nơi lấy lúc đặt hàng`}
+          </Line>
+        )}
         <Line icon={Phone} title="Đặt qua điện thoại">
           Gọi{" "}
           <a href={`tel:${store.hotline}`} className="text-link hover:underline">
