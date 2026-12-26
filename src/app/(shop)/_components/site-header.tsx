@@ -25,6 +25,7 @@ export async function SiteHeader() {
         <div className="wrap flex min-h-[30px] items-center justify-between gap-5">
           <span className="truncate">{store.address}</span>
           <span className="flex shrink-0 items-center gap-[18px]">
+            <Link href="/tai-khoan/bom">Mua theo danh sách</Link>
             <Link href="/tra-cuu-don">Tra cứu đơn</Link>
             <Link href="/chinh-sach/giao-hang">Phí ship</Link>
             <Link href="/chinh-sach/doi-tra">Đổi trả</Link>

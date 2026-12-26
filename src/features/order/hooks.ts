@@ -100,6 +100,17 @@ export function useReorder({ code, token }: OrderKey) {
   });
 }
 
+/** Cho mọi dòng đã ghép của một danh sách linh kiện vào giỏ. Món đã có trong giỏ thì lấy số lớn hơn, nên bấm lại không thành gấp đôi. */
+export function useAddBomToCart(bomId: number) {
+  const { onSuccess } = useCartSync();
+  return useMutation<Cart, ApiError>({
+    ...cartMutation,
+    mutationFn: async () => (await unwrap(api.POST("/me/boms/{bomId}/cart-items", { params: { path: { bomId } } }))).data,
+    onSuccess,
+    onError: (error) => toast.error(error.message),
+  });
+}
+
 /* Đặt hàng */
 
 /** Tính thử tiền. Không giữ hàng, nên gọi lại mỗi khi giỏ, nơi nhận hoặc mã giảm giá đổi. */

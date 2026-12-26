@@ -1,4 +1,4 @@
-import { Banknote, Package, RefreshCcw, ShieldCheck, Truck } from "lucide-react";
+import { Banknote, ClipboardList, Package, RefreshCcw, ShieldCheck, Truck } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -6,6 +6,7 @@ const SHORTCUTS: { label: string; href: string; color: string; icon: ReactNode }
   { label: "Đọc vạch màu điện trở", href: "#vach-mau", color: "#1d5fa8", icon: <ResistorIcon /> },
   { label: "Bộ học Arduino", href: "/danh-muc/bo-hoc-arduino", color: "#0b6b4a", icon: <Package size={24} strokeWidth={1.8} /> },
   { label: "Mua số lượng", href: "/danh-muc/dien-tro-tu-dien", color: "#7a3e9d", icon: <b className="font-display text-sm">100+</b> },
+  { label: "Mua theo danh sách", href: "/tai-khoan/bom", color: "#5b6b1e", icon: <ClipboardList size={24} strokeWidth={1.8} /> },
   { label: "Hàng mới về", href: "/tim-kiem?sort=newest", color: "#0e7c7b", icon: <b className="font-display text-[13px]">MỚI</b> },
   { label: "Phí ship", href: "/chinh-sach/giao-hang", color: "#d0241b", icon: <Truck size={24} strokeWidth={1.8} /> },
   { label: "Cách thanh toán", href: "/chinh-sach/thanh-toan", color: "#c96a00", icon: <Banknote size={24} strokeWidth={1.8} /> },

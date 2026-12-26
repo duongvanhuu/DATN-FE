@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { api, type ApiError, unwrap } from "@/lib/api-client";
-import type { ProductCard, Suggestion, VariantOffer } from "@/lib/api-types";
+import type { ProductCard, ProductDetail, Suggestion, VariantOffer } from "@/lib/api-types";
 
 /** Gợi ý khi gõ. Giữ kết quả cũ trong lúc tải kết quả mới để bảng gợi ý không chớp. */
 export function useSuggestions(keyword: string) {
@@ -24,6 +24,13 @@ export function useBestSellers(category: string) {
     staleTime: 5 * 60_000,
   });
 }
+
+/** Trang sản phẩm lấy ở server. Ở đây dành cho chỗ khách phải chọn loại mà không rời trang, như danh sách linh kiện. */
+export const useProduct = (slug: string) =>
+  useQuery<ProductDetail, ApiError>({
+    queryKey: ["product", slug],
+    queryFn: async () => (await unwrap(api.GET("/products/{slug}", { params: { path: { slug } } }))).data,
+  });
 
 /**
  * Giá và số còn lại lúc này. Trang được lưu sẵn một phút nên hai số đó phải hỏi lại khi khách mở.
