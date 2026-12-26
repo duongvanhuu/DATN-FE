@@ -32,7 +32,7 @@ export function CategoryMenu({ categories }: { categories: CategoryNode[] }) {
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-[#14201b]/45 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <Dialog.Popup onKeyDown={moveBetweenLists} style={{ top }} className="fixed inset-x-0 z-40 mx-auto flex w-[min(1180px,100%-20px)] items-stretch overflow-hidden rounded-lg shadow-pop outline-none">
+        <Dialog.Popup onKeyDown={moveBetweenLists} style={{ top }} className="pop-in fixed inset-x-0 z-40 mx-auto flex w-[min(1180px,100%-20px)] items-stretch overflow-hidden rounded-lg shadow-pop outline-none">
           <Dialog.Title className="sr-only">Danh mục sản phẩm</Dialog.Title>
           <CategoryList categories={categories} activeId={active?.id} onHover={setActive} onNavigate={close} className="w-[232px] shrink-0 border-r" />
           <div className="min-w-0 flex-1">{active && <CategoryPanel key={active.id} category={active} onNavigate={close} />}</div>

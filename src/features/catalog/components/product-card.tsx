@@ -2,22 +2,35 @@ import { cn } from "cn";
 import { ListChecks, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 
 import { AddToCartIcon } from "@/features/order/components/add-to-cart-button";
 import type { ProductCard as Product } from "@/lib/api-types";
 import { discountPercent, formatCompact, formatMoney, formatRating } from "@/lib/format";
 
+import { imageTransition } from "../opened-product";
+import { CardFrame } from "./card-frame";
 import { Price } from "./price";
 import { WishlistIcon } from "./wishlist-button";
 
-const ACTION = "ml-auto inline-flex h-[30px] w-8 items-center justify-center rounded-md border border-primary bg-card text-primary hover:bg-primary hover:text-white max-md:size-10";
+const ACTION = "ml-auto inline-flex h-[30px] w-8 items-center justify-center rounded-md border border-primary bg-card text-primary transition-[color,background-color,scale] duration-150 hover:bg-primary hover:text-white active:scale-90 motion-reduce:active:scale-100 max-md:size-10";
 
-/** @param eager ảnh nằm trong màn hình đầu tiên thì tải ngay, các ảnh khác đợi khách cuộn tới */
-export function ProductCard({ product, eager = false, className }: { product: Product; eager?: boolean; className?: string }) {
+/**
+ * @param eager ảnh nằm trong màn hình đầu tiên thì tải ngay, các ảnh khác đợi khách cuộn tới
+ * @param morphs bấm vào thì ảnh nở ra thành ảnh trang sản phẩm. Chỉ bật khi mỗi món hiện đúng một lần trên trang, vì tên không được trùng
+ */
+export function ProductCard({ product, eager = false, morphs = false, className }: { product: Product; eager?: boolean; morphs?: boolean; className?: string }) {
   const href = `/san-pham/${product.slug}`;
   const discount = discountPercent(product.priceFrom, product.compareAtPrice);
+  const image = product.imageUrl ? (
+    <Image src={product.imageUrl} alt="" width={240} height={240} loading={eager ? "eager" : "lazy"} sizes="(max-width: 768px) 50vw, 200px" className="aspect-square w-full object-cover" />
+  ) : (
+    <span className="block aspect-square bg-muted" />
+  );
   return (
-    <article
+    <CardFrame
+      id={product.id}
+      name={product.name}
       className={cn(
         "group/card relative flex min-w-0 flex-col bg-card transition-shadow hover:z-10 hover:shadow-[0_0_0_1px_var(--primary),0_4px_14px_rgb(7_80_58/0.14)]",
         className,
@@ -25,11 +38,7 @@ export function ProductCard({ product, eager = false, className }: { product: Pr
     >
       <div className="relative">
         <Link href={href} tabIndex={-1} aria-hidden="true" className="block">
-          {product.imageUrl ? (
-            <Image src={product.imageUrl} alt="" width={240} height={240} loading={eager ? "eager" : "lazy"} sizes="(max-width: 768px) 50vw, 200px" className="aspect-square w-full object-cover" />
-          ) : (
-            <span className="block aspect-square bg-muted" />
-          )}
+          {morphs ? <ViewTransition {...imageTransition(product.id)}>{image}</ViewTransition> : image}
           {discount > 0 && <span className="absolute top-0 right-0 bg-buy-soft px-1.5 py-0.5 text-xs font-bold text-[#b0170e]">-{discount}%</span>}
           {!product.inStock && <span className="absolute bottom-2 left-0 rounded-r-full bg-muted-foreground py-0.5 pr-2.5 pl-1.5 text-[11px] font-medium text-white">Hết hàng</span>}
         </Link>
@@ -73,17 +82,28 @@ export function ProductCard({ product, eager = false, className }: { product: Pr
           )}
         </div>
       </div>
-    </article>
+    </CardFrame>
   );
 }
 
-/** @param eagerCount số ảnh đầu tiên cần tải ngay, xem ProductCard */
-export function ProductGrid({ products, eagerCount = 0, className }: { products: Product[]; eagerCount?: number; className?: string }) {
+const ON_FILTER = { loc: "the-hang", default: "none" };
+
+/**
+ * @param eagerCount số ảnh đầu tiên cần tải ngay, xem ProductCard
+ * @param isListing danh sách chính của trang: đổi bộ lọc thì thẻ trượt về chỗ mới, bấm vào thì ảnh nở ra
+ */
+export function ProductGrid({ products, eagerCount = 0, isListing = false, className }: { products: Product[]; eagerCount?: number; isListing?: boolean; className?: string }) {
   return (
     <div className={cn("grid grid-cols-2 gap-1.5 sm:grid-cols-[repeat(auto-fill,minmax(178px,1fr))] sm:gap-2", className)}>
-      {products.map((product, i) => (
-        <ProductCard key={product.id} product={product} eager={i < eagerCount} className="overflow-hidden rounded-md" />
-      ))}
+      {products.map((product, i) => {
+        const card = <ProductCard key={product.id} product={product} eager={i < eagerCount} morphs={isListing} className="overflow-hidden rounded-md" />;
+        if (!isListing) return card;
+        return (
+          <ViewTransition key={product.id} enter={ON_FILTER} exit={ON_FILTER} update={ON_FILTER} default="none">
+            {card}
+          </ViewTransition>
+        );
+      })}
     </div>
   );
 }

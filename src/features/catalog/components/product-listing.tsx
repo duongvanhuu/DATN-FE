@@ -30,7 +30,7 @@ export async function ProductListing({ path, scope, filter }: { path: string; sc
         <div className="flex flex-col gap-2 transition-opacity group-has-data-[pending=true]/listing:opacity-50">
           {products.length > 0 ? (
             <>
-              <ProductGrid products={products} eagerCount={5} className="lg:grid-cols-5" />
+              <ProductGrid products={products} eagerCount={5} isListing className="lg:grid-cols-5" />
               <Pagination path={firstPage} filter={filter} meta={meta} />
             </>
           ) : (

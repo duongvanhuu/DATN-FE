@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryStates } from "nuqs";
-import { useTransition } from "react";
+import { addTransitionType, useTransition } from "react";
 
 import { filterParams } from "./filter-params";
 
@@ -11,7 +11,13 @@ import { filterParams } from "./filter-params";
  */
 export function useFilter() {
   const [isPending, startTransition] = useTransition();
-  const [filter, setFilter] = useQueryStates(filterParams, { shallow: false, history: "push", startTransition });
+  // Đánh dấu lần đổi này là "loc" để chỉ khi đó các thẻ hàng mới trượt, xem ProductGrid
+  const refilter = (action: () => void) =>
+    startTransition(() => {
+      addTransitionType("loc");
+      action();
+    });
+  const [filter, setFilter] = useQueryStates(filterParams, { shallow: false, history: "push", startTransition: refilter as typeof startTransition });
   const update = (patch: Parameters<typeof setFilter>[0]) => void setFilter({ page: null, ...(patch as object) });
   return { filter, update, isPending };
 }

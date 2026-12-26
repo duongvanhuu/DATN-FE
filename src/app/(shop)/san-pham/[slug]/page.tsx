@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/json-ld";
 import { BuyBox } from "@/features/catalog/components/buy-box";
 import { WishlistText } from "@/features/catalog/components/wishlist-button";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
+import { ProductSkeleton } from "@/features/catalog/components/product-skeleton";
 import { productJsonLd } from "@/features/catalog/product-json-ld";
 import { getOffers, getProduct } from "@/features/catalog/server";
 import { ProductQuestions } from "@/features/content/components/product-questions";
@@ -21,6 +22,10 @@ import { RelatedProducts } from "./_components/related-products";
 import { BestInGroup, SimilarProducts } from "./_components/similar-products";
 
 type Props = PageProps<"/san-pham/[slug]">;
+
+/** Điện thoại: ảnh, tên, khối mua, rồi thông tin. Từ máy tính bảng: tên ở trên, khối mua là cột phải. */
+const LAYOUT =
+  "mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-[auto_auto_1fr] md:px-2.5 lg:grid-cols-[minmax(0,1fr)_410px]";
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -53,7 +58,7 @@ function defaultDescription({ name, specs, unit, variants }: ProductDetail) {
 
 export default function ProductPage({ params, searchParams }: Props) {
   return (
-    <Suspense fallback={<ProductSkeleton />}>
+    <Suspense fallback={<ProductSkeleton layout={LAYOUT} />}>
       <ProductContent params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -72,14 +77,13 @@ async function ProductContent({ params, searchParams }: Props) {
   return (
     <>
       <Breadcrumbs steps={[...product.breadcrumbs.map((crumb) => ({ name: crumb.name, href: `/danh-muc/${crumb.slug}` })), { name: product.name }]} />
-      {/* Điện thoại: ảnh, tên, khối mua, rồi thông tin. Từ máy tính bảng: tên ở trên, khối mua là cột phải. */}
-      <div className="mx-auto grid max-w-[1200px] grid-cols-[minmax(0,1fr)] gap-2.5 md:grid-cols-[minmax(0,1fr)_340px] md:grid-rows-[auto_auto_1fr] md:px-2.5 lg:grid-cols-[minmax(0,1fr)_410px]">
+      <div className={LAYOUT}>
         <header className="max-md:order-2 max-md:-mb-2.5 max-md:bg-card max-md:px-4 max-md:pt-3 md:col-span-2">
           <h1 className="text-lg leading-snug font-bold md:text-[21px]">{product.name}</h1>
           <Facts product={product} />
         </header>
         <div className="max-md:order-1">
-          <ProductGallery name={product.name} images={product.images} variants={product.variants} />
+          <ProductGallery productId={product.id} name={product.name} images={product.images} variants={product.variants} />
         </div>
         <aside className="flex flex-col gap-2.5 max-md:order-3 md:row-span-2">
           <BuyBox product={product} initialOffers={offers} hotline={store.hotline} />
@@ -129,14 +133,5 @@ function Facts({ product }: { product: ProductDetail }) {
       {product.brand && <span>Hãng {product.brand.name}</span>}
       <WishlistText productId={product.id} name={product.name} />
     </p>
-  );
-}
-
-function ProductSkeleton() {
-  return (
-    <div className="wrap grid gap-2.5 pt-10 md:grid-cols-[minmax(0,1fr)_340px] lg:grid-cols-[minmax(0,1fr)_410px]" aria-hidden="true">
-      <div className="h-[560px] animate-pulse rounded-lg bg-card" />
-      <div className="h-[420px] animate-pulse rounded-lg bg-card" />
-    </div>
   );
 }

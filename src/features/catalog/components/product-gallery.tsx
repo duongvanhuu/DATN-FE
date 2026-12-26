@@ -3,16 +3,19 @@
 import { cn } from "cn";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Image from "next/image";
-import { type ReactNode, useEffect } from "react";
+import { type ReactNode, useEffect, ViewTransition } from "react";
 
 import { useCarousel } from "@/components/use-carousel";
 import type { Image as ProductImage, Variant } from "@/lib/api-types";
 
+import { forgetOpened, imageTransition } from "../opened-product";
 import { useVariant } from "../use-variant";
 
-export function ProductGallery({ name, images, variants }: { name: string; images: ProductImage[]; variants: Variant[] }) {
+export function ProductGallery({ productId, name, images, variants }: { productId: number; name: string; images: ProductImage[]; variants: Variant[] }) {
   const { ref, embla, selected } = useCarousel();
   const { variant } = useVariant(variants);
+
+  useEffect(forgetOpened, []);
 
   // Đổi sang loại có ảnh riêng thì lật tới ảnh đó
   useEffect(() => {
@@ -26,8 +29,8 @@ export function ProductGallery({ name, images, variants }: { name: string; image
       <div className="relative">
         <div ref={ref} className="overflow-hidden">
           <div className="flex">
-            {images.map((image, i) => (
-              <div key={image.url} className="flex min-w-0 flex-[0_0_100%] justify-center" inert={i !== selected}>
+            {images.map((image, i) => {
+              const picture = (
                 <Image
                   src={image.url}
                   alt={`${image.alt ?? name}${i > 0 ? `, ảnh ${i + 1}` : ""}`}
@@ -38,8 +41,13 @@ export function ProductGallery({ name, images, variants }: { name: string; image
                   fetchPriority={i === 0 ? "high" : "auto"}
                   className="aspect-square h-auto w-full object-contain md:aspect-auto md:h-[380px] lg:h-[430px]"
                 />
-              </div>
-            ))}
+              );
+              return (
+                <div key={image.url} className="flex min-w-0 flex-[0_0_100%] justify-center" inert={i !== selected}>
+                  {i === 0 ? <ViewTransition {...imageTransition(productId)}>{picture}</ViewTransition> : picture}
+                </div>
+              );
+            })}
           </div>
         </div>
         {images.length > 1 && (

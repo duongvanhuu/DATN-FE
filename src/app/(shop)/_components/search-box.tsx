@@ -75,7 +75,7 @@ export function SearchBox() {
           <Autocomplete.Positioner sideOffset={4} align="start" className="z-50 outline-none">
             <Autocomplete.Popup
               aria-busy={isFetching || undefined}
-              className="max-h-[min(var(--available-height),32rem)] w-[var(--anchor-width)] overflow-y-auto rounded-lg bg-card py-1.5 text-sm shadow-pop"
+              className="pop-in max-h-[min(var(--available-height),32rem)] w-[var(--anchor-width)] overflow-y-auto rounded-lg bg-card py-1.5 text-sm shadow-pop"
             >
               <Autocomplete.Empty>
                 <div className="px-3.5 py-3 empty:hidden">

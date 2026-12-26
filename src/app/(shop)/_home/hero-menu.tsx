@@ -27,7 +27,7 @@ export function HeroMenu({ categories, children }: { categories: CategoryNode[];
       <CategoryList categories={categories} activeId={active?.id} onHover={setActive} className="hidden w-[232px] shrink-0 rounded-lg lg:block" />
       {children}
       {active && (
-        <div className="absolute inset-y-0 right-0 left-[232px] z-20 hidden overflow-hidden rounded-r-lg border-l shadow-pop lg:block">
+        <div className="animate-in fade-in slide-in-from-left-1.5 absolute inset-y-0 right-0 left-[232px] z-20 hidden overflow-hidden rounded-r-lg border-l shadow-pop duration-150 lg:block">
           <CategoryPanel key={active.id} category={active} />
         </div>
       )}

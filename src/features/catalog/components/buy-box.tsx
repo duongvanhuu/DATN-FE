@@ -122,7 +122,7 @@ export function BuyBox({ product, initialOffers, hotline }: { product: ProductDe
 function StickyBar({ product, variant, total, disabled, isAdded, isPassed, onAdd, onBuy }: { product: ProductDetail; variant: Variant; total: string; disabled: boolean; isAdded: boolean; isPassed: boolean; onAdd: () => void; onBuy: () => void }) {
   const image = product.images[0];
   return (
-    <div role="region" aria-label="Mua nhanh" className={cn("fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(7_50_36/0.14)]", !isPassed && "md:hidden")}>
+    <div role="region" aria-label="Mua nhanh" className={cn("fixed inset-x-0 bottom-0 z-30 border-t bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(7_50_36/0.14)] md:transition-[translate,visibility] md:duration-200 md:ease-snap", !isPassed && "md:invisible md:translate-y-full")}>
       <div className="flex items-stretch md:mx-auto md:max-w-[1200px] md:items-center md:gap-3 md:px-2.5 md:py-2">
         {image && <Image src={image.url} alt="" width={46} height={46} className="size-[46px] object-cover max-md:hidden" />}
         <p className="min-w-0 flex-1 leading-snug max-md:hidden">
@@ -132,10 +132,10 @@ function StickyBar({ product, variant, total, disabled, isAdded, isPassed, onAdd
             {total}
           </span>
         </p>
-        <Button variant="outline" className="h-[54px] flex-1 rounded-none border-0 bg-primary-soft text-[15px] md:h-11 md:w-40 md:flex-none md:rounded-md md:border md:bg-card" disabled={disabled} onClick={onAdd}>
+        <Button variant="outline" className="h-[54px] flex-1 rounded-none border-0 max-md:active:scale-100 bg-primary-soft text-[15px] md:h-11 md:w-40 md:flex-none md:rounded-md md:border md:bg-card" disabled={disabled} onClick={onAdd}>
           <AddToCartLabel isAdded={isAdded} />
         </Button>
-        <Button variant="buy" className="h-[54px] flex-[1.2] flex-col gap-0 rounded-none text-[15px] leading-tight font-bold md:h-11 md:w-44 md:flex-none md:rounded-md" disabled={disabled} onClick={onBuy}>
+        <Button variant="buy" className="h-[54px] flex-[1.2] flex-col gap-0 rounded-none max-md:active:scale-100 text-[15px] leading-tight font-bold md:h-11 md:w-44 md:flex-none md:rounded-md" disabled={disabled} onClick={onBuy}>
           Mua ngay
           <span className="text-xs font-normal md:hidden">{total}</span>
         </Button>

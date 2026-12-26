@@ -37,7 +37,7 @@ export async function SiteHeader() {
         </div>
       </div>
       {/* Chỉ hàng có ô tìm và giỏ hàng dính lại khi cuộn. Dải bên dưới trôi đi, trả chỗ cho hàng. */}
-      <header className="ring-on-color sticky top-0 z-30 bg-primary text-white">
+      <header className="ring-on-color [view-transition-name:dau-trang] sticky top-0 z-30 bg-primary text-white">
         <div className="wrap flex h-14 items-center gap-3 md:h-[60px] lg:gap-[22px]">
           <HomeLink className="max-md:hidden" />
           <CategoryMenu categories={categories} />

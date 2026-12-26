@@ -131,6 +131,18 @@
   --ring: #ffffff;
 }
 
+/* Bảng danh mục, hộp gợi ý, hộp xác nhận: hiện dần và trượt xuống 6px. Dùng transform vì hộp xác nhận đã dùng translate để nằm giữa */
+@utility pop-in {
+  transition:
+    opacity 180ms var(--ease-snap),
+    transform 180ms var(--ease-snap);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -196,5 +208,48 @@
     border: 1px solid var(--border);
     padding: 6px 10px;
     text-align: left;
+  }
+}
+
+/* Chuyển cảnh: thẻ hàng trượt về chỗ mới khi đổi bộ lọc, ảnh trên thẻ nở thành ảnh trang sản phẩm. Phần còn lại của trang đổi ngay. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(.the-hang) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-snap);
+}
+::view-transition-old(.the-hang),
+::view-transition-new(.the-hang) {
+  animation-duration: 160ms;
+}
+::view-transition-group(.anh) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-snap);
+}
+/* Ảnh thẻ vuông, khung ảnh lớn thì rộng hơn cao. Hai kiểu cắt này giữ hình linh kiện trùng khít nhau suốt lúc nở. */
+::view-transition-old(.anh) {
+  height: 100%;
+  object-fit: contain;
+}
+::view-transition-new(.anh) {
+  height: 100%;
+  object-fit: cover;
+}
+/* Có tên riêng thì đầu trang nằm trên các thẻ đang trượt, không bị chúng đè lên */
+::view-transition-group(dau-trang) {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
