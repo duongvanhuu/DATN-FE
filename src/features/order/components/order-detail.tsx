@@ -85,6 +85,14 @@ export function OrderDetail({ code, token = null }: { code: string; token?: stri
         <OrderSummary order={order} title="Món hàng" />
         <Section title="Thanh toán" description={paymentText(order)} />
         {order.customerNote && <Section title="Lời nhắn của bạn" description={order.customerNote} />}
+        <Section
+          title="Cần hỏi về đơn này?"
+          action={
+            <Link href={`/ho-tro?don=${order.code}`} className={buttonVariants({ variant: "plain" })}>
+              Gửi câu hỏi
+            </Link>
+          }
+        />
       </div>
     </div>
   );

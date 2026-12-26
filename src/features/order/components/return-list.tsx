@@ -1,8 +1,8 @@
 "use client";
 
 import { cn } from "cn";
-import Image from "next/image";
 
+import { Photos } from "@/components/ui/photos";
 import { Section } from "@/features/account/components/section";
 import type { Order, Return } from "@/lib/api-types";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
@@ -96,20 +96,5 @@ function Request({ request, place }: { request: Return; place: Order["returnLoca
       </ul>
       <Photos urls={request.imageUrls} />
     </>
-  );
-}
-
-export function Photos({ urls }: { urls: string[] }) {
-  if (urls.length === 0) return null;
-  return (
-    <ul className="mt-2 flex flex-wrap gap-2">
-      {urls.map((url, i) => (
-        <li key={url}>
-          <a href={url} target="_blank" rel="noreferrer">
-            <Image src={url} alt={`Ảnh ${i + 1}, bấm để xem lớn`} width={72} height={72} unoptimized className="size-18 rounded-md border object-cover hover:border-primary" />
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }

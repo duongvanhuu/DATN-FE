@@ -28,6 +28,7 @@ export async function SiteHeader() {
             <Link href="/tra-cuu-don">Tra cứu đơn</Link>
             <Link href="/chinh-sach/giao-hang">Phí ship</Link>
             <Link href="/chinh-sach/doi-tra">Đổi trả</Link>
+            <Link href="/ho-tro">Hỗ trợ</Link>
             <Suspense fallback={<AccountLinks />}>
               <SignedInLinks />
             </Suspense>

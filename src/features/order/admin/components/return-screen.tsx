@@ -6,6 +6,7 @@ import { type FormEvent, useState } from "react";
 
 import { Notice } from "@/components/notice";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Photos } from "@/components/ui/photos";
 import { QuantityField } from "@/components/ui/quantity-field";
 import { Table } from "@/components/ui/table";
 import { FormError, TextAreaField } from "@/components/ui/text-field";
@@ -15,7 +16,7 @@ import type { Return, ReturnDecision } from "@/lib/api-types";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
 
 import { ReasonForm } from "../../components/reason-form";
-import { Photos, ReturnBadge } from "../../components/return-list";
+import { ReturnBadge } from "../../components/return-list";
 import { countReturned, RETURN_REASON } from "../../returns";
 import { adminReturnQuery, decideReturn, receiveReturn, useOrderAction } from "../hooks";
 import { countAll, expectAll, toReceipt } from "../return-work";

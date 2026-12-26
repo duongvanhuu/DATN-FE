@@ -35,7 +35,7 @@ export async function SiteFooter() {
             Email: <a href={`mailto:${store.email}`} className="text-link hover:underline">{store.email}</a>
           </p>
         </div>
-        <FooterLinks title="Mua hàng" links={[{ href: "/tra-cuu-don", label: "Tra cứu đơn hàng" }, ...POLICY_LINKS.slice(0, 4)]} />
+        <FooterLinks title="Mua hàng" links={[{ href: "/tra-cuu-don", label: "Tra cứu đơn hàng" }, { href: "/ho-tro", label: "Hỏi đáp, khiếu nại" }, ...POLICY_LINKS.slice(0, 4)]} />
         <FooterLinks title="Chính sách" links={POLICY_LINKS.slice(4)} />
         <div className="flex-[1_1_240px]">
           <h2 className="mb-1.5 text-sm font-bold">Thanh toán</h2>

@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: SITE_URL },
     { url: `${SITE_URL}/tra-cuu-don` },
+    { url: `${SITE_URL}/ho-tro` },
     ...categories.flatMap((parent) => [parent, ...parent.children]).map(({ slug }) => ({ url: `${SITE_URL}/danh-muc/${slug}` })),
     ...products.map(({ slug, updatedAt }) => ({ url: `${SITE_URL}/san-pham/${slug}`, lastModified: updatedAt })),
     ...POLICIES.map(({ slug }) => ({ url: `${SITE_URL}/chinh-sach/${slug}` })),
