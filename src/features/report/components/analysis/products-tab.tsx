@@ -31,8 +31,9 @@ function Moved({ value, previous }: { value: number; previous: number }) {
   const Arrow = change > 0 ? ArrowUp : ArrowDown;
   return (
     <p className="mt-1 text-[13px] text-muted-foreground tabular-nums">
-      <span className={cn("inline-flex items-center gap-0.5", change > 0 ? "text-primary" : "text-buy")}>
-        <Arrow size={13} aria-hidden />
+      {/* Mũi tên nằm trong dòng chữ, không dùng flex: dấu phẩy theo sau mới đứng đúng chân chữ */}
+      <span className={change > 0 ? "text-primary" : "text-buy"}>
+        <Arrow size={13} aria-hidden className="mr-0.5 inline align-[-2px]" />
         {change > 0 ? "Tăng" : "Giảm"} {formatPercent(Math.abs(change))}
       </span>
       , trước đó {formatMoney(previous)}
@@ -79,8 +80,8 @@ export function ProductsTab({ period }: { period: Period }) {
               <>
                 <p className="mb-3 font-medium text-balance">
                   {label(rows[0])} mang về nhiều nhất: {formatPercent(percent(rows[0].netRevenue))} doanh thu.
-                  {hasBefore && up && ` So với ${than}, ${label(up)} tăng nhiều nhất (thêm ${formatMoney(up.netRevenue - up.previousNetRevenue)})`}
-                  {hasBefore && down && `${up ? "," : ` So với ${than},`} ${label(down)} giảm nhiều nhất (bớt ${formatMoney(down.previousNetRevenue - down.netRevenue)})`}
+                  {hasBefore && up && ` So với ${than}, ${up === rows[0] ? "đây cũng là nhóm" : label(up)} tăng nhiều nhất (thêm ${formatMoney(up.netRevenue - up.previousNetRevenue)})`}
+                  {hasBefore && down && `${up ? ";" : ` So với ${than},`} ${label(down)} giảm nhiều nhất (bớt ${formatMoney(down.previousNetRevenue - down.netRevenue)})`}
                   {hasBefore && (up || down) && "."}
                 </p>
                 <ul className="flex flex-col gap-3">

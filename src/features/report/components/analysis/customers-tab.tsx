@@ -1,6 +1,5 @@
 "use client";
 
-import { cn } from "cn";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -182,8 +181,9 @@ function Returns({ range, compare, than }: { range: Range; compare: Compare; tha
                 </ul>
               )}
             </div>
-            {pointChange(report.returnPercent, report.previousReturnPercent) !== null && (
-              <p className="mt-3 text-[13px] text-muted-foreground">Đơn mới giao vẫn còn có thể bị trả, nên tỷ lệ trả của kỳ gần đây thường thấp hơn kỳ đã qua lâu.</p>
+            {/* Kỳ trước đã có thêm thời gian để bị trả, nên chỉ chiều giảm mới cần dè chừng */}
+            {(pointChange(report.returnPercent, report.previousReturnPercent) ?? 0) < 0 && (
+              <p className="mt-3 text-[13px] text-muted-foreground">Tỷ lệ trả giảm có thể chỉ vì đơn mới giao chưa kịp bị trả. Xem lại kỳ này sau vài tuần mới chắc.</p>
             )}
           </>
         );
@@ -214,8 +214,8 @@ function Points({ change, previous, than }: { change: number | null; previous: n
   const Arrow = change > 0 ? ArrowUp : ArrowDown;
   return (
     <>
-      <span className={cn("inline-flex items-center gap-0.5", change > 0 ? "text-buy" : "text-primary")}>
-        <Arrow size={13} aria-hidden />
+      <span className={change > 0 ? "text-buy" : "text-primary"}>
+        <Arrow size={13} aria-hidden className="mr-0.5 inline align-[-2px]" />
         {change > 0 ? "Tăng" : "Giảm"} {formatNumber(Math.abs(change))} điểm
       </span>
       , {than} là {formatPercent(previous)}
