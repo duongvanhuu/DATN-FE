@@ -12,6 +12,7 @@ import { Table } from "@/components/ui/table";
 import { FormError } from "@/components/ui/text-field";
 import type { Refund } from "@/lib/api-types";
 import { formatDateTime, formatMoney, formatNumber } from "@/lib/format";
+import { useKeepFocus } from "@/lib/use-keep-focus";
 
 import { useOrderCount, useRefunds } from "../hooks";
 import { REFUND_STATUS, REFUND_STATUSES } from "../refund-work";
@@ -23,6 +24,8 @@ export function RefundList() {
   const [{ status, page }, setFilter] = useQueryStates(params, { history: "push", urlKeys: { status: "trang-thai", page: "trang" } });
   const { data, error, isPlaceholderData } = useRefunds({ status: status ?? undefined, page, size: 30 });
   const waiting = useOrderCount({ flag: "NEEDS_REFUND" });
+  // Hoàn xong hay bỏ lệnh thì các nút của dòng đó biến mất, có khi cả dòng rời khỏi bộ lọc: danh sách nhận lại tiêu điểm
+  const list = useKeepFocus<HTMLDivElement>(data?.data.map((refund) => `${refund.id} ${refund.status}`).join());
   return (
     <>
       <StatusTabs
@@ -40,18 +43,20 @@ export function RefundList() {
         </p>
       ) : null}
       <FormError className="mb-3">{error?.message}</FormError>
-      {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
-      {data?.data.length === 0 && (
-        <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={status ? "Không có lệnh hoàn nào khớp" : "Chưa hoàn tiền lần nào"}>
-          {!status && "Lệnh hoàn được tạo ở trang của từng đơn."}
-        </EmptyList>
-      )}
-      {data && data.data.length > 0 && (
-        <div className={cn(isPlaceholderData && "opacity-60")}>
-          <RefundTable rows={data.data} />
-          <Pager meta={data.meta} onPage={(next) => void setFilter({ page: next })} />
-        </div>
-      )}
+      <div ref={list} tabIndex={-1} className="outline-none">
+        {!data && !error && <div className="h-96 animate-pulse rounded-lg bg-card" />}
+        {data?.data.length === 0 && (
+          <EmptyList meta={data.meta} onFirstPage={() => void setFilter({ page: null })} title={status ? "Không có lệnh hoàn nào khớp" : "Chưa hoàn tiền lần nào"}>
+            {!status && "Lệnh hoàn được tạo ở trang của từng đơn."}
+          </EmptyList>
+        )}
+        {data && data.data.length > 0 && (
+          <div className={cn(isPlaceholderData && "opacity-60")}>
+            <RefundTable rows={data.data} />
+            <Pager meta={data.meta} onPage={(next) => void setFilter({ page: next })} />
+          </div>
+        )}
+      </div>
     </>
   );
 }
