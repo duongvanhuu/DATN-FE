@@ -105,6 +105,13 @@ export function conclusion(key: MetricKey, summary: DashboardSummary, than: stri
 /** Phần trăm tăng giảm, một số lẻ. `null` khi số để so bằng 0 hay âm, như backend. */
 export const percentChange = (value: number, previous: number) => (previous > 0 ? Math.round(((value - previous) / previous) * 1000) / 10 : null);
 
+/** Dòng thêm được nhiều tiền nhất và dòng mất nhiều nhất so với kỳ so sánh. `null` khi không dòng nào đi theo chiều đó. */
+export function movers<Row extends { netRevenue: number; previousNetRevenue: number }>(rows: Row[]) {
+  const gain = (row: Row) => row.netRevenue - row.previousNetRevenue;
+  const furthest = (sign: 1 | -1) => rows.reduce<Row | null>((best, row) => (gain(row) * sign > (best ? gain(best) * sign : 0) ? row : best), null);
+  return { up: furthest(1), down: furthest(-1) };
+}
+
 export const WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
 
 /** Thứ và giờ có nhiều đơn đặt nhất, tính riêng từng chiều. `null` khi không có đơn. */

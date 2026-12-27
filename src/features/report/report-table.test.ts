@@ -13,7 +13,7 @@ const row = (patch: Partial<RevenueRow>): RevenueRow => ({
   discount: 1000,
   returned: 1800,
   netRevenue: 7200,
-  previousNetRevenue: null,
+  previousNetRevenue: 6000,
   netBeforeTax: 6667,
   cost: 2400,
   profit: 4267,
@@ -50,7 +50,7 @@ describe("toTabbedText", () => {
   it("keeps numbers plain and ends with the total", () => {
     const lines = toTabbedText(report([row({ key: "2026-12-05" })]), "day").split("\r\n");
     expect(lines[0].split("\t").slice(0, 3)).toEqual(["Ngày", "Số đơn", "Số lượng"]);
-    expect(lines[1]).toBe("05/12/2026\t2\t10\t10000\t1000\t1800\t7200\t6667\t2400\t4267");
+    expect(lines[1]).toBe("05/12/2026\t2\t10\t10000\t1000\t1800\t7200\t6000\t6667\t2400\t4267");
     expect(lines[2].startsWith("Tổng cộng\t")).toBe(true);
   });
   it("never lets a product name break the columns or run as a formula", () => {

@@ -1978,7 +1978,7 @@ export interface paths {
         };
         /**
          * Tồn kho theo biến thể và kho
-         * @description Mỗi dòng là một biến thể ở một kho, gồm cả hàng đang về mà chưa từng có trong kho. `lowStock=true` chỉ lấy hàng đang bán, ở kho đang dùng, tồn đã xuống tới ngưỡng, xếp theo độ gấp, hết sạch trước, rồi tới tỷ lệ còn bán được trên ngưỡng tăng dần, bằng nhau thì món bán nhiều trong 30 ngày đứng trên. Không lọc thì xếp theo mã hàng.
+         * @description Mỗi dòng là một biến thể ở một kho, gồm cả hàng đang về mà chưa từng có trong kho. `lowStock=true` chỉ lấy hàng đang bán, ở kho đang dùng, tồn đã xuống tới ngưỡng, xếp theo độ gấp, hết sạch trước, rồi tới số ngày còn đủ bán tăng dần (số còn bán được chia cho mức bán mỗi ngày của 30 ngày gần nhất). Món 30 ngày qua không bán được đứng sau, xếp theo tỷ lệ còn bán được trên ngưỡng. Không lọc thì xếp theo mã hàng.
          */
         get: operations["adminListInventory"];
         put?: never;
@@ -2731,7 +2731,7 @@ export interface paths {
         };
         /**
          * Báo cáo doanh thu dạng bảng
-         * @description Cùng cách tính với trang tổng quan. Mỗi dòng: tiền hàng − giảm giá − hàng trả = doanh thu. Cách chia theo thời gian xếp theo thời gian và có thêm doanh thu của kỳ so sánh, còn lại xếp theo doanh thu giảm dần. Chỉ có dòng của đoạn có đơn, nên cộng cột so sánh các dòng có thể nhỏ hơn dòng tổng. Chia theo ngày chọn tối đa 366 ngày, các cách khác tối đa 1.100 ngày. Tuần theo ISO, bắt đầu thứ Hai.
+         * @description Cùng cách tính với trang tổng quan. Mỗi dòng: tiền hàng − giảm giá − hàng trả = doanh thu. Cách chia theo thời gian xếp theo thời gian, còn lại xếp theo doanh thu giảm dần. Dòng nào cũng có doanh thu của chính nó ở kỳ so sánh: cùng đoạn thời gian, hoặc cùng sản phẩm, danh mục, thương hiệu, cách thanh toán. Chỉ có dòng có đơn trong kỳ đang xem, nên cộng cột so sánh các dòng có thể nhỏ hơn dòng tổng. Chia theo ngày chọn tối đa 366 ngày, các cách khác tối đa 1.100 ngày. Tuần theo ISO, bắt đầu thứ Hai.
          */
         get: operations["revenueReport"];
         put?: never;
@@ -20095,10 +20095,10 @@ export interface RevenueRow {
     netRevenue: number;
     /**
      * Format: int64
-     * @description Doanh thu của đoạn tương ứng trong kỳ so sánh. `null` nếu không chia theo thời gian. Đồng
+     * @description Doanh thu của chính dòng này trong kỳ so sánh, `0` nếu kỳ đó chưa bán. Ở dòng tổng là doanh thu cả kỳ so sánh. Đồng
      * @example 11800000
      */
-    previousNetRevenue: number | null;
+    previousNetRevenue: number;
     /**
      * Format: int64
      * @description Doanh thu thuần chưa VAT. Đồng

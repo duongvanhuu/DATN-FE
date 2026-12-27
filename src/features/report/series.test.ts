@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DashboardSummary } from "@/lib/api-types";
 
-import { bucket, bucketSpan, busiest, comparisonName, conclusion, hourCells, keyDay, partialNote, percentChange, pointInterval, previousRange } from "./series";
+import { bucket, bucketSpan, busiest, comparisonName, conclusion, hourCells, keyDay, movers, partialNote, percentChange, pointInterval, previousRange } from "./series";
 
 describe("pointInterval", () => {
   it.each([
@@ -143,4 +143,17 @@ it.each([
 it("says which days an unfinished column really holds", () => {
   expect(partialNote("2026-10-01", "week", { from: "2026-10-01", to: "2026-12-27" }, "2026-12-27")).toBe("Chưa trọn: 01/10/2026 – 04/10/2026");
   expect(partialNote("2026-11-01", "month", { from: "2026-10-01", to: "2026-12-27" }, "2026-12-27")).toBeUndefined();
+});
+
+describe("movers", () => {
+  const row = (key: string, netRevenue: number, previousNetRevenue: number) => ({ key, netRevenue, previousNetRevenue });
+  it("names the row that gained the most money and the one that lost the most", () => {
+    const { up, down } = movers([row("a", 500, 100), row("b", 9_000, 8_000), row("c", 200, 900), row("d", 50, 60)]);
+    expect(up?.key).toBe("b");
+    expect(down?.key).toBe("c");
+  });
+  it("has no winner when nothing moved that way", () => {
+    expect(movers([row("a", 500, 100), row("b", 70, 70)]).down).toBeNull();
+    expect(movers([])).toEqual({ up: null, down: null });
+  });
 });

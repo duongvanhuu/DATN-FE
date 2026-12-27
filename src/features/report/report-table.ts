@@ -14,7 +14,7 @@ const COLUMNS = [
   { key: "discount", label: "Giảm giá", money: true },
   { key: "returned", label: "Hàng trả", money: true },
   { key: "netRevenue", label: "Doanh thu", money: true },
-  // Chỉ có khi gom theo thời gian, cách gom khác backend trả `null` nên cột tự ẩn
+  // Của chính dòng đó ở kỳ so sánh: cùng đoạn thời gian, hoặc cùng sản phẩm
   { key: "previousNetRevenue", label: "Kỳ so sánh", money: true },
   { key: "netBeforeTax", label: "Chưa VAT", money: true },
   { key: "cost", label: "Giá vốn", money: true },

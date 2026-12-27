@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 
 import { formatMoney, formatPercent } from "@/lib/format";
@@ -8,6 +9,7 @@ import { formatMoney, formatPercent } from "@/lib/format";
 import { useRevenueReport } from "../../hooks";
 import { compareParam } from "../../period";
 import { rowLabel, toTabbedText } from "../../report-table";
+import { comparisonName, movers, percentChange } from "../../series";
 import type { Period } from "../../use-period";
 import { Panel } from "../panel";
 import { Choice } from "../period-picker";
@@ -18,11 +20,30 @@ import { ReportGrid } from "./report-grid";
 
 const GROUPS = ["category", "brand"] as const;
 const NAMES = { category: "Danh mục", brand: "Thương hiệu" };
+const GONE = { category: "danh mục", brand: "thương hiệu" };
 const NO_SALES = "Chưa bán được món nào trong khoảng này.";
+
+/** Một nhóm so với chính nó ở kỳ so sánh. Có mũi tên và chữ, để người khó phân biệt màu vẫn đọc được. */
+function Moved({ value, previous }: { value: number; previous: number }) {
+  const change = percentChange(value, previous);
+  if (change === null) return <p className="mt-1 text-[13px] text-muted-foreground">Kỳ so sánh chưa bán</p>;
+  if (change === 0) return <p className="mt-1 text-[13px] text-muted-foreground">Bằng kỳ so sánh</p>;
+  const Arrow = change > 0 ? ArrowUp : ArrowDown;
+  return (
+    <p className="mt-1 text-[13px] text-muted-foreground tabular-nums">
+      <span className={cn("inline-flex items-center gap-0.5", change > 0 ? "text-primary" : "text-buy")}>
+        <Arrow size={13} aria-hidden />
+        {change > 0 ? "Tăng" : "Giảm"} {formatPercent(Math.abs(change))}
+      </span>
+      , trước đó {formatMoney(previous)}
+    </p>
+  );
+}
 
 /** Nhóm nào, hãng nào nuôi shop, và món nào đang đổi chiều. */
 export function ProductsTab({ period }: { period: Period }) {
-  const { range, compare } = period;
+  const { range, compare, preset } = period;
+  const than = comparisonName(preset, compare);
   const [groupBy, setGroupBy] = useQueryState("nhom", parseAsStringLiteral(GROUPS).withDefault("category").withOptions({ history: "push" }));
   const shares = useRevenueReport(range, groupBy, compareParam(compare));
   const products = useRevenueReport(range, "product", compareParam(compare));
@@ -49,10 +70,18 @@ export function ProductsTab({ period }: { period: Period }) {
           {({ report, groupBy: by }) => {
             const rows = [...report.rows].sort((a, b) => b.netRevenue - a.netRevenue);
             const percent = (amount: number) => (report.total.netRevenue > 0 ? Math.round((amount / report.total.netRevenue) * 1000) / 10 : 0);
+            const label = (row: (typeof rows)[number]) => (by === "brand" && row.key === "0" ? "Hàng không ghi thương hiệu" : rowLabel(row, by));
+            const hasBefore = report.total.previousNetRevenue > 0;
+            const { up, down } = movers(rows);
+            // Nhóm kỳ trước có bán mà kỳ này không thì không có dòng, tiền của nó chỉ nằm trong dòng tổng
+            const gone = report.total.previousNetRevenue - rows.reduce((sum, row) => sum + row.previousNetRevenue, 0);
             return (
               <>
                 <p className="mb-3 font-medium text-balance">
-                  {by === "brand" && rows[0].key === "0" ? "Hàng không ghi thương hiệu" : rowLabel(rows[0], by)} mang về nhiều nhất: {formatPercent(percent(rows[0].netRevenue))} doanh thu.
+                  {label(rows[0])} mang về nhiều nhất: {formatPercent(percent(rows[0].netRevenue))} doanh thu.
+                  {hasBefore && up && ` So với ${than}, ${label(up)} tăng nhiều nhất (thêm ${formatMoney(up.netRevenue - up.previousNetRevenue)})`}
+                  {hasBefore && down && `${up ? "," : ` So với ${than},`} ${label(down)} giảm nhiều nhất (bớt ${formatMoney(down.previousNetRevenue - down.netRevenue)})`}
+                  {hasBefore && (up || down) && "."}
                 </p>
                 <ul className="flex flex-col gap-3">
                   {rows.map((row) => (
@@ -64,9 +93,14 @@ export function ProductsTab({ period }: { period: Period }) {
                         </span>
                       </div>
                       <ShareBar percent={percent(row.netRevenue)} />
+                      {hasBefore && <Moved value={row.netRevenue} previous={row.previousNetRevenue} />}
                     </li>
                   ))}
                 </ul>
+                <p className="mt-3 text-[13px] text-muted-foreground">
+                  {hasBefore ? `Dòng nhỏ dưới mỗi thanh là so với ${than}.` : `Chưa có doanh thu ở ${than} để so.`}
+                  {gone > 0 && ` Ngoài ra ${formatMoney(gone)} của kỳ đó đến từ ${GONE[by === "brand" ? "brand" : "category"]} kỳ này không bán được món nào.`}
+                </p>
               </>
             );
           }}

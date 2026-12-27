@@ -63,11 +63,11 @@ export function RevenueTab({ period }: { period: Period }) {
             tick: tick(row.key!, by),
             label: rowLabel(row, by),
             value: row.netRevenue,
-            previous: row.previousNetRevenue ?? 0,
+            previous: row.previousNetRevenue,
             partial: by === "day" ? undefined : partialNote(keyDay(row.key!, by), by, range, today),
           }));
           const best = rows.reduce((top, row) => (row.netRevenue > top.netRevenue ? row : top), rows[0]);
-          const change = percentChange(report.total.netRevenue, report.total.previousNetRevenue ?? 0);
+          const change = percentChange(report.total.netRevenue, report.total.previousNetRevenue);
           const moved = change === null ? `${than} chưa có doanh thu để so` : change === 0 ? `bằng ${than}` : `${change > 0 ? "tăng" : "giảm"} ${formatPercent(Math.abs(change))} so với ${than}`;
           return (
             <>
