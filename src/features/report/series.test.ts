@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DashboardSummary } from "@/lib/api-types";
 
-import { bucket, bucketSpan, busiest, comparisonName, conclusion, hourCells, keyDay, movers, partialNote, percentChange, pointInterval, previousRange } from "./series";
+import { bucket, bucketSpan, busiest, comparisonName, conclusion, hourCells, keyDay, movers, partialNote, percentChange, pointChange, pointInterval, previousRange } from "./series";
 
 describe("pointInterval", () => {
   it.each([
@@ -156,4 +156,11 @@ describe("movers", () => {
     expect(movers([row("a", 500, 100), row("b", 70, 70)]).down).toBeNull();
     expect(movers([])).toEqual({ up: null, down: null });
   });
+});
+
+it("measures two rates in percentage points", () => {
+  expect(pointChange(4.3, 5.5)).toBe(-1.2);
+  expect(pointChange(5.5, 5.5)).toBe(0);
+  expect(pointChange(null, 5.5)).toBeNull();
+  expect(pointChange(4.3, null)).toBeNull();
 });

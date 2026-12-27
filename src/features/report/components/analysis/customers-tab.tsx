@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "cn";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -10,9 +12,9 @@ import type { CouponReport, CustomerMonth, OrderReport } from "@/lib/api-types";
 import { formatMoney, formatNumber, formatPercent } from "@/lib/format";
 
 import { useCouponReport, useCustomerReport, useOrderReport, usePaymentShares } from "../../hooks";
-import type { Range } from "../../period";
+import { type Compare, compareParam, type Range } from "../../period";
 import { pointLabels } from "../../point-labels";
-import { partialNote } from "../../series";
+import { comparisonName, partialNote, pointChange } from "../../series";
 import { tabbed } from "../../report-table";
 import type { Period } from "../../use-period";
 import { Panel } from "../panel";
@@ -31,13 +33,13 @@ const REASONS: Record<OrderReport["returnReasons"][number]["reason"], string> = 
 const monthName = (month: string) => pointLabels(`${month}-01`, "month").label;
 
 /** Khách có quay lại không, đơn hỏng ở đâu, mã giảm giá mang về bao nhiêu. */
-export function CustomersTab({ period: { range, today } }: { period: Period }) {
+export function CustomersTab({ period: { range, today, compare, preset } }: { period: Period }) {
   return (
     <div className="flex flex-col gap-3">
       <Customers range={range} today={today} />
       {/* Ba cách nhìn cùng một nhóm đơn: nằm chung một mặt */}
       <div className="grid divide-y rounded-lg bg-card md:grid-cols-3 md:divide-x md:divide-y-0">
-        <Returns range={range} />
+        <Returns range={range} compare={compare} than={comparisonName(preset, compare)} />
         <Payments range={range} />
       </div>
       <Coupons range={range} />
@@ -149,9 +151,9 @@ const MonthTable = ({ months }: { months: MonthRow[] }) => (
 );
 
 /** Hai cột: tỷ lệ huỷ, trả và lý do trả. */
-function Returns({ range }: { range: Range }) {
+function Returns({ range, compare, than }: { range: Range; compare: Compare; than: string }) {
   return (
-    <Panel title="Đơn huỷ, đơn trả" className="rounded-none bg-transparent md:col-span-2" query={useOrderReport(range)} isEmpty={({ orders }) => orders === 0} empty="Chưa có đơn nào đặt trong khoảng này.">
+    <Panel title="Đơn huỷ, đơn trả" className="rounded-none bg-transparent md:col-span-2" query={useOrderReport(range, compareParam(compare))} isEmpty={({ orders }) => orders === 0} empty="Chưa có đơn nào đặt trong khoảng này.">
       {(report) => {
         const main = report.returnReasons[0];
         const reasons = report.returnReasons.reduce((sum, row) => sum + row.count, 0);
@@ -163,8 +165,8 @@ function Returns({ range }: { range: Range }) {
             </p>
             <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
               <dl className="flex flex-col gap-4">
-                <Rate label="Tỷ lệ huỷ" percent={report.cancelPercent} detail={`${formatNumber(report.cancelledOrders)} đơn huỷ trên ${formatNumber(report.orders)} đơn đặt trong kỳ`} />
-                <Rate label="Tỷ lệ trả" percent={report.returnPercent} detail={`${formatNumber(report.returnedOrders)} trên ${formatNumber(report.deliveredOrders)} đơn đặt trong kỳ và đã giao`} />
+                <Rate label="Tỷ lệ huỷ" percent={report.cancelPercent} previous={report.previousCancelPercent} than={than} detail={`${formatNumber(report.cancelledOrders)} đơn huỷ trên ${formatNumber(report.orders)} đơn đặt trong kỳ`} />
+                <Rate label="Tỷ lệ trả" percent={report.returnPercent} previous={report.previousReturnPercent} than={than} detail={`${formatNumber(report.returnedOrders)} trên ${formatNumber(report.deliveredOrders)} đơn đặt trong kỳ và đã giao`} />
               </dl>
               {report.returnReasons.length > 0 && (
                 <ul aria-label="Lý do trả hàng" className="flex flex-col gap-3">
@@ -180,6 +182,9 @@ function Returns({ range }: { range: Range }) {
                 </ul>
               )}
             </div>
+            {pointChange(report.returnPercent, report.previousReturnPercent) !== null && (
+              <p className="mt-3 text-[13px] text-muted-foreground">Đơn mới giao vẫn còn có thể bị trả, nên tỷ lệ trả của kỳ gần đây thường thấp hơn kỳ đã qua lâu.</p>
+            )}
           </>
         );
       }}
@@ -187,13 +192,36 @@ function Returns({ range }: { range: Range }) {
   );
 }
 
-const Rate = ({ label, percent, detail }: { label: string; percent: number | null; detail: string }) => (
-  <div>
-    <dt className="text-muted-foreground">{label}</dt>
-    <dd className="text-xl font-bold tabular-nums">{percent === null ? "Chưa có" : formatPercent(percent)}</dd>
-    <dd className="text-[13px] text-muted-foreground">{detail}</dd>
-  </div>
-);
+function Rate({ label, percent, previous, than, detail }: { label: string; percent: number | null; previous: number | null; than: string; detail: string }) {
+  return (
+    <div>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-xl font-bold tabular-nums">{percent === null ? "Chưa có" : formatPercent(percent)}</dd>
+      {percent !== null && (
+        <dd className="text-[13px] text-muted-foreground tabular-nums">
+          <Points change={pointChange(percent, previous)} previous={previous} than={than} />
+        </dd>
+      )}
+      <dd className="text-[13px] text-muted-foreground">{detail}</dd>
+    </div>
+  );
+}
+
+/** Tỷ lệ huỷ, trả so với kỳ so sánh, tính bằng điểm phần trăm. Giảm là tốt nên giảm mang màu của tăng trưởng. */
+function Points({ change, previous, than }: { change: number | null; previous: number | null; than: string }) {
+  if (change === null || previous === null) return <>Chưa có đơn ở {than} để so</>;
+  if (change === 0) return <>Bằng {than}</>;
+  const Arrow = change > 0 ? ArrowUp : ArrowDown;
+  return (
+    <>
+      <span className={cn("inline-flex items-center gap-0.5", change > 0 ? "text-buy" : "text-primary")}>
+        <Arrow size={13} aria-hidden />
+        {change > 0 ? "Tăng" : "Giảm"} {formatNumber(Math.abs(change))} điểm
+      </span>
+      , {than} là {formatPercent(previous)}
+    </>
+  );
+}
 
 function Payments({ range }: { range: Range }) {
   return (

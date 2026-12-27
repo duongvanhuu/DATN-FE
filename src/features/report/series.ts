@@ -112,6 +112,9 @@ export function movers<Row extends { netRevenue: number; previousNetRevenue: num
   return { up: furthest(1), down: furthest(-1) };
 }
 
+/** Hai tỷ lệ cách nhau mấy điểm phần trăm, một số lẻ. `null` khi một bên không có. */
+export const pointChange = (percent: number | null, previous: number | null) => (percent === null || previous === null ? null : Math.round((percent - previous) * 10) / 10);
+
 export const WEEKDAYS = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
 
 /** Thứ và giờ có nhiều đơn đặt nhất, tính riêng từng chiều. `null` khi không có đơn. */

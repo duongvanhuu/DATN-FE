@@ -9314,7 +9314,7 @@ paths:
       - 'Admin: Tổng quan'
       operationId: orderReport
       summary: Tỷ lệ huỷ, trả và giờ đặt đơn
-      description: 'Chọn đơn theo ngày đặt. Đơn chờ thanh toán chưa đếm. Tỷ lệ huỷ chia cho số đơn đặt, tỷ lệ trả chia cho số đơn đã giao. Lưới thứ x giờ không tính đơn huỷ. Chọn tối đa 1.100 ngày.'
+      description: 'Chọn đơn theo ngày đặt. Đơn chờ thanh toán chưa đếm. Tỷ lệ huỷ chia cho số đơn đặt, tỷ lệ trả chia cho số đơn đã giao. Hai tỷ lệ có kèm số của kỳ so sánh, chọn kỳ như trang tổng quan. Lưới thứ x giờ không tính đơn huỷ. Chọn tối đa 1.100 ngày.'
       x-phase: 2
       x-permission: dashboard.view
       security:
@@ -9336,6 +9336,7 @@ paths:
           type: string
           format: date
         example: '2026-12-25'
+      - $ref: '#/components/parameters/Compare'
       responses:
         '200':
           description: Thành công
@@ -21296,9 +21297,11 @@ components:
       - orders
       - cancelledOrders
       - cancelPercent
+      - previousCancelPercent
       - deliveredOrders
       - returnedOrders
       - returnPercent
+      - previousReturnPercent
       - returnReasons
       - hours
       properties:
@@ -21318,6 +21321,12 @@ components:
           - 'null'
           description: 'Tỷ lệ huỷ, phần trăm. `null` nếu không có đơn'
           example: 5.0
+        previousCancelPercent:
+          type:
+          - number
+          - 'null'
+          description: 'Tỷ lệ huỷ của kỳ so sánh. `null` nếu kỳ đó không có đơn'
+          example: 6.2
         deliveredOrders:
           type: integer
           format: int32
@@ -21334,6 +21343,12 @@ components:
           - 'null'
           description: 'Tỷ lệ trả, phần trăm. `null` nếu chưa giao đơn nào'
           example: 2.4
+        previousReturnPercent:
+          type:
+          - number
+          - 'null'
+          description: 'Tỷ lệ trả của kỳ so sánh. `null` nếu kỳ đó chưa giao đơn nào'
+          example: 3.1
         returnReasons:
           type: array
           description: 'Số yêu cầu trả theo lý do, nhiều nhất đứng trên. Chỉ có lý do đã gặp'

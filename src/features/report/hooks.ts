@@ -76,10 +76,10 @@ export const useCustomerReport = (query: Range) =>
     placeholderData: keepPreviousData,
   });
 
-export const useOrderReport = (query: Range) =>
+export const useOrderReport = (range: Range, compare: CompareParam = "PREVIOUS") =>
   useQuery<OrderReport, ApiError>({
-    queryKey: [...reportsKey, "orders", query],
-    queryFn: async () => (await unwrap(api.GET("/admin/reports/orders", { params: { query } }))).data,
+    queryKey: [...reportsKey, "orders", range, compare],
+    queryFn: async () => (await unwrap(api.GET("/admin/reports/orders", { params: { query: { ...range, compare } } }))).data,
     placeholderData: keepPreviousData,
   });
 

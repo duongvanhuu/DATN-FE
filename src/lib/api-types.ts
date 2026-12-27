@@ -2811,7 +2811,7 @@ export interface paths {
         };
         /**
          * Tỷ lệ huỷ, trả và giờ đặt đơn
-         * @description Chọn đơn theo ngày đặt. Đơn chờ thanh toán chưa đếm. Tỷ lệ huỷ chia cho số đơn đặt, tỷ lệ trả chia cho số đơn đã giao. Lưới thứ x giờ không tính đơn huỷ. Chọn tối đa 1.100 ngày.
+         * @description Chọn đơn theo ngày đặt. Đơn chờ thanh toán chưa đếm. Tỷ lệ huỷ chia cho số đơn đặt, tỷ lệ trả chia cho số đơn đã giao. Hai tỷ lệ có kèm số của kỳ so sánh, chọn kỳ như trang tổng quan. Lưới thứ x giờ không tính đơn huỷ. Chọn tối đa 1.100 ngày.
          */
         get: operations["orderReport"];
         put?: never;
@@ -11220,6 +11220,11 @@ export interface operations {
                  * @example 2026-12-25
                  */
                 to: string;
+                /**
+                 * @description Đem so với kỳ nào. `PREVIOUS` là kỳ liền trước, `LAST_YEAR` là cùng những ngày của năm trước
+                 * @example LAST_YEAR
+                 */
+                compare?: components["parameters"]["Compare"];
             };
             header?: never;
             path?: never;
@@ -20354,6 +20359,11 @@ export interface OrderReport {
      */
     cancelPercent: number | null;
     /**
+     * @description Tỷ lệ huỷ của kỳ so sánh. `null` nếu kỳ đó không có đơn
+     * @example 6.2
+     */
+    previousCancelPercent: number | null;
+    /**
      * Format: int32
      * @description Số đơn đã giao tới khách
      * @example 380
@@ -20370,6 +20380,11 @@ export interface OrderReport {
      * @example 2.4
      */
     returnPercent: number | null;
+    /**
+     * @description Tỷ lệ trả của kỳ so sánh. `null` nếu kỳ đó chưa giao đơn nào
+     * @example 3.1
+     */
+    previousReturnPercent: number | null;
     /** @description Số yêu cầu trả theo lý do, nhiều nhất đứng trên. Chỉ có lý do đã gặp */
     returnReasons: ReturnReasonCount[];
     /** @description Số đơn theo thứ và giờ đặt. Chỉ có ô có đơn */
